@@ -1,0 +1,21 @@
+# Game backups & raw unpacked game data (large binaries / copyright assets - never commit)
+game_backup/
+data/vromfs/
+
+# Third-party tools
+tools/
+
+# Node / Web build artifacts
+web/node_modules/
+web/dist/
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

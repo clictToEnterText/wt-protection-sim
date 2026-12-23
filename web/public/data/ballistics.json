@@ -1,0 +1,8767 @@
+{
+  "shells": [
+    {
+      "id": "88mm_kwk36_user_cannon__88mm_pzrg_39",
+      "bulletName": "88mm_pzrg_39",
+      "labelZh": "PzGr. 39",
+      "labelEn": "PzGr 39",
+      "weaponId": "88mm_kwk36_user_cannon",
+      "weaponLabelZh": "88mm KwK36 (虎式 H1)",
+      "weaponLabelEn": "88mm KwK36 (Tiger H1)",
+      "bulletType": "apcbc_tank",
+      "penKind": "aphe",
+      "caliberMm": 88.0,
+      "damageCaliberMm": 88.0,
+      "ballisticCaliberMm": 88.0,
+      "massKg": 10.2,
+      "damageMassKg": 10.2,
+      "speedMs": 773.0,
+      "cx": 0.33,
+      "explosiveType": "h10",
+      "explosiveMassKg": 0.064,
+      "tntEquivalentKg": 0.1088,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 1.2,
+      "explodeThresholdMm": 14.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 1.0,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apbc",
+      "slopeEffectPreset": "apc",
+      "normalizationPreset": "apbc",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "88mm_kwk36_user_cannon__88mm_pzgr",
+      "bulletName": "88mm_pzgr",
+      "labelZh": "PzGr.",
+      "labelEn": "Pzgr.",
+      "weaponId": "88mm_kwk36_user_cannon",
+      "weaponLabelZh": "88mm KwK36 (虎式 H1)",
+      "weaponLabelEn": "88mm KwK36 (Tiger H1)",
+      "bulletType": "apcbc_tank",
+      "penKind": "aphe",
+      "caliberMm": 88.0,
+      "damageCaliberMm": 88.0,
+      "ballisticCaliberMm": 88.0,
+      "massKg": 9.5,
+      "damageMassKg": 9.5,
+      "speedMs": 810.0,
+      "cx": 0.33,
+      "explosiveType": "fp10_np10",
+      "explosiveMassKg": 0.168,
+      "tntEquivalentKg": 0.215,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 1.2,
+      "explodeThresholdMm": 14.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 1.0,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apbc",
+      "slopeEffectPreset": "apc",
+      "normalizationPreset": "apbc",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "85mm_zis_s_53_user_cannon__85mm_br_365k",
+      "bulletName": "85mm_br_365k",
+      "labelZh": "BR-365K",
+      "labelEn": "BR-365K",
+      "weaponId": "85mm_zis_s_53_user_cannon",
+      "weaponLabelZh": "85mm ZIS-S-53 (T-34-85)",
+      "weaponLabelEn": "85mm ZIS-S-53 (T-34-85)",
+      "bulletType": "aphe_tank",
+      "penKind": "aphe",
+      "caliberMm": 85.0,
+      "damageCaliberMm": 85.0,
+      "ballisticCaliberMm": 85.0,
+      "massKg": 9.2,
+      "damageMassKg": 9.2,
+      "speedMs": 792.0,
+      "cx": 0.6106,
+      "explosiveType": "a_ix_2",
+      "explosiveMassKg": 0.05,
+      "tntEquivalentKg": 0.077,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 1.2,
+      "explodeThresholdMm": 14.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.9,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "ap",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "ap",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "85mm_zis_s_53_user_cannon__85mm_o_365k",
+      "bulletName": "85mm_o_365k",
+      "labelZh": "O-365K",
+      "labelEn": "O-365K",
+      "weaponId": "85mm_zis_s_53_user_cannon",
+      "weaponLabelZh": "85mm ZIS-S-53 (T-34-85)",
+      "weaponLabelEn": "85mm ZIS-S-53 (T-34-85)",
+      "bulletType": "he_frag_tank",
+      "penKind": "he",
+      "caliberMm": 85.0,
+      "damageCaliberMm": 85.0,
+      "ballisticCaliberMm": 85.0,
+      "massKg": 9.54,
+      "damageMassKg": 9.54,
+      "speedMs": 785.0,
+      "cx": 0.31248,
+      "explosiveType": "tnt",
+      "explosiveMassKg": 0.741,
+      "tntEquivalentKg": 0.741,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.2,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.15,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    },
+    {
+      "id": "85mm_zis_s_53_user_cannon__85mm_br_365a",
+      "bulletName": "85mm_br_365a",
+      "labelZh": "BR-365",
+      "labelEn": "BR-365",
+      "weaponId": "85mm_zis_s_53_user_cannon",
+      "weaponLabelZh": "85mm ZIS-S-53 (T-34-85)",
+      "weaponLabelEn": "85mm ZIS-S-53 (T-34-85)",
+      "bulletType": "aphebc_tank",
+      "penKind": "aphe",
+      "caliberMm": 85.0,
+      "damageCaliberMm": 85.0,
+      "ballisticCaliberMm": 85.0,
+      "massKg": 9.2,
+      "damageMassKg": 9.2,
+      "speedMs": 792.0,
+      "cx": 0.33085,
+      "explosiveType": "tnt",
+      "explosiveMassKg": 0.164,
+      "tntEquivalentKg": 0.164,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 1.2,
+      "explodeThresholdMm": 14.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.9,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apbc",
+      "slopeEffectPreset": "apbc",
+      "normalizationPreset": "apbc",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "85mm_zis_s_53_user_cannon__85mm_br_365p",
+      "bulletName": "85mm_br_365p",
+      "labelZh": "BR-365P",
+      "labelEn": "BR-365P",
+      "weaponId": "85mm_zis_s_53_user_cannon",
+      "weaponLabelZh": "85mm ZIS-S-53 (T-34-85)",
+      "weaponLabelEn": "85mm ZIS-S-53 (T-34-85)",
+      "bulletType": "apcr_tank",
+      "penKind": "subcaliber",
+      "caliberMm": 85.0,
+      "damageCaliberMm": 28.0,
+      "ballisticCaliberMm": 85.0,
+      "massKg": 4.99,
+      "damageMassKg": 0.648,
+      "speedMs": 1050.0,
+      "cx": 0.4779,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.65,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apcr",
+      "slopeEffectPreset": "apcr",
+      "normalizationPreset": "apcr",
+      "secondaryShattersPreset": "apcr",
+      "hasShatter": false
+    },
+    {
+      "id": "76mm_m1_user_cannon__76mm_m79",
+      "bulletName": "76mm_m79",
+      "labelZh": "M79",
+      "labelEn": "M79 shot",
+      "weaponId": "76mm_m1_user_cannon",
+      "weaponLabelZh": "76mm M1 (谢尔曼/M18)",
+      "weaponLabelEn": "76mm M1 (M4A3/M18)",
+      "bulletType": "ap_tank",
+      "penKind": "kinetic",
+      "caliberMm": 76.2,
+      "damageCaliberMm": 76.2,
+      "ballisticCaliberMm": 76.2,
+      "massKg": 6.8,
+      "damageMassKg": 6.8,
+      "speedMs": 792.0,
+      "cx": 0.35,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.9,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "ap",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "ap",
+      "secondaryShattersPreset": "ap_large_caliber",
+      "hasShatter": false
+    },
+    {
+      "id": "76mm_m1_user_cannon__76mm_m42a1",
+      "bulletName": "76mm_m42a1",
+      "labelZh": "M42A1",
+      "labelEn": "M42A1 shell",
+      "weaponId": "76mm_m1_user_cannon",
+      "weaponLabelZh": "76mm M1 (谢尔曼/M18)",
+      "weaponLabelEn": "76mm M1 (M4A3/M18)",
+      "bulletType": "he_frag_tank",
+      "penKind": "he",
+      "caliberMm": 76.2,
+      "damageCaliberMm": 76.2,
+      "ballisticCaliberMm": 76.2,
+      "massKg": 5.84,
+      "damageMassKg": 5.84,
+      "speedMs": 823.0,
+      "cx": 0.35,
+      "explosiveType": "tnt",
+      "explosiveMassKg": 0.39,
+      "tntEquivalentKg": 0.39,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.2,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.15,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    },
+    {
+      "id": "76mm_m1_user_cannon__76mm_m62",
+      "bulletName": "76mm_m62",
+      "labelZh": "M62",
+      "labelEn": "M62 shell",
+      "weaponId": "76mm_m1_user_cannon",
+      "weaponLabelZh": "76mm M1 (谢尔曼/M18)",
+      "weaponLabelEn": "76mm M1 (M4A3/M18)",
+      "bulletType": "apcbc_tank",
+      "penKind": "aphe",
+      "caliberMm": 76.2,
+      "damageCaliberMm": 76.2,
+      "ballisticCaliberMm": 76.2,
+      "massKg": 7.0,
+      "damageMassKg": 7.0,
+      "speedMs": 792.0,
+      "cx": 0.4,
+      "explosiveType": "exp_d",
+      "explosiveMassKg": 0.065,
+      "tntEquivalentKg": 0.0637,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 1.2,
+      "explodeThresholdMm": 14.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 1.0,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apbc",
+      "slopeEffectPreset": "apc",
+      "normalizationPreset": "apbc",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "76mm_m1_user_cannon__76mm_m93",
+      "bulletName": "76mm_m93",
+      "labelZh": "M93",
+      "labelEn": "M93 shot",
+      "weaponId": "76mm_m1_user_cannon",
+      "weaponLabelZh": "76mm M1 (谢尔曼/M18)",
+      "weaponLabelEn": "76mm M1 (M4A3/M18)",
+      "bulletType": "apcr_tank",
+      "penKind": "subcaliber",
+      "caliberMm": 76.2,
+      "damageCaliberMm": 38.1,
+      "ballisticCaliberMm": 76.2,
+      "massKg": 4.24,
+      "damageMassKg": 1.79,
+      "speedMs": 1036.0,
+      "cx": 0.28,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.65,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apcr",
+      "slopeEffectPreset": "apcr",
+      "normalizationPreset": "apcr",
+      "secondaryShattersPreset": "apcr",
+      "hasShatter": false
+    },
+    {
+      "id": "122mm_d25t_user_cannon__122mm_br_471",
+      "bulletName": "122mm_br_471",
+      "labelZh": "BR-471",
+      "labelEn": "BR-471",
+      "weaponId": "122mm_d25t_user_cannon",
+      "weaponLabelZh": "122mm D-25T (IS-2)",
+      "weaponLabelEn": "122mm D-25T (IS-2)",
+      "bulletType": "aphe_tank",
+      "penKind": "aphe",
+      "caliberMm": 122.0,
+      "damageCaliberMm": 122.0,
+      "ballisticCaliberMm": 122.0,
+      "massKg": 25.0,
+      "damageMassKg": 25.0,
+      "speedMs": 795.0,
+      "cx": 0.59469,
+      "explosiveType": "a_ix_2",
+      "explosiveMassKg": 0.16,
+      "tntEquivalentKg": 0.2464,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 1.2,
+      "explodeThresholdMm": 19.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.9,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "ap",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "ap",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "122mm_d25t_user_cannon__122mm_of_471",
+      "bulletName": "122mm_of_471",
+      "labelZh": "OF-471",
+      "labelEn": "OF-471",
+      "weaponId": "122mm_d25t_user_cannon",
+      "weaponLabelZh": "122mm D-25T (IS-2)",
+      "weaponLabelEn": "122mm D-25T (IS-2)",
+      "bulletType": "he_frag_tank",
+      "penKind": "he",
+      "caliberMm": 122.0,
+      "damageCaliberMm": 122.0,
+      "ballisticCaliberMm": 122.0,
+      "massKg": 25.0,
+      "damageMassKg": 25.0,
+      "speedMs": 795.0,
+      "cx": 0.30689,
+      "explosiveType": "tnt",
+      "explosiveMassKg": 3.6,
+      "tntEquivalentKg": 3.6,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.3,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.15,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    },
+    {
+      "id": "122mm_d25t_user_cannon__122mm_br_471b",
+      "bulletName": "122mm_br_471b",
+      "labelZh": "BR-471B",
+      "labelEn": "BR-471B",
+      "weaponId": "122mm_d25t_user_cannon",
+      "weaponLabelZh": "122mm D-25T (IS-2)",
+      "weaponLabelEn": "122mm D-25T (IS-2)",
+      "bulletType": "aphebc_tank",
+      "penKind": "aphe",
+      "caliberMm": 122.0,
+      "damageCaliberMm": 122.0,
+      "ballisticCaliberMm": 122.0,
+      "massKg": 25.0,
+      "damageMassKg": 25.0,
+      "speedMs": 795.0,
+      "cx": 0.34961,
+      "explosiveType": "a_ix_2",
+      "explosiveMassKg": 0.16,
+      "tntEquivalentKg": 0.2464,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 1.2,
+      "explodeThresholdMm": 19.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.9,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apbc",
+      "slopeEffectPreset": "apbc",
+      "normalizationPreset": "apbc",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "155mm_m45_user_cannon__155mm_m107",
+      "bulletName": "155mm_m107",
+      "labelZh": "M107",
+      "labelEn": "M107",
+      "weaponId": "155mm_m45_user_cannon",
+      "weaponLabelZh": "155mm M45 (M44 榴弹炮)",
+      "weaponLabelEn": "155mm M45 (M44 SPH)",
+      "bulletType": "he_frag_tank",
+      "penKind": "he",
+      "caliberMm": 155.0,
+      "damageCaliberMm": 155.0,
+      "ballisticCaliberMm": 155.0,
+      "massKg": 43.1,
+      "damageMassKg": 43.1,
+      "speedMs": 563.0,
+      "cx": 0.35,
+      "explosiveType": "comp_b",
+      "explosiveMassKg": 6.98,
+      "tntEquivalentKg": 9.1438,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.3,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.15,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    },
+    {
+      "id": "155mm_m45_user_cannon__155mm_m110",
+      "bulletName": "155mm_m110",
+      "labelZh": "M110",
+      "labelEn": "M110",
+      "weaponId": "155mm_m45_user_cannon",
+      "weaponLabelZh": "155mm M45 (M44 榴弹炮)",
+      "weaponLabelEn": "155mm M45 (M44 SPH)",
+      "bulletType": "smoke_tank",
+      "penKind": "he",
+      "caliberMm": 155.0,
+      "damageCaliberMm": 155.0,
+      "ballisticCaliberMm": 155.0,
+      "massKg": 40.8,
+      "damageMassKg": 0.945,
+      "speedMs": 563.0,
+      "cx": 0.35,
+      "explosiveType": "smoke_composition",
+      "explosiveMassKg": 0.05,
+      "tntEquivalentKg": 0.05,
+      "explodeArmorPowerMm": 8.0,
+      "explodeRadiusM": [
+        0.4,
+        0.8
+      ],
+      "fuseDelayDistM": 0.4,
+      "explodeThresholdMm": 0.5,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": false
+    },
+    {
+      "id": "120mm_m256_m1a2_user_cannon__120mm_m830",
+      "bulletName": "120mm_m830",
+      "labelZh": "M830",
+      "labelEn": "M830",
+      "weaponId": "120mm_m256_m1a2_user_cannon",
+      "weaponLabelZh": "120mm M256 (M1A2)",
+      "weaponLabelEn": "120mm M256 (M1A2)",
+      "bulletType": "heat_fs_tank",
+      "penKind": "heat",
+      "caliberMm": 120.0,
+      "damageCaliberMm": 120.0,
+      "ballisticCaliberMm": 120.0,
+      "massKg": 13.1,
+      "damageMassKg": 13.1,
+      "speedMs": 1140.0,
+      "cx": 0.54652,
+      "explosiveType": "comp_a",
+      "explosiveMassKg": 1.64,
+      "tntEquivalentKg": 2.3616,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.05,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 480.0,
+      "cumulativeDistM": 10.0,
+      "armorPowerTable": [
+        [
+          10.0,
+          5.0
+        ],
+        [
+          10000.0,
+          4.0
+        ]
+      ],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "heat_fs",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    },
+    {
+      "id": "120mm_m256_m1a2_user_cannon__120mm_m830a1",
+      "bulletName": "120mm_m830a1",
+      "labelZh": "M830A1",
+      "labelEn": "M830A1",
+      "weaponId": "120mm_m256_m1a2_user_cannon",
+      "weaponLabelZh": "120mm M256 (M1A2)",
+      "weaponLabelEn": "120mm M256 (M1A2)",
+      "bulletType": "heat_mp_vt_tank",
+      "penKind": "heat",
+      "caliberMm": 120.0,
+      "damageCaliberMm": 120.0,
+      "ballisticCaliberMm": 80.0,
+      "massKg": 11.4,
+      "damageMassKg": 11.4,
+      "speedMs": 1410.0,
+      "cx": 0.63402,
+      "explosiveType": "comp_a",
+      "explosiveMassKg": 0.966,
+      "tntEquivalentKg": 1.391,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.05,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 350.0,
+      "cumulativeDistM": 10.0,
+      "armorPowerTable": [
+        [
+          10.0,
+          5.0
+        ],
+        [
+          10000.0,
+          4.0
+        ]
+      ],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "heat_fs",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    },
+    {
+      "id": "120mm_m256_m1a2_user_cannon__120mm_m829a2",
+      "bulletName": "120mm_m829a2",
+      "labelZh": "M829A2",
+      "labelEn": "M829A2",
+      "weaponId": "120mm_m256_m1a2_user_cannon",
+      "weaponLabelZh": "120mm M256 (M1A2)",
+      "weaponLabelEn": "120mm M256 (M1A2)",
+      "bulletType": "apds_fs_long_l30_tank",
+      "penKind": "apfsds",
+      "caliberMm": 120.0,
+      "damageCaliberMm": 22.0,
+      "ballisticCaliberMm": 22.0,
+      "massKg": 4.921,
+      "damageMassKg": 4.921,
+      "speedMs": 1680.0,
+      "cx": 0.76874,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": null,
+      "lanzOdermatt": {
+        "material": "depletedUranium",
+        "workingLengthMm": 680.0,
+        "density": 18600.0,
+        "frustumLengthMm": 0.0
+      },
+      "ricochetPreset": "apds_fs_long",
+      "slopeEffectPreset": "apds_fs_long",
+      "normalizationPreset": "default",
+      "secondaryShattersPreset": "apds_fs_long",
+      "hasShatter": false
+    },
+    {
+      "id": "125mm_2a46m_5_user_cannon__125mm_3bm60",
+      "bulletName": "125mm_3bm60",
+      "labelZh": "3BM60",
+      "labelEn": "3BM60",
+      "weaponId": "125mm_2a46m_5_user_cannon",
+      "weaponLabelZh": "125mm 2A46M-5 (T-90M/T-72B3)",
+      "weaponLabelEn": "125mm 2A46M-5 (T-90M)",
+      "bulletType": "apds_fs_long_l30_tank",
+      "penKind": "apfsds",
+      "caliberMm": 125.0,
+      "damageCaliberMm": 22.0,
+      "ballisticCaliberMm": 22.0,
+      "massKg": 5.12,
+      "damageMassKg": 5.12,
+      "speedMs": 1660.0,
+      "cx": 0.843,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "armorPowerTable": [],
+      "demarre": null,
+      "lanzOdermatt": {
+        "material": "tungsten",
+        "workingLengthMm": 640.0,
+        "density": 17500.0,
+        "frustumLengthMm": 0.0
+      },
+      "ricochetPreset": "apds_fs_long",
+      "slopeEffectPreset": "apds_fs_long",
+      "normalizationPreset": "default",
+      "secondaryShattersPreset": "apds_fs_long",
+      "hasShatter": false
+    },
+    {
+      "id": "105mm_m68_user_cannon__105mm_m393a2",
+      "bulletName": "105mm_m393a2",
+      "labelZh": "M393A2",
+      "labelEn": "M393A2",
+      "weaponId": "105mm_m68_user_cannon",
+      "weaponLabelZh": "105mm M68 (M60/豹1)",
+      "weaponLabelEn": "105mm M68 (L7/M68)",
+      "bulletType": "hesh_tank",
+      "penKind": "hesh",
+      "caliberMm": 105.0,
+      "damageCaliberMm": 105.0,
+      "ballisticCaliberMm": 105.0,
+      "massKg": 11.2,
+      "damageMassKg": 11.2,
+      "speedMs": 731.5,
+      "cx": 0.69212,
+      "explosiveType": "comp_a",
+      "explosiveMassKg": 2.99371,
+      "tntEquivalentKg": 4.3109,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.1,
+      "explodeThresholdMm": 4.0,
+      "cumulativePenMm": 127.0,
+      "cumulativeDistM": 0.127,
+      "armorPowerTable": [
+        [
+          10.0,
+          8.0
+        ],
+        [
+          10000.0,
+          5.0
+        ]
+      ],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "hesh",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    },
+    {
+      "id": "105mm_m68_user_cannon__105mm_m456",
+      "bulletName": "105mm_m456",
+      "labelZh": "M456",
+      "labelEn": "M456",
+      "weaponId": "105mm_m68_user_cannon",
+      "weaponLabelZh": "105mm M68 (M60/豹1)",
+      "weaponLabelEn": "105mm M68 (L7/M68)",
+      "bulletType": "heat_fs_tank",
+      "penKind": "heat",
+      "caliberMm": 105.0,
+      "damageCaliberMm": 105.0,
+      "ballisticCaliberMm": 105.0,
+      "massKg": 10.5,
+      "damageMassKg": 10.5,
+      "speedMs": 1173.5,
+      "cx": 0.52416,
+      "explosiveType": "comp_b",
+      "explosiveMassKg": 0.97,
+      "tntEquivalentKg": 1.2707,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.05,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 400.0,
+      "cumulativeDistM": 4.5,
+      "armorPowerTable": [
+        [
+          10.0,
+          5.0
+        ],
+        [
+          10000.0,
+          4.0
+        ]
+      ],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "heat_fs",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true
+    }
+  ],
+  "ricochetPresets": {
+    "default": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          1.0
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.6
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.35
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.005
+        ],
+        "ricochetProbability43deg": [
+          43.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "defaultExt": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          1.0
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.6
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.35
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.005
+        ],
+        "ricochetProbability43deg": [
+          43.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 1.5,
+        "ricochetProbability0deg": [
+          0.0,
+          0.6
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          0.6
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.36
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.21
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.003
+        ],
+        "ricochetProbability43deg": [
+          43.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t3": {
+        "caliberToArmor": 2.0,
+        "ricochetProbability0deg": [
+          0.0,
+          0.5
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          0.5
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.3
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.175
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.0025
+        ],
+        "ricochetProbability43deg": [
+          43.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t4": {
+        "caliberToArmor": 3.0,
+        "ricochetProbability0deg": [
+          0.0,
+          0.3
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          0.3
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.18
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.105
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.0015
+        ],
+        "ricochetProbability43deg": [
+          43.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "ap": {
+      "ricochetProbability0deg": [
+        0.0,
+        1.0
+      ],
+      "ricochetProbability25deg": [
+        25.0,
+        1.0
+      ],
+      "ricochetProbability30deg": [
+        30.0,
+        0.6
+      ],
+      "ricochetProbability40deg": [
+        40.0,
+        0.35
+      ],
+      "ricochetProbability41deg": [
+        41.0,
+        0.005
+      ],
+      "ricochetProbability43deg": [
+        43.0,
+        0.0
+      ],
+      "ricochetProbability90deg": [
+        90.0,
+        0.0
+      ],
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          1.0
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.5
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.3
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.005
+        ],
+        "ricochetProbability43deg": [
+          43.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 1.3,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability24deg": [
+          24.0,
+          1.0
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.4
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.2
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.002
+        ],
+        "ricochetProbability42deg": [
+          42.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t3": {
+        "caliberToArmor": 1.5,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          22.0,
+          1.0
+        ],
+        "ricochetProbability23deg": [
+          23.0,
+          0.5
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.3
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.1
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.001
+        ],
+        "ricochetProbability42deg": [
+          42.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t4": {
+        "caliberToArmor": 1.65,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          15.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          17.0,
+          0.9
+        ],
+        "ricochetProbability22deg": [
+          22.0,
+          0.5
+        ],
+        "ricochetProbability30deg": [
+          23.0,
+          0.1
+        ],
+        "ricochetProbability40deg": [
+          24.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t5": {
+        "caliberToArmor": 3.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          15.0,
+          0.9
+        ],
+        "ricochetProbability22deg": [
+          17.0,
+          0.5
+        ],
+        "ricochetProbability30deg": [
+          20.0,
+          0.1
+        ],
+        "ricochetProbability40deg": [
+          21.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t6": {
+        "caliberToArmor": 6.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          8.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          12.0,
+          0.9
+        ],
+        "ricochetProbability22deg": [
+          15.0,
+          0.5
+        ],
+        "ricochetProbability30deg": [
+          18.0,
+          0.1
+        ],
+        "ricochetProbability40deg": [
+          21.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apbc": {
+      "ricochetProbability0deg": [
+        0.0,
+        1.0
+      ],
+      "ricochetProbability20deg": [
+        20.0,
+        1.0
+      ],
+      "ricochetProbability30deg": [
+        30.0,
+        0.5
+      ],
+      "ricochetProbability40deg": [
+        40.0,
+        0.2
+      ],
+      "ricochetProbability41deg": [
+        41.0,
+        0.005
+      ],
+      "ricochetProbability42deg": [
+        42.0,
+        0.0
+      ],
+      "ricochetProbability90deg": [
+        90.0,
+        0.0
+      ],
+      "t0": {
+        "caliberToArmor": 0.9,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          19.0,
+          1.0
+        ],
+        "ricochetProbability23deg": [
+          25.0,
+          0.95
+        ],
+        "ricochetProbability28deg": [
+          28.0,
+          0.55
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.4
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.05
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.005
+        ],
+        "ricochetProbability42deg": [
+          42.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          19.0,
+          1.0
+        ],
+        "ricochetProbability23deg": [
+          23.0,
+          0.9
+        ],
+        "ricochetProbability28deg": [
+          28.0,
+          0.37
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.35
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.05
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.005
+        ],
+        "ricochetProbability42deg": [
+          42.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 1.3,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          19.0,
+          1.0
+        ],
+        "ricochetProbability23deg": [
+          23.0,
+          0.87
+        ],
+        "ricochetProbability28deg": [
+          28.0,
+          0.35
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.3
+        ],
+        "ricochetProbability40deg": [
+          38.0,
+          0.05
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.002
+        ],
+        "ricochetProbability42deg": [
+          42.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t3": {
+        "caliberToArmor": 1.5,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          19.0,
+          1.0
+        ],
+        "ricochetProbability23deg": [
+          23.0,
+          0.4
+        ],
+        "ricochetProbability27deg": [
+          27.0,
+          0.2
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.15
+        ],
+        "ricochetProbability40deg": [
+          37.0,
+          0.02
+        ],
+        "ricochetProbability41deg": [
+          38.0,
+          0.0
+        ],
+        "ricochetProbability42deg": [
+          40.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t4": {
+        "caliberToArmor": 1.65,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          13.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          18.0,
+          0.5
+        ],
+        "ricochetProbability22deg": [
+          21.0,
+          0.1
+        ],
+        "ricochetProbability40deg": [
+          23.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t5": {
+        "caliberToArmor": 3.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          16.0,
+          0.5
+        ],
+        "ricochetProbability22deg": [
+          17.0,
+          0.1
+        ],
+        "ricochetProbability40deg": [
+          20.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t6": {
+        "caliberToArmor": 6.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          7.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          10.0,
+          0.5
+        ],
+        "ricochetProbability22deg": [
+          14.0,
+          0.1
+        ],
+        "ricochetProbability40deg": [
+          15.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apcr": {
+      "t0": {
+        "caliberToArmor": 0.5,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          [
+            14.0,
+            1.0
+          ],
+          [
+            15.0,
+            0.05
+          ]
+        ],
+        "ricochetProbability20deg": [
+          16.0,
+          0.0
+        ]
+      },
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          18.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          20.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          24.0,
+          0.0
+        ]
+      }
+    },
+    "apds": {
+      "t0": {
+        "caliberToArmor": 0.5,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          14.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          19.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          20.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          14.0,
+          0.1
+        ],
+        "ricochetProbability24deg": [
+          15.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 1.5,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          7.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          10.0,
+          0.1
+        ],
+        "ricochetProbability24deg": [
+          11.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apds_fs": {
+      "t0": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          13.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          14.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t1": {
+        "caliberToArmor": 4.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          13.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          14.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 6.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          5.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          6.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          7.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apds_fs_full_body_steel": {
+      "t0": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          12.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          14.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          18.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t1": {
+        "caliberToArmor": 4.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          12.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          14.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          18.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 6.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          5.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          6.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          7.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apds_fs_long": {
+      "t0": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability9deg": [
+          9.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          0.5
+        ],
+        "ricochetProbability12deg": [
+          12.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t1": {
+        "caliberToArmor": 2.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability9deg": [
+          9.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          0.5
+        ],
+        "ricochetProbability12deg": [
+          12.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 2.5,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          5.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          6.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          7.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "heat": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability09deg": [
+          17.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          19.0,
+          0.9
+        ],
+        "ricochetProbability20deg": [
+          22.0,
+          0.4
+        ],
+        "ricochetProbability25deg": [
+          28.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "heat_fs": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability09deg": [
+          13.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          18.0,
+          0.5
+        ],
+        "ricochetProbability20deg": [
+          20.0,
+          0.25
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "atgm": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability8deg": [
+          8.0,
+          0.5
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "he": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability09deg": [
+          9.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          0.5
+        ],
+        "ricochetProbability11deg": [
+          11.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "hesh": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability09deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          15.0,
+          0.2
+        ],
+        "ricochetProbability11deg": [
+          17.0,
+          0.0
+        ]
+      }
+    },
+    "napalm": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability01deg": [
+          1.0,
+          0.0
+        ],
+        "ricochetProbability02deg": [
+          2.0,
+          0.0
+        ]
+      }
+    },
+    "ap_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability25deg": [
+          25.0,
+          1.0
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.5
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.3
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.005
+        ],
+        "ricochetProbability43deg": [
+          43.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apbc_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability19deg": [
+          19.0,
+          1.0
+        ],
+        "ricochetProbability23deg": [
+          23.0,
+          0.9
+        ],
+        "ricochetProbability28deg": [
+          28.0,
+          0.37
+        ],
+        "ricochetProbability30deg": [
+          30.0,
+          0.35
+        ],
+        "ricochetProbability40deg": [
+          40.0,
+          0.05
+        ],
+        "ricochetProbability41deg": [
+          41.0,
+          0.005
+        ],
+        "ricochetProbability42deg": [
+          42.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apcr_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          18.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          20.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          24.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apds_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          14.0,
+          0.1
+        ],
+        "ricochetProbability24deg": [
+          15.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "apds_fs_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability18deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability22deg": [
+          13.0,
+          0.5
+        ],
+        "ricochetProbability24deg": [
+          14.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "he_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability09deg": [
+          9.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          0.5
+        ],
+        "ricochetProbability11deg": [
+          11.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "bomb_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability09deg": [
+          9.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          10.0,
+          0.5
+        ],
+        "ricochetProbability11deg": [
+          11.0,
+          0.0
+        ],
+        "ricochetProbability90deg": [
+          90.0,
+          0.0
+        ]
+      }
+    },
+    "hesh_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          1.0
+        ],
+        "ricochetProbability09deg": [
+          10.0,
+          1.0
+        ],
+        "ricochetProbability10deg": [
+          15.0,
+          0.2
+        ],
+        "ricochetProbability11deg": [
+          17.0,
+          0.0
+        ]
+      }
+    },
+    "he_small_caliber_ground": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "ricochetProbability0deg": [
+          0.0,
+          0.0
+        ],
+        "ricochetProbability01deg": [
+          1.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "slopeEffectPresets": {
+    "ap": {
+      "t_0_5": {
+        "caliberToArmor": 0.5,
+        "slopeEffect0deg": [
+          0.0,
+          84.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          84.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          49.54
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          28.94
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          17.36
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.59
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.96
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.37
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          2.16
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.94
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.73
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.6
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.39
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.24
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.13
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.07
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.02
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_0": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          34.4
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          34.4
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          21.8
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          13.75
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          8.64
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.25
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.69
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.17
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.98
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.79
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.6
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.37
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.21
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.11
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.03
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.0
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_33": {
+        "caliberToArmor": 1.33,
+        "slopeEffect0deg": [
+          0.0,
+          23.8
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          23.8
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          15.57
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          10.09
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          6.47
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.15
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.61
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.1
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.92
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.74
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.56
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.29
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.15
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.06
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.0
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.0
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_5": {
+        "caliberToArmor": 1.5,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          20.6
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          13.63
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          8.94
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          5.78
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.06
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.54
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.05
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.87
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.7
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.52
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.25
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.12
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.04
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.0
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.0
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_2": {
+        "caliberToArmor": 2.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          14.13
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          9.65
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          6.53
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          4.3
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          2.95
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.45
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.98
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.81
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.65
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.48
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.17
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.06
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.0
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.0
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.0
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_2_5": {
+        "caliberToArmor": 2.5,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          10.6
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          7.42
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          5.13
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          3.44
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          2.8
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.33
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.89
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.73
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.58
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.42
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.12
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.01
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.0
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.0
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.0
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apbc": {
+      "t_0_5": {
+        "caliberToArmor": 0.5,
+        "slopeEffect0deg": [
+          0.0,
+          1689.65
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          1689.65
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          331.8
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          92.36
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          33.35
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          14.69
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          7.36
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          3.12
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          2.18
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.7
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.47
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.31
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.21
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.14
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.1
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.07
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.05
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_0": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          221.3
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          221.3
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          56.2
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          20.22
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          9.47
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          5.33
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          3.49
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.11
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.68
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.44
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.31
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.21
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.15
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.1
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.07
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.05
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.03
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_33": {
+        "caliberToArmor": 1.33,
+        "slopeEffect0deg": [
+          0.0,
+          95.1
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          95.1
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          26.89
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          10.76
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          5.62
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.5
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.56
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.79
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.5
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.34
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.25
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.17
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.12
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.09
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.06
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.04
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.03
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_5": {
+        "caliberToArmor": 1.5,
+        "slopeEffect0deg": [
+          0.0,
+          68.37
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          68.37
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          20.14
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          8.4
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          4.58
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          2.97
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.27
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.68
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.44
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.3
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.22
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.16
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.11
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.08
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.06
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.04
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.03
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_2": {
+        "caliberToArmor": 2.0,
+        "slopeEffect0deg": [
+          0.0,
+          28.98
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          28.98
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          9.51
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          4.42
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          2.69
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          1.93
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          1.66
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.42
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.29
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.21
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.16
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.12
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.09
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.06
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.05
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.03
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.02
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_2_5": {
+        "caliberToArmor": 2.5,
+        "slopeEffect0deg": [
+          0.0,
+          15.06
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          15.06
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          5.37
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          2.71
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          1.79
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          1.39
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          1.3
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.25
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.18
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.15
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.12
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.09
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.07
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.05
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.04
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.03
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.02
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apc": {
+      "t_0_5": {
+        "caliberToArmor": 0.5,
+        "slopeEffect0deg": [
+          0.0,
+          17.57
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          17.57
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          12.06
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          8.79
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          6.46
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          5.05
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          3.64
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          3.0
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          2.42
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          2.01
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.72
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.49
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.32
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.21
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.13
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.07
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.04
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_0": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          12.82
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          12.82
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          9.05
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          6.74
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          5.08
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          4.0
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          3.07
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.53
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          2.1
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.79
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.56
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.39
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.26
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.17
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.1
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.05
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.02
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_33": {
+        "caliberToArmor": 1.33,
+        "slopeEffect0deg": [
+          0.0,
+          11.24
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          11.24
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          8.04
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          6.04
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          4.59
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.63
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.87
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.36
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.98
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.7
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.5
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.35
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.24
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.15
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.08
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.04
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.01
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_1_5": {
+        "caliberToArmor": 1.5,
+        "slopeEffect0deg": [
+          0.0,
+          10.68
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          10.68
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          7.67
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          5.78
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          4.41
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.5
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.79
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.3
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.94
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.67
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.47
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.33
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.23
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.14
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.08
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.03
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.01
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_2": {
+        "caliberToArmor": 2.0,
+        "slopeEffect0deg": [
+          0.0,
+          9.35
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          9.35
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          6.8
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          5.17
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          3.99
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.17
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.59
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.14
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.82
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.59
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.42
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.29
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.21
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.13
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.06
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.02
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t_2_5": {
+        "caliberToArmor": 2.5,
+        "slopeEffect0deg": [
+          0.0,
+          8.44
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          8.44
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          6.2
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          4.74
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          3.69
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          2.94
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.46
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.03
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.74
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.54
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.37
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.27
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.19
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.11
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.05
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.02
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          50.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          30.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          10.36
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          6.13
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          4.48
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          3.32
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.62
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.1
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.64
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.31
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.18
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.12
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.09
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.06
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.05
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.03
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.02
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.01
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_early": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          17.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          15.0
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          8.76
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          6.08
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          4.64
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          3.58
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          2.89
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          2.37
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.58
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.24
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.09
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.02
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_l15": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          15.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          5.0
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          3.73
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          2.75
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          2.2
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          1.84
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.59
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.44
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.34
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.27
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.2
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.15
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.1
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.05
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.01
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.0
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_fs": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          5.7
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          2.7
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          1.96
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.305
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.22
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.17
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.06
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_fs_full_body_steel": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          4.1
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          2.51
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          2.04
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          1.76
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          1.58
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.45
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.35
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.26
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.15
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.1
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.06
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_fs_tungsten_small_core_tank": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          6.9
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          5.5
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          3.5
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.6
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.88
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.64
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.22
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.17
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.06
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_fs_tungsten_small_core_tank_3bm22": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          6.9
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          2.9
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.2
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.6
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.41
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.18
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.064
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.015
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_fs_tungsten_l10_l15_tank": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          22.4
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          6.16
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          3.07
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.13
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.68
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.55
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.46
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.29
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.064
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.01
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apds_fs_long": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          5.3
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          2.4
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          1.73
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.55
+        ],
+        "slopeEffect50deg": [
+          [
+            50.0,
+            1.305
+          ],
+          [
+            80.0,
+            1.015
+          ]
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.185
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.064
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "cos_slope_table": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          550.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          5.759
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          2.924
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.0
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.556
+        ],
+        "slopeEffect50deg": [
+          [
+            50.0,
+            1.305
+          ],
+          [
+            80.0,
+            1.015
+          ]
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.155
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.064
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apcr": {
+      "t1": {
+        "caliberToArmor": 0.5,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          17.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          16.0
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          14.0
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          11.0
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          7.4
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          4.5
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          3.4
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          2.9
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          2.3
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.77
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.55
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.35
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.2
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.13
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.08
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.04
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.02
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      },
+      "t2": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          17.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          15.0
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          13.2
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          10.0
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          7.0
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          4.3
+        ],
+        "slopeEffect35deg": [
+          35.0,
+          3.3
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          2.85
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          2.25
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.76
+        ],
+        "slopeEffect55deg": [
+          55.0,
+          1.5
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.3
+        ],
+        "slopeEffect65deg": [
+          65.0,
+          1.2
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.13
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.08
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.04
+        ],
+        "slopeEffect85deg": [
+          85.0,
+          1.02
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    },
+    "apcr_du": {
+      "t1": {
+        "caliberToArmor": 1.0,
+        "slopeEffect0deg": [
+          0.0,
+          20.0
+        ],
+        "slopeEffect5deg": [
+          5.0,
+          17.0
+        ],
+        "slopeEffect10deg": [
+          10.0,
+          6.3
+        ],
+        "slopeEffect15deg": [
+          15.0,
+          4.3
+        ],
+        "slopeEffect20deg": [
+          20.0,
+          3.15
+        ],
+        "slopeEffect25deg": [
+          25.0,
+          2.55
+        ],
+        "slopeEffect30deg": [
+          30.0,
+          2.112
+        ],
+        "slopeEffect40deg": [
+          40.0,
+          1.62
+        ],
+        "slopeEffect45deg": [
+          45.0,
+          1.454
+        ],
+        "slopeEffect50deg": [
+          50.0,
+          1.34
+        ],
+        "slopeEffect60deg": [
+          60.0,
+          1.1669
+        ],
+        "slopeEffect70deg": [
+          70.0,
+          1.0642
+        ],
+        "slopeEffect75deg": [
+          75.0,
+          1.0353
+        ],
+        "slopeEffect80deg": [
+          80.0,
+          1.0154
+        ],
+        "slopeEffect90deg": [
+          90.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "secondaryShattersPresets": {
+    "default": {
+      "residualArmorPenetrationToShatterCountMult": [
+        5.0,
+        300.0,
+        0.1,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        5.0,
+        300.0,
+        0.1,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        5.0,
+        300.0,
+        0.1,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.2,
+        3.0,
+        0.5,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          5.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "count": 4,
+          "penetration": [
+            15.0,
+            12.0
+          ],
+          "damage": [
+            30.0,
+            25.0
+          ],
+          "onHitChanceMult": 1.0,
+          "onHitChanceMultFire": 1.0,
+          "onHitChanceMultExplFuel": 1.0,
+          "size": 0.05,
+          "aggregateDamage": false
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          25.0
+        ],
+        "shatter": {
+          "distance": 4.5,
+          "count": 10,
+          "penetration": [
+            9.0,
+            8.0
+          ],
+          "damage": [
+            20.0,
+            17.0
+          ],
+          "aggregateDamage": false
+        }
+      },
+      "section2": {
+        "angles": [
+          0.0,
+          50.0
+        ],
+        "shatter": {
+          "distance": 3.5,
+          "count": 50,
+          "penetration": [
+            3.0,
+            2.0
+          ],
+          "damage": [
+            4.0,
+            3.0
+          ]
+        }
+      }
+    },
+    "ap": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        100.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        100.0,
+        0.6,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        100.0,
+        0.4,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        0.5,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.05,
+          "count": 8,
+          "penetration": [
+            11.0,
+            8.0
+          ],
+          "damage": [
+            20.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 1.3
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          25.0
+        ],
+        "shatter": {
+          "distance": 3.0,
+          "size": 0.025,
+          "count": 20,
+          "penetration": [
+            7.0,
+            5.0
+          ],
+          "damage": [
+            15.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      },
+      "section2": {
+        "angles": [
+          0.0,
+          40.0
+        ],
+        "shatter": {
+          "size": 0.01,
+          "distance": 1.5,
+          "count": 40,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            8.0,
+            6.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "ap_rocket": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        100.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        100.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        100.0,
+        0.4,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        0.5,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.05,
+          "count": 15,
+          "penetration": [
+            11.0,
+            8.0
+          ],
+          "damage": [
+            20.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 1.3
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          30.0
+        ],
+        "shatter": {
+          "distance": 2.5,
+          "size": 0.025,
+          "count": 30,
+          "penetration": [
+            7.0,
+            5.0
+          ],
+          "damage": [
+            17.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      },
+      "section2": {
+        "angles": [
+          0.0,
+          45.0
+        ],
+        "shatter": {
+          "size": 0.01,
+          "distance": 2.5,
+          "count": 40,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            12.0,
+            8.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "ap_large_caliber": {
+      "residualPenetrationToArmorShatterPenetrationMult": [
+        20.0,
+        70.0,
+        0.2,
+        1.0
+      ],
+      "residualPenetrationToArmorShatterDamageMult": [
+        20.0,
+        70.0,
+        0.1,
+        1.0
+      ],
+      "residualPenetrationToShellShatterPenetrationMult": [
+        20.0,
+        70.0,
+        0.2,
+        1.0
+      ],
+      "residualPenetrationToShellShatterDamageMult": [
+        20.0,
+        70.0,
+        0.1,
+        1.0
+      ],
+      "armorMassToShatterCount": [
+        0.5,
+        10.0,
+        20.0,
+        100.0
+      ],
+      "shellMassToShatterCount": [
+        1.0,
+        40.0,
+        10.0,
+        100.0
+      ],
+      "section_shellShatters0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 6.0,
+          "size": 0.08,
+          "countPortion": 0.1,
+          "penetration": [
+            18.0,
+            15.0
+          ],
+          "damage": [
+            45.0,
+            40.0
+          ],
+          "onHitChanceMultFire": 3.0
+        }
+      },
+      "section_shellShatters1": {
+        "angles": [
+          0.0,
+          20.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 5.0,
+          "size": 0.03,
+          "countPortion": 0.3,
+          "penetration": [
+            12.0,
+            11.0
+          ],
+          "damage": [
+            20.0,
+            17.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_shellShatters2": {
+        "angles": [
+          0.0,
+          45.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 3.0,
+          "size": 0.01,
+          "countPortion": 0.6,
+          "penetration": [
+            5.0,
+            4.0
+          ],
+          "damage": [
+            7.0,
+            5.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_armorShatters0": {
+        "angles": [
+          0.0,
+          20.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.05,
+          "countPortion": 0.4,
+          "penetration": [
+            15.0,
+            13.0
+          ],
+          "damage": [
+            30.0,
+            25.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      },
+      "section_armorShatters1": {
+        "angles": [
+          0.0,
+          40.0
+        ],
+        "shatter": {
+          "distance": 3.0,
+          "size": 0.03,
+          "countPortion": 0.6,
+          "penetration": [
+            8.0,
+            7.0
+          ],
+          "damage": [
+            15.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      }
+    },
+    "ap_small_arms": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        100.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        150.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        150.0,
+        0.5,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        0.5,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          3.5
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.03,
+          "count": 9,
+          "penetration": [
+            10.0,
+            7.0
+          ],
+          "damage": [
+            27.0,
+            20.0
+          ],
+          "onHitChanceMultFire": 3.2
+        }
+      }
+    },
+    "ap_solid_medium_caliber": {
+      "residualPenetrationToArmorShatterPenetrationMult": [
+        20.0,
+        100.0,
+        0.1,
+        1.0
+      ],
+      "residualPenetrationToArmorShatterDamageMult": [
+        20.0,
+        100.0,
+        0.1,
+        1.0
+      ],
+      "residualPenetrationToShellShatterPenetrationMult": [
+        20.0,
+        100.0,
+        0.1,
+        1.0
+      ],
+      "residualPenetrationToShellShatterDamageMult": [
+        20.0,
+        100.0,
+        0.1,
+        1.0
+      ],
+      "armorMassToShatterCount": [
+        0.5,
+        10.0,
+        10.0,
+        85.0
+      ],
+      "shellMassToShatterCount": [
+        1.0,
+        30.0,
+        15.0,
+        85.0
+      ],
+      "section_shellShatters0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 6.0,
+          "size": 0.08,
+          "countPortion": 0.1,
+          "penetration": [
+            18.0,
+            15.0
+          ],
+          "damage": [
+            45.0,
+            40.0
+          ],
+          "onHitChanceMultFire": 3.0
+        }
+      },
+      "section_shellShatters1": {
+        "angles": [
+          0.0,
+          15.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 5.0,
+          "size": 0.03,
+          "countPortion": 0.3,
+          "penetration": [
+            12.0,
+            11.0
+          ],
+          "damage": [
+            20.0,
+            17.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_shellShatters2": {
+        "angles": [
+          0.0,
+          25.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 1.5,
+          "size": 0.01,
+          "countPortion": 0.6,
+          "penetration": [
+            5.0,
+            4.0
+          ],
+          "damage": [
+            7.0,
+            5.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_armorShatters0": {
+        "angles": [
+          0.0,
+          15.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.05,
+          "countPortion": 0.4,
+          "penetration": [
+            9.0,
+            6.0
+          ],
+          "damage": [
+            30.0,
+            25.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      },
+      "section_armorShatters1": {
+        "angles": [
+          0.0,
+          25.0
+        ],
+        "shatter": {
+          "distance": 2.0,
+          "size": 0.03,
+          "countPortion": 0.6,
+          "penetration": [
+            8.0,
+            5.0
+          ],
+          "damage": [
+            15.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      }
+    },
+    "apds_fs_long": {
+      "residualArmorPenetrationToShatterCountMult": [
+        50.0,
+        400.0,
+        0.6,
+        1.5
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        50.0,
+        400.0,
+        0.7,
+        1.2
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        50.0,
+        400.0,
+        0.85,
+        2.5
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        0.9,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          5.0
+        ],
+        "shatter": {
+          "distance": 6.0,
+          "size": 0.03,
+          "count": 10,
+          "penetration": [
+            17.0,
+            10.0
+          ],
+          "damage": [
+            30.0,
+            25.0
+          ],
+          "onHitChanceMultFire": 3.2
+        }
+      },
+      "section1": {
+        "angles": [
+          7.5,
+          14.5
+        ],
+        "shatter": {
+          "distance": 4.0,
+          "size": 0.015,
+          "count": 45,
+          "penetration": [
+            10.0,
+            8.0
+          ],
+          "damage": [
+            20.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      },
+      "section2": {
+        "angles": [
+          5.0,
+          50.0
+        ],
+        "shatter": {
+          "size": 0.01,
+          "distance": 3.0,
+          "count": 50,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            14.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "apds_fs": {
+      "residualArmorPenetrationToShatterCountMult": [
+        50.0,
+        400.0,
+        0.6,
+        1.5
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        50.0,
+        400.0,
+        0.7,
+        1.2
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        50.0,
+        400.0,
+        0.85,
+        2.5
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        0.9,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          5.0
+        ],
+        "shatter": {
+          "distance": 6.0,
+          "size": 0.03,
+          "count": 10,
+          "penetration": [
+            17.0,
+            10.0
+          ],
+          "damage": [
+            30.0,
+            25.0
+          ],
+          "onHitChanceMultFire": 3.2
+        }
+      },
+      "section1": {
+        "angles": [
+          7.5,
+          14.5
+        ],
+        "shatter": {
+          "distance": 4.0,
+          "size": 0.015,
+          "count": 45,
+          "penetration": [
+            10.0,
+            8.0
+          ],
+          "damage": [
+            20.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      },
+      "section2": {
+        "angles": [
+          5.0,
+          50.0
+        ],
+        "shatter": {
+          "size": 0.01,
+          "distance": 3.0,
+          "count": 50,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            14.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "apds_fs_25_76mm": {
+      "residualPenetrationToArmorShatterPenetrationMult": [
+        20.0,
+        140.0,
+        0.7,
+        1.5
+      ],
+      "residualPenetrationToArmorShatterDamageMult": [
+        20.0,
+        100.0,
+        0.7,
+        1.5
+      ],
+      "residualPenetrationToShellShatterPenetrationMult": [
+        20.0,
+        130.0,
+        0.5,
+        2.0
+      ],
+      "residualPenetrationToShellShatterDamageMult": [
+        20.0,
+        130.0,
+        0.7,
+        2.0
+      ],
+      "armorMassToShatterCount": [
+        0.2,
+        2.0,
+        10.0,
+        60.0
+      ],
+      "shellMassToShatterCount": [
+        0.2,
+        4.5,
+        20.0,
+        70.0
+      ],
+      "section_shellShatters0": {
+        "angles": [
+          0.0,
+          5.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 6.0,
+          "size": 0.02,
+          "countPortion": 0.2,
+          "penetration": [
+            9.0,
+            7.0
+          ],
+          "damage": [
+            30.0,
+            20.0
+          ],
+          "onHitChanceMultFire": 3.0
+        }
+      },
+      "section_shellShatters1": {
+        "angles": [
+          5.0,
+          10.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 4.0,
+          "size": 0.015,
+          "countPortion": 0.3,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            15.0,
+            10.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_shellShatters2": {
+        "angles": [
+          5.0,
+          25.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 1.5,
+          "size": 0.01,
+          "countPortion": 0.5,
+          "penetration": [
+            2.0,
+            2.0
+          ],
+          "damage": [
+            5.0,
+            4.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_armorShatters0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.01,
+          "countPortion": 0.4,
+          "penetration": [
+            3.0,
+            3.0
+          ],
+          "damage": [
+            6.0,
+            6.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      },
+      "section_armorShatters1": {
+        "angles": [
+          10.0,
+          30.0
+        ],
+        "shatter": {
+          "distance": 2.0,
+          "size": 0.005,
+          "countPortion": 0.6,
+          "penetration": [
+            2.0,
+            2.0
+          ],
+          "damage": [
+            5.0,
+            4.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      }
+    },
+    "apds": {
+      "residualPenetrationToArmorShatterPenetrationMult": [
+        30.0,
+        200.0,
+        0.5,
+        1.2
+      ],
+      "residualPenetrationToArmorShatterDamageMult": [
+        30.0,
+        200.0,
+        0.5,
+        1.5
+      ],
+      "residualPenetrationToShellShatterPenetrationMult": [
+        30.0,
+        200.0,
+        0.5,
+        1.2
+      ],
+      "residualPenetrationToShellShatterDamageMult": [
+        30.0,
+        200.0,
+        0.7,
+        1.5
+      ],
+      "armorMassToShatterCount": [
+        0.5,
+        10.0,
+        5.0,
+        25.0
+      ],
+      "shellMassToShatterCount": [
+        0.5,
+        10.0,
+        15.0,
+        80.0
+      ],
+      "section_shellShatters0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 6.0,
+          "size": 0.04,
+          "countPortion": 0.2,
+          "penetration": [
+            25.0,
+            20.0
+          ],
+          "damage": [
+            45.0,
+            40.0
+          ],
+          "onHitChanceMultFire": 3.0
+        }
+      },
+      "section_shellShatters1": {
+        "angles": [
+          0.0,
+          15.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 5.0,
+          "size": 0.03,
+          "countPortion": 0.3,
+          "penetration": [
+            12.0,
+            11.0
+          ],
+          "damage": [
+            20.0,
+            17.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_shellShatters2": {
+        "angles": [
+          0.0,
+          40.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 4.0,
+          "size": 0.01,
+          "countPortion": 0.5,
+          "penetration": [
+            5.0,
+            4.0
+          ],
+          "damage": [
+            7.0,
+            5.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_armorShatters0": {
+        "angles": [
+          0.0,
+          20.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.05,
+          "countPortion": 0.4,
+          "penetration": [
+            9.0,
+            5.0
+          ],
+          "damage": [
+            25.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      },
+      "section_armorShatters1": {
+        "angles": [
+          0.0,
+          30.0
+        ],
+        "shatter": {
+          "distance": 2.0,
+          "size": 0.03,
+          "countPortion": 0.6,
+          "penetration": [
+            6.0,
+            5.0
+          ],
+          "damage": [
+            15.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      }
+    },
+    "atgm_ke": {
+      "residualArmorPenetrationToShatterCountMult": [
+        50.0,
+        400.0,
+        0.6,
+        1.5
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        50.0,
+        400.0,
+        0.7,
+        1.2
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        50.0,
+        400.0,
+        0.85,
+        2.5
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        0.9,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          5.0
+        ],
+        "shatter": {
+          "distance": 7.0,
+          "size": 0.03,
+          "count": 22,
+          "penetration": [
+            25.0,
+            13.0
+          ],
+          "damage": [
+            30.0,
+            25.0
+          ],
+          "onHitChanceMultFire": 3.2
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          15.0
+        ],
+        "shatter": {
+          "distance": 4.5,
+          "size": 0.015,
+          "count": 40,
+          "penetration": [
+            10.0,
+            8.0
+          ],
+          "damage": [
+            20.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      },
+      "section2": {
+        "angles": [
+          0.0,
+          60.0
+        ],
+        "shatter": {
+          "size": 0.01,
+          "distance": 3.0,
+          "count": 50,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            14.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "apcr": {
+      "residualPenetrationToArmorShatterPenetrationMult": [
+        30.0,
+        200.0,
+        0.5,
+        1.2
+      ],
+      "residualPenetrationToArmorShatterDamageMult": [
+        30.0,
+        200.0,
+        0.5,
+        1.5
+      ],
+      "residualPenetrationToShellShatterPenetrationMult": [
+        30.0,
+        200.0,
+        0.5,
+        1.2
+      ],
+      "residualPenetrationToShellShatterDamageMult": [
+        30.0,
+        200.0,
+        0.7,
+        1.5
+      ],
+      "armorMassToShatterCount": [
+        0.5,
+        10.0,
+        5.0,
+        25.0
+      ],
+      "shellMassToShatterCount": [
+        0.25,
+        10.0,
+        5.0,
+        80.0
+      ],
+      "section_shellShatters0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 6.0,
+          "size": 0.04,
+          "countPortion": 0.2,
+          "penetration": [
+            25.0,
+            20.0
+          ],
+          "damage": [
+            45.0,
+            40.0
+          ],
+          "onHitChanceMultFire": 3.0
+        }
+      },
+      "section_shellShatters1": {
+        "angles": [
+          0.0,
+          15.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 5.0,
+          "size": 0.03,
+          "countPortion": 0.3,
+          "penetration": [
+            12.0,
+            11.0
+          ],
+          "damage": [
+            20.0,
+            17.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_shellShatters2": {
+        "angles": [
+          0.0,
+          40.0
+        ],
+        "shatter": {
+          "shellShatter": true,
+          "distance": 4.0,
+          "size": 0.01,
+          "countPortion": 0.5,
+          "penetration": [
+            5.0,
+            4.0
+          ],
+          "damage": [
+            7.0,
+            5.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section_armorShatters0": {
+        "angles": [
+          0.0,
+          20.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.05,
+          "countPortion": 0.4,
+          "penetration": [
+            9.0,
+            5.0
+          ],
+          "damage": [
+            25.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      },
+      "section_armorShatters1": {
+        "angles": [
+          0.0,
+          30.0
+        ],
+        "shatter": {
+          "distance": 2.0,
+          "size": 0.03,
+          "countPortion": 0.6,
+          "penetration": [
+            6.0,
+            5.0
+          ],
+          "damage": [
+            15.0,
+            12.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      }
+    },
+    "heat": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        200.0,
+        0.7,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        200.0,
+        0.7,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        200.0,
+        0.7,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        0.5,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          5.0
+        ],
+        "shatter": {
+          "distance": 7.0,
+          "size": 0.02,
+          "count": 12,
+          "penetration": [
+            9.0,
+            7.0
+          ],
+          "damage": [
+            40.0,
+            30.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 3.0
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          50.0
+        ],
+        "shatter": {
+          "distance": 2.0,
+          "size": 0.01,
+          "count": 50,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            20.0,
+            10.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "heat_fs": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        200.0,
+        0.7,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        50.0,
+        250.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        200.0,
+        0.7,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        2.0,
+        0.5,
+        1.5
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          5.0
+        ],
+        "shatter": {
+          "distance": 8.0,
+          "size": 0.01,
+          "count": 15,
+          "penetration": [
+            12.0,
+            7.0
+          ],
+          "damage": [
+            60.0,
+            40.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 3.0
+        }
+      },
+      "section1": {
+        "angles": [
+          5.0,
+          50.0
+        ],
+        "shatter": {
+          "distance": 3.0,
+          "size": 0.01,
+          "count": 75,
+          "penetration": [
+            4.0,
+            2.0
+          ],
+          "damage": [
+            20.0,
+            10.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "atgm": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        400.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        400.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        400.0,
+        0.5,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          3.0
+        ],
+        "shatter": {
+          "distance": 8.0,
+          "size": 0.01,
+          "count": 10,
+          "penetration": [
+            50.0,
+            30.0
+          ],
+          "damage": [
+            60.0,
+            50.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 5.0
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.01,
+          "count": 30,
+          "penetration": [
+            20.0,
+            17.0
+          ],
+          "damage": [
+            60.0,
+            50.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 5.0
+        }
+      },
+      "section2": {
+        "angles": [
+          0.0,
+          50.0
+        ],
+        "shatter": {
+          "distance": 1.5,
+          "size": 0.01,
+          "count": 60,
+          "penetration": [
+            4.0,
+            3.0
+          ],
+          "damage": [
+            20.0,
+            10.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "heavy_heat_warhead": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        300.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        300.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        300.0,
+        0.5,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          15.0
+        ],
+        "shatter": {
+          "distance": 15.0,
+          "size": 0.01,
+          "count": 20,
+          "penetration": [
+            35.0,
+            30.0
+          ],
+          "damage": [
+            200.0,
+            150.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 5.0
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          45.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.01,
+          "count": 60,
+          "penetration": [
+            20.0,
+            17.0
+          ],
+          "damage": [
+            100.0,
+            70.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 5.0
+        }
+      },
+      "section2": {
+        "angles": [
+          0.0,
+          70.0
+        ],
+        "shatter": {
+          "distance": 1.5,
+          "size": 0.01,
+          "count": 100,
+          "penetration": [
+            7.0,
+            5.0
+          ],
+          "damage": [
+            50.0,
+            30.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "170mm_heat_warhead": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        300.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        300.0,
+        0.5,
+        1.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        300.0,
+        0.5,
+        1.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          10.0
+        ],
+        "shatter": {
+          "distance": 10.0,
+          "size": 0.01,
+          "count": 15,
+          "penetration": [
+            35.0,
+            30.0
+          ],
+          "damage": [
+            150.0,
+            100.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 5.0
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          35.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.01,
+          "count": 50,
+          "penetration": [
+            20.0,
+            17.0
+          ],
+          "damage": [
+            70.0,
+            50.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 5.0
+        }
+      },
+      "section2": {
+        "angles": [
+          0.0,
+          60.0
+        ],
+        "shatter": {
+          "distance": 1.5,
+          "size": 0.01,
+          "count": 70,
+          "penetration": [
+            7.0,
+            5.0
+          ],
+          "damage": [
+            35.0,
+            25.0
+          ],
+          "onHitChanceMultFire": 1.0
+        }
+      }
+    },
+    "hesh": {
+      "byNormal": true,
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        200.0,
+        1.0,
+        2.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        200.0,
+        1.0,
+        1.5
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        200.0,
+        1.0,
+        2.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        2.0,
+        1.0,
+        2.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          25.0
+        ],
+        "shatter": {
+          "distance": 5.0,
+          "size": 0.08,
+          "count": 45,
+          "penetration": [
+            12.0,
+            7.0
+          ],
+          "damage": [
+            50.0,
+            40.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      },
+      "section1": {
+        "angles": [
+          0.0,
+          70.0
+        ],
+        "shatter": {
+          "distance": 2.5,
+          "size": 0.01,
+          "count": 40,
+          "penetration": [
+            5.0,
+            3.0
+          ],
+          "damage": [
+            25.0,
+            20.0
+          ],
+          "onHitChanceMultFire": 0.0
+        }
+      }
+    },
+    "efp": {
+      "residualArmorPenetrationToShatterCountMult": [
+        20.0,
+        250.0,
+        0.5,
+        2.0
+      ],
+      "residualArmorPenetrationToShatterPenetrationMult": [
+        20.0,
+        250.0,
+        0.5,
+        2.0
+      ],
+      "residualArmorPenetrationToShatterDamageMult": [
+        20.0,
+        250.0,
+        0.5,
+        2.0
+      ],
+      "caliberToArmorToShatterCountMult": [
+        0.5,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "section0": {
+        "angles": [
+          0.0,
+          15.0
+        ],
+        "shatter": {
+          "distance": 3.0,
+          "size": 0.05,
+          "count": 20,
+          "penetration": [
+            20.0,
+            15.0
+          ],
+          "damage": [
+            40.0,
+            30.0
+          ],
+          "aggregateDamage": false,
+          "onHitChanceMultFire": 5.0
+        }
+      },
+      "section1": {
+        "angles": [
+          10.0,
+          65.0
+        ],
+        "shatter": {
+          "distance": 2.0,
+          "size": 0.01,
+          "count": 80,
+          "penetration": [
+            10.0,
+            5.0
+          ],
+          "damage": [
+            25.0,
+            15.0
+          ],
+          "onHitChanceMultFire": 2.0
+        }
+      }
+    }
+  },
+  "normalizationAngleModifier": {
+    "caliberToArmorRatio1": [
+      1.0,
+      0.0
+    ],
+    "caliberToArmorRatio2": [
+      1.3,
+      2.0
+    ],
+    "caliberToArmorRatio3": [
+      2.0,
+      6.0
+    ],
+    "caliberToArmorRatio4": [
+      3.0,
+      7.0
+    ]
+  },
+  "ricochetProbabilityModifier": {
+    "caliberThicknessRatio1": [
+      1.0,
+      1.0
+    ],
+    "caliberThicknessRatio2": [
+      1.5,
+      0.6
+    ],
+    "caliberThicknessRatio3": [
+      2.0,
+      0.5
+    ],
+    "caliberThicknessRatio4": [
+      3.0,
+      0.3
+    ]
+  },
+  "penetrationByExplosiveMassModifier": {
+    "mod": [
+      [
+        0.0065,
+        1.0
+      ],
+      [
+        0.016,
+        0.93
+      ],
+      [
+        0.02,
+        0.9
+      ],
+      [
+        0.03,
+        0.85
+      ],
+      [
+        0.04,
+        0.75
+      ]
+    ]
+  },
+  "kineticEnergyToDamage": {
+    "p0": [
+      100.0,
+      2.0
+    ],
+    "p1": [
+      2000.0,
+      2.8
+    ],
+    "p2": [
+      3000.0,
+      5.0
+    ],
+    "p3": [
+      15000.0,
+      10.0
+    ],
+    "p4": [
+      30000.0,
+      15.0
+    ],
+    "p5": [
+      60000.0,
+      25.0
+    ],
+    "p6": [
+      80000.0,
+      40.0
+    ],
+    "p7": [
+      110000.0,
+      60.0
+    ],
+    "p8": [
+      300000.0,
+      70.0
+    ],
+    "p9": [
+      400000.0,
+      75.0
+    ],
+    "p10": [
+      500000.0,
+      80.0
+    ],
+    "p11": [
+      650000.0,
+      110.0
+    ],
+    "p12": [
+      1100000.0,
+      150.0
+    ],
+    "p13": [
+      1300000.0,
+      200.0
+    ],
+    "p14": [
+      1800000.0,
+      230.0
+    ],
+    "p15": [
+      2200000.0,
+      240.0
+    ],
+    "p16": [
+      3000000.0,
+      300.0
+    ],
+    "p17": [
+      4000000.0,
+      320.0
+    ],
+    "p18": [
+      5000000.0,
+      350.0
+    ],
+    "p19": [
+      8000000.0,
+      370.0
+    ],
+    "p20": [
+      10000000.0,
+      750.0
+    ],
+    "p21": [
+      12000000.0,
+      900.0
+    ],
+    "p22": [
+      15000000.0,
+      3000.0
+    ],
+    "p23": [
+      20000000.0,
+      4000.0
+    ],
+    "p24": [
+      30000000.0,
+      5000.0
+    ],
+    "p25": [
+      50000000.0,
+      6500.0
+    ],
+    "p26": [
+      100000000.0,
+      8000.0
+    ],
+    "p27": [
+      150000000.0,
+      11000.0
+    ],
+    "p28": [
+      200000000.0,
+      15000.0
+    ],
+    "p29": [
+      250000000.0,
+      18500.0
+    ],
+    "p30": [
+      300000000.0,
+      20000.0
+    ],
+    "p31": [
+      500000000.0,
+      40000.0
+    ]
+  },
+  "explosiveTables": {
+    "types": {
+      "comp_a": {
+        "strengthEquivalent": 1.44,
+        "brisanceEquivalent": 1.26
+      },
+      "octol": {
+        "strengthEquivalent": 1.59,
+        "brisanceEquivalent": 1.25
+      },
+      "ocfol": {
+        "strengthEquivalent": 1.62,
+        "brisanceEquivalent": 1.47
+      },
+      "clx_663": {
+        "strengthEquivalent": 1.59,
+        "brisanceEquivalent": 1.25
+      },
+      "hmx": {
+        "strengthEquivalent": 1.656,
+        "brisanceEquivalent": 1.5
+      },
+      "pbxp_31": {
+        "strengthEquivalent": 1.58979,
+        "brisanceEquivalent": 1.44
+      },
+      "xp3264": {
+        "strengthEquivalent": 1.61,
+        "brisanceEquivalent": 1.45
+      },
+      "lx14": {
+        "strengthEquivalent": 1.41,
+        "brisanceEquivalent": 1.25
+      },
+      "comp_h6": {
+        "strengthEquivalent": 1.35,
+        "strengthEquivalentUnderwater": 1.37,
+        "brisanceEquivalent": 1.35
+      },
+      "comp_a4w": {
+        "strengthEquivalent": 1.35,
+        "brisanceEquivalent": 1.35
+      },
+      "oshiyaku": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 1.0
+      },
+      "rdx_petn": {
+        "strengthEquivalent": 1.3,
+        "brisanceEquivalent": 1.3
+      },
+      "rdx_tnt": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "octol_tnt": {
+        "strengthEquivalent": 1.44,
+        "brisanceEquivalent": 1.18
+      },
+      "rdx_pwx": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "rdx_aluminium": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "smoke_composition": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 1.0
+      },
+      "s_r_379": {
+        "strengthEquivalent": 0.002,
+        "brisanceEquivalent": 0.002
+      },
+      "sw_39a": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "tp_97": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "tp_91": {
+        "strengthEquivalent": 1.05,
+        "brisanceEquivalent": 1.05
+      },
+      "tp_88": {
+        "strengthEquivalent": 1.3,
+        "brisanceEquivalent": 1.3
+      },
+      "rdx": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.4
+      },
+      "cyclonite": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.4
+      },
+      "cyclotol_70_30": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.4
+      },
+      "h761": {
+        "strengthEquivalent": 1.09,
+        "brisanceEquivalent": 1.0
+      },
+      "ha_41": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.4
+      },
+      "tetryl_bpp": {
+        "strengthEquivalent": 1.45,
+        "brisanceEquivalent": 1.15
+      },
+      "h5_fp02": {
+        "strengthEquivalent": 1.7,
+        "brisanceEquivalent": 1.41
+      },
+      "tnt_a_ix_2": {
+        "strengthEquivalent": 1.54,
+        "brisanceEquivalent": 1.41
+      },
+      "ph_salz_h10": {
+        "strengthEquivalent": 1.43,
+        "brisanceEquivalent": 1.22
+      },
+      "fp10_np10": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.27
+      },
+      "fp02_np10": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.27
+      },
+      "lyddit": {
+        "strengthEquivalent": 1.1,
+        "brisanceEquivalent": 1.06
+      },
+      "shimose": {
+        "strengthEquivalent": 1.1,
+        "brisanceEquivalent": 1.06
+      },
+      "melinite": {
+        "strengthEquivalent": 1.1,
+        "brisanceEquivalent": 1.06
+      },
+      "torpex": {
+        "strengthEquivalent": 1.6,
+        "strengthEquivalentUnderwater": 1.37,
+        "brisanceEquivalent": 1.2
+      },
+      "trialen_105": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.2
+      },
+      "trialen_106": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.2
+      },
+      "trianilite": {
+        "strengthEquivalent": 1.4,
+        "brisanceEquivalent": 1.4
+      },
+      "hbx": {
+        "strengthEquivalent": 1.6,
+        "strengthEquivalentUnderwater": 1.26,
+        "brisanceEquivalent": 1.2
+      },
+      "hbx_1": {
+        "strengthEquivalent": 1.6,
+        "strengthEquivalentUnderwater": 1.26,
+        "brisanceEquivalent": 1.2
+      },
+      "hbx_3": {
+        "strengthEquivalent": 1.6,
+        "strengthEquivalentUnderwater": 1.26,
+        "brisanceEquivalent": 1.2
+      },
+      "hta": {
+        "strengthEquivalent": 1.2,
+        "brisanceEquivalent": 1.28
+      },
+      "hta_petn": {
+        "strengthEquivalent": 1.2,
+        "brisanceEquivalent": 1.28
+      },
+      "napalm": {
+        "strengthEquivalent": 0.002,
+        "brisanceEquivalent": 0.002
+      },
+      "sks": {
+        "strengthEquivalent": 0.002,
+        "brisanceEquivalent": 0.002
+      },
+      "fp_02": {
+        "strengthEquivalent": 0.002,
+        "brisanceEquivalent": 0.002
+      },
+      "octogel": {
+        "strengthEquivalent": 0.002,
+        "brisanceEquivalent": 0.002
+      },
+      "aerea_64057": {
+        "strengthEquivalent": 0.002,
+        "brisanceEquivalent": 0.002
+      },
+      "napalm_gel": {
+        "strengthEquivalent": 0.002,
+        "brisanceEquivalent": 0.002
+      },
+      "pentolite": {
+        "strengthEquivalent": 1.21,
+        "strengthEquivalentUnderwater": 1.27,
+        "brisanceEquivalent": 1.12
+      },
+      "trinalite": {
+        "strengthEquivalent": 1.45,
+        "brisanceEquivalent": 1.3
+      },
+      "detonite": {
+        "strengthEquivalent": 1.21,
+        "brisanceEquivalent": 1.12
+      },
+      "detonite_tnt": {
+        "strengthEquivalent": 1.045,
+        "brisanceEquivalent": 1.0
+      },
+      "comp_b": {
+        "strengthEquivalent": 1.31,
+        "brisanceEquivalent": 1.27
+      },
+      "pax_48": {
+        "strengthEquivalent": 1.31,
+        "brisanceEquivalent": 1.27
+      },
+      "comp_b_mod": {
+        "strengthEquivalent": 1.35,
+        "brisanceEquivalent": 1.35
+      },
+      "amatol": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 0.94
+      },
+      "amatol_tnt": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 0.94
+      },
+      "amatol_80_20": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 0.94
+      },
+      "minol": {
+        "strengthEquivalent": 1.15,
+        "brisanceEquivalent": 1.15
+      },
+      "exp_d_tetryl": {
+        "strengthEquivalent": 0.98,
+        "brisanceEquivalent": 0.99
+      },
+      "exp_d": {
+        "strengthEquivalent": 0.98,
+        "brisanceEquivalent": 0.99
+      },
+      "fp60_40": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 1.0
+      },
+      "fp02": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 1.0
+      },
+      "fp15": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 1.0
+      },
+      "fp02_tetraxhlornaphtalin": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 1.0
+      },
+      "tetryl": {
+        "strengthEquivalent": 1.45,
+        "brisanceEquivalent": 1.2
+      },
+      "ph_salz": {
+        "strengthEquivalent": 1.43,
+        "brisanceEquivalent": 1.22
+      },
+      "a_ix_2": {
+        "strengthEquivalent": 1.54,
+        "brisanceEquivalent": 1.4
+      },
+      "dhl_1": {
+        "strengthEquivalent": 1.54,
+        "brisanceEquivalent": 1.4
+      },
+      "mc": {
+        "strengthEquivalent": 1.54,
+        "brisanceEquivalent": 1.4
+      },
+      "jh_2": {
+        "strengthEquivalent": 1.53,
+        "brisanceEquivalent": 1.34
+      },
+      "jhl_2": {
+        "strengthEquivalent": 1.75,
+        "brisanceEquivalent": 1.3
+      },
+      "jhl_3": {
+        "strengthEquivalent": 1.54,
+        "brisanceEquivalent": 1.4
+      },
+      "a_ix_1": {
+        "strengthEquivalent": 1.25,
+        "brisanceEquivalent": 1.14
+      },
+      "h10": {
+        "strengthEquivalent": 1.7,
+        "brisanceEquivalent": 1.4
+      },
+      "h5": {
+        "strengthEquivalent": 1.7,
+        "brisanceEquivalent": 1.4
+      },
+      "np_10": {
+        "strengthEquivalent": 1.7,
+        "brisanceEquivalent": 1.3
+      },
+      "np_15": {
+        "strengthEquivalent": 1.7,
+        "brisanceEquivalent": 1.3
+      },
+      "petn": {
+        "strengthEquivalent": 1.7,
+        "brisanceEquivalent": 1.3
+      },
+      "tnt": {
+        "strengthEquivalent": 1.0,
+        "brisanceEquivalent": 1.0
+      },
+      "nipolit": {
+        "strengthEquivalent": 1.2,
+        "brisanceEquivalent": 1.2
+      },
+      "explosive_d": {
+        "strengthEquivalent": 0.98,
+        "brisanceEquivalent": 0.99
+      },
+      "picric_acid_tnt": {
+        "strengthEquivalent": 0.98,
+        "brisanceEquivalent": 0.99
+      },
+      "hexal": {
+        "strengthEquivalent": 1.7,
+        "brisanceEquivalent": 1.4
+      },
+      "picric_acid": {
+        "strengthEquivalent": 1.1,
+        "brisanceEquivalent": 1.06
+      },
+      "shellite": {
+        "strengthEquivalent": 0.94,
+        "brisanceEquivalent": 0.9
+      },
+      "mn_f_dn": {
+        "strengthEquivalent": 0.9,
+        "brisanceEquivalent": 0.9
+      },
+      "dd": {
+        "strengthEquivalent": 0.94,
+        "brisanceEquivalent": 0.95
+      },
+      "mmn": {
+        "strengthEquivalent": 0.94,
+        "brisanceEquivalent": 0.95
+      },
+      "tga_16": {
+        "strengthEquivalent": 1.5,
+        "brisanceEquivalent": 1.4
+      },
+      "tgag_5": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.5
+      },
+      "tgaf_5": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.5
+      },
+      "tgaf_5m": {
+        "strengthEquivalent": 1.6,
+        "brisanceEquivalent": 1.5
+      },
+      "tritonal": {
+        "strengthEquivalent": 1.18,
+        "brisanceEquivalent": 1.18
+      },
+      "liEx_S13df": {
+        "strengthEquivalent": 1.008,
+        "brisanceEquivalent": 1.008
+      },
+      "pbxn_3": {
+        "strengthEquivalent": 1.29,
+        "brisanceEquivalent": 1.28
+      },
+      "pbxn_4": {
+        "strengthEquivalent": 0.83,
+        "brisanceEquivalent": 0.85
+      },
+      "pbxn_5": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "pbxn_9": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "pbxn_10": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "pbxn_104": {
+        "strengthEquivalent": 1.05,
+        "brisanceEquivalent": 1.05
+      },
+      "pbxih_18": {
+        "strengthEquivalent": 1.34,
+        "brisanceEquivalent": 1.28
+      },
+      "pbxw_11": {
+        "strengthEquivalent": 1.34,
+        "brisanceEquivalent": 1.28
+      },
+      "dpx_6": {
+        "strengthEquivalent": 1.27,
+        "brisanceEquivalent": 1.24
+      },
+      "pbxn_102": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "pbxn_109": {
+        "strengthEquivalent": 1.05,
+        "brisanceEquivalent": 1.05
+      },
+      "pbxn_107": {
+        "strengthEquivalent": 1.05,
+        "brisanceEquivalent": 1.05
+      },
+      "pbxn_110": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "pbxn_af_108": {
+        "strengthEquivalent": 1.23,
+        "brisanceEquivalent": 1.15
+      },
+      "nitrolit": {
+        "strengthEquivalent": 1.01,
+        "brisanceEquivalent": 1.01
+      },
+      "tg_40": {
+        "strengthEquivalent": 1.28,
+        "brisanceEquivalent": 1.28
+      },
+      "tg_50": {
+        "strengthEquivalent": 1.3,
+        "brisanceEquivalent": 1.3
+      },
+      "tg_20": {
+        "strengthEquivalent": 1.33,
+        "brisanceEquivalent": 1.33
+      },
+      "hlp_n": {
+        "strengthEquivalent": 10.23,
+        "brisanceEquivalent": 9.24
+      },
+      "okfol_20": {
+        "strengthEquivalent": 1.325,
+        "brisanceEquivalent": 1.2
+      },
+      "okfol_3_5": {
+        "strengthEquivalent": 1.598,
+        "brisanceEquivalent": 1.4475
+      },
+      "afx_757": {
+        "strengthEquivalent": 1.62,
+        "brisanceEquivalent": 1.4
+      },
+      "pax_3": {
+        "strengthEquivalent": 1.62,
+        "brisanceEquivalent": 1.4
+      },
+      "destex": {
+        "strengthEquivalent": 0.922,
+        "brisanceEquivalent": 0.922
+      }
+    },
+    "splash": {
+      "explosiveMassToInnerRadius": {
+        "p0": [
+          0.001,
+          0.005
+        ],
+        "p1": [
+          0.005,
+          0.02
+        ],
+        "p2": [
+          0.01,
+          0.1
+        ],
+        "p3": [
+          0.015,
+          0.12
+        ],
+        "p4": [
+          0.02,
+          0.13
+        ],
+        "p5": [
+          0.03,
+          0.16
+        ],
+        "p6": [
+          0.05,
+          0.25
+        ],
+        "p7": [
+          0.1,
+          0.275
+        ],
+        "p8": [
+          0.5,
+          0.3
+        ],
+        "p9": [
+          1.0,
+          0.35
+        ],
+        "p10": [
+          3.0,
+          0.4
+        ],
+        "p11": [
+          5.0,
+          0.5
+        ],
+        "p12": [
+          6.0,
+          0.75
+        ],
+        "p13": [
+          8.0,
+          0.9
+        ],
+        "p14": [
+          25.0,
+          1.5
+        ],
+        "p15": [
+          40.0,
+          2.0
+        ],
+        "p16": [
+          60.0,
+          2.8
+        ],
+        "p17": [
+          100.0,
+          3.2
+        ],
+        "p18": [
+          150.0,
+          3.6
+        ],
+        "p19": [
+          300.0,
+          4.0
+        ],
+        "p20": [
+          500.0,
+          5.0
+        ],
+        "p21": [
+          700.0,
+          6.0
+        ],
+        "p22": [
+          1500.0,
+          10.0
+        ],
+        "p23": [
+          3500.0,
+          12.5
+        ],
+        "p24": [
+          5000.0,
+          15.0
+        ],
+        "p25": [
+          6000.0,
+          16.0
+        ]
+      },
+      "explosiveMassToOuterRadius": {
+        "p0": [
+          0.001,
+          0.1
+        ],
+        "p1": [
+          0.005,
+          0.2
+        ],
+        "p2": [
+          0.01,
+          0.3
+        ],
+        "p3": [
+          0.015,
+          0.35
+        ],
+        "p4": [
+          0.02,
+          0.4
+        ],
+        "p5": [
+          0.03,
+          0.5
+        ],
+        "p6": [
+          0.05,
+          0.6
+        ],
+        "p7": [
+          0.1,
+          0.75
+        ],
+        "p8": [
+          0.5,
+          1.35
+        ],
+        "p9": [
+          1.0,
+          1.75
+        ],
+        "p10": [
+          3.0,
+          2.75
+        ],
+        "p11": [
+          5.0,
+          3.25
+        ],
+        "p12": [
+          6.0,
+          3.5
+        ],
+        "p13": [
+          8.0,
+          4.0
+        ],
+        "p14": [
+          25.0,
+          6.0
+        ],
+        "p15": [
+          40.0,
+          7.5
+        ],
+        "p16": [
+          60.0,
+          9.75
+        ],
+        "p17": [
+          100.0,
+          12.5
+        ],
+        "p18": [
+          150.0,
+          15.0
+        ],
+        "p19": [
+          300.0,
+          20.0
+        ],
+        "p20": [
+          500.0,
+          24.0
+        ],
+        "p21": [
+          700.0,
+          29.0
+        ],
+        "p22": [
+          1500.0,
+          37.0
+        ],
+        "p23": [
+          3500.0,
+          50.0
+        ],
+        "p24": [
+          5000.0,
+          55.0
+        ],
+        "p25": [
+          6000.0,
+          60.0
+        ]
+      },
+      "explosiveMassToPenetration": {
+        "p0": [
+          0.005,
+          2.0
+        ],
+        "p1": [
+          0.1,
+          4.0
+        ],
+        "p2": [
+          0.2,
+          5.0
+        ],
+        "p3": [
+          2.0,
+          25.0
+        ],
+        "p4": [
+          3.0,
+          35.0
+        ],
+        "p5": [
+          5.0,
+          40.0
+        ],
+        "p6": [
+          6.0,
+          50.0
+        ],
+        "p7": [
+          8.0,
+          60.0
+        ],
+        "p8": [
+          9.0,
+          61.0
+        ],
+        "p9": [
+          10.0,
+          62.0
+        ],
+        "p10": [
+          11.0,
+          63.0
+        ],
+        "p11": [
+          25.0,
+          65.0
+        ],
+        "p12": [
+          40.0,
+          70.0
+        ],
+        "p13": [
+          120.0,
+          82.0
+        ],
+        "p14": [
+          300.0,
+          96.0
+        ],
+        "p15": [
+          500.0,
+          111.0
+        ],
+        "p16": [
+          700.0,
+          127.0
+        ],
+        "p17": [
+          1500.0,
+          191.0
+        ],
+        "p18": [
+          3500.0,
+          320.0
+        ],
+        "p19": [
+          5000.0,
+          350.0
+        ],
+        "p20": [
+          6000.0,
+          365.0
+        ]
+      },
+      "explosiveMassToDamage": {
+        "p0": [
+          0.002,
+          15.0
+        ],
+        "p1": [
+          0.005,
+          20.0
+        ],
+        "p2": [
+          0.008,
+          25.0
+        ],
+        "p3": [
+          0.01,
+          30.0
+        ],
+        "p4": [
+          0.013,
+          35.0
+        ],
+        "p5": [
+          0.03,
+          70.0
+        ],
+        "p6": [
+          0.1,
+          110.0
+        ],
+        "p7": [
+          0.2,
+          130.0
+        ],
+        "p8": [
+          0.6,
+          250.0
+        ],
+        "p9": [
+          3.0,
+          350.0
+        ],
+        "p10": [
+          8.0,
+          450.0
+        ],
+        "p11": [
+          15.0,
+          550.0
+        ],
+        "p12": [
+          25.0,
+          1100.0
+        ],
+        "p13": [
+          40.0,
+          1500.0
+        ],
+        "p14": [
+          80.0,
+          1900.0
+        ],
+        "p15": [
+          120.0,
+          2500.0
+        ],
+        "p16": [
+          250.0,
+          4200.0
+        ],
+        "p17": [
+          500.0,
+          10000.0
+        ],
+        "p18": [
+          700.0,
+          12500.0
+        ],
+        "p19": [
+          1000.0,
+          15000.0
+        ],
+        "p20": [
+          1500.0,
+          21000.0
+        ],
+        "p21": [
+          3500.0,
+          30000.0
+        ],
+        "p22": [
+          5000.0,
+          30500.0
+        ],
+        "p23": [
+          6000.0,
+          31000.0
+        ]
+      },
+      "explosiveMassToExplosiveRadius": {
+        "p0": [
+          0.002,
+          0.005
+        ],
+        "p1": [
+          0.005,
+          0.007
+        ],
+        "p2": [
+          0.008,
+          0.01
+        ],
+        "p3": [
+          0.013,
+          0.11
+        ],
+        "p4": [
+          0.015,
+          0.12
+        ],
+        "p5": [
+          0.018,
+          0.14
+        ],
+        "p6": [
+          0.023,
+          0.15
+        ],
+        "p7": [
+          0.1,
+          0.175
+        ],
+        "p8": [
+          0.2,
+          0.25
+        ],
+        "p9": [
+          0.6,
+          0.4
+        ],
+        "p10": [
+          3.0,
+          0.55
+        ],
+        "p11": [
+          5.0,
+          0.7
+        ],
+        "p12": [
+          6.0,
+          0.85
+        ],
+        "p13": [
+          8.0,
+          1.0
+        ],
+        "p14": [
+          25.0,
+          1.2
+        ],
+        "p15": [
+          40.0,
+          1.4
+        ],
+        "p16": [
+          60.0,
+          1.7
+        ],
+        "p17": [
+          100.0,
+          2.1
+        ],
+        "p18": [
+          150.0,
+          2.7
+        ],
+        "p19": [
+          300.0,
+          4.0
+        ],
+        "p20": [
+          500.0,
+          4.5
+        ],
+        "p21": [
+          700.0,
+          5.7
+        ],
+        "p22": [
+          1500.0,
+          7.5
+        ],
+        "p23": [
+          3500.0,
+          10.0
+        ],
+        "p24": [
+          5000.0,
+          12.0
+        ],
+        "p25": [
+          6000.0,
+          13.0
+        ]
+      }
+    },
+    "pressure": {
+      "explosiveMassToInnerRadius": {
+        "p0": [
+          0.01,
+          0.3
+        ],
+        "p1": [
+          0.05,
+          0.7
+        ],
+        "p2": [
+          0.15,
+          1.2
+        ],
+        "p3": [
+          0.2,
+          1.4
+        ],
+        "p4": [
+          0.5,
+          1.9
+        ],
+        "p5": [
+          1.5,
+          2.75
+        ],
+        "p6": [
+          2.0,
+          3.05
+        ],
+        "p7": [
+          6.0,
+          4.4
+        ],
+        "p8": [
+          20.0,
+          6.6
+        ],
+        "p9": [
+          60.0,
+          9.5
+        ],
+        "p10": [
+          180.0,
+          13.75
+        ],
+        "p11": [
+          500.0,
+          19.5
+        ],
+        "p12": [
+          1400.0,
+          27.5
+        ],
+        "p13": [
+          4200.0,
+          40.0
+        ]
+      },
+      "explosiveMassToOuterRadius": {
+        "p0": [
+          0.01,
+          0.6
+        ],
+        "p1": [
+          0.05,
+          1.25
+        ],
+        "p2": [
+          0.15,
+          1.9
+        ],
+        "p3": [
+          0.2,
+          2.2
+        ],
+        "p4": [
+          0.5,
+          3.0
+        ],
+        "p5": [
+          1.5,
+          4.5
+        ],
+        "p6": [
+          2.0,
+          5.0
+        ],
+        "p7": [
+          6.0,
+          7.25
+        ],
+        "p8": [
+          20.0,
+          11.0
+        ],
+        "p9": [
+          60.0,
+          16.0
+        ],
+        "p10": [
+          180.0,
+          23.5
+        ],
+        "p11": [
+          500.0,
+          34.0
+        ],
+        "p12": [
+          [
+            1400.0,
+            49.0
+          ],
+          [
+            4200.0,
+            71.0
+          ]
+        ]
+      },
+      "explosiveMassToPenetration": {
+        "p0": [
+          0.005,
+          1.0
+        ],
+        "p1": [
+          0.1,
+          5.0
+        ],
+        "p2": [
+          0.2,
+          5.0
+        ],
+        "p3": [
+          2.0,
+          5.0
+        ],
+        "p4": [
+          3500.0,
+          5.0
+        ]
+      },
+      "explosiveMassToDamage": {
+        "p0": [
+          0.15,
+          40.0
+        ],
+        "p1": [
+          0.5,
+          40.0
+        ],
+        "p2": [
+          1.5,
+          40.0
+        ],
+        "p3": [
+          2.0,
+          40.0
+        ],
+        "p4": [
+          6.0,
+          40.0
+        ],
+        "p5": [
+          20.0,
+          50.0
+        ],
+        "p6": [
+          50.0,
+          50.0
+        ],
+        "p7": [
+          100.0,
+          50.0
+        ],
+        "p8": [
+          150.0,
+          110.0
+        ],
+        "p9": [
+          200.0,
+          170.0
+        ],
+        "p10": [
+          250.0,
+          230.0
+        ],
+        "p11": [
+          300.0,
+          290.0
+        ],
+        "p12": [
+          350.0,
+          350.0
+        ],
+        "p13": [
+          400.0,
+          410.0
+        ],
+        "p14": [
+          550.0,
+          600.0
+        ],
+        "p15": [
+          650.0,
+          715.0
+        ],
+        "p16": [
+          1000.0,
+          1135.0
+        ],
+        "p17": [
+          1400.0,
+          1600.0
+        ],
+        "p18": [
+          4200.0,
+          5000.0
+        ]
+      }
+    },
+    "pressureOpen": {
+      "explosiveMassToInnerRadius": {
+        "p0": [
+          0.01,
+          0.3
+        ],
+        "p1": [
+          0.05,
+          0.7
+        ],
+        "p2": [
+          0.15,
+          1.1
+        ],
+        "p3": [
+          0.5,
+          1.7
+        ],
+        "p4": [
+          1.5,
+          2.5
+        ],
+        "p5": [
+          2.0,
+          2.75
+        ],
+        "p6": [
+          6.0,
+          4.0
+        ],
+        "p7": [
+          20.0,
+          6.0
+        ],
+        "p8": [
+          60.0,
+          8.75
+        ],
+        "p9": [
+          180.0,
+          12.75
+        ],
+        "p10": [
+          500.0,
+          18.0
+        ],
+        "p11": [
+          1400.0,
+          25.5
+        ],
+        "p12": [
+          4200.0,
+          37.0
+        ]
+      },
+      "explosiveMassToOuterRadius": {
+        "p0": [
+          0.01,
+          0.95
+        ],
+        "p1": [
+          0.05,
+          1.625
+        ],
+        "p2": [
+          0.15,
+          2.35
+        ],
+        "p3": [
+          0.5,
+          3.5
+        ],
+        "p4": [
+          1.5,
+          5.0
+        ],
+        "p5": [
+          2.0,
+          5.55
+        ],
+        "p6": [
+          6.0,
+          8.0
+        ],
+        "p7": [
+          20.0,
+          12.0
+        ],
+        "p8": [
+          60.0,
+          17.25
+        ],
+        "p9": [
+          180.0,
+          25.0
+        ],
+        "p10": [
+          500.0,
+          35.0
+        ],
+        "p11": [
+          1400.0,
+          49.0
+        ],
+        "p12": [
+          4200.0,
+          71.0
+        ]
+      },
+      "explosiveMassToPenetration": {
+        "p0": [
+          0.005,
+          1.0
+        ],
+        "p1": [
+          0.1,
+          5.0
+        ],
+        "p2": [
+          0.2,
+          5.0
+        ],
+        "p3": [
+          2.0,
+          5.0
+        ],
+        "p4": [
+          3500.0,
+          5.0
+        ]
+      },
+      "explosiveMassToDamage": {
+        "p0": [
+          0.15,
+          40.0
+        ],
+        "p1": [
+          0.5,
+          40.0
+        ],
+        "p2": [
+          1.5,
+          40.0
+        ],
+        "p3": [
+          2.0,
+          40.0
+        ],
+        "p4": [
+          6.0,
+          40.0
+        ],
+        "p5": [
+          20.0,
+          50.0
+        ],
+        "p6": [
+          50.0,
+          50.0
+        ],
+        "p7": [
+          100.0,
+          50.0
+        ],
+        "p8": [
+          150.0,
+          110.0
+        ],
+        "p9": [
+          200.0,
+          170.0
+        ],
+        "p10": [
+          250.0,
+          230.0
+        ],
+        "p11": [
+          300.0,
+          290.0
+        ],
+        "p12": [
+          350.0,
+          350.0
+        ],
+        "p13": [
+          400.0,
+          410.0
+        ],
+        "p14": [
+          550.0,
+          600.0
+        ],
+        "p15": [
+          650.0,
+          715.0
+        ],
+        "p16": [
+          1000.0,
+          1135.0
+        ],
+        "p17": [
+          1400.0,
+          1600.0
+        ],
+        "p18": [
+          4200.0,
+          5000.0
+        ]
+      }
+    },
+    "shatters": {
+      "aphe_sc": {
+        "fillingRatio": 0.0005,
+        "explosiveMassToRadius": {
+          "p0": [
+            0.01,
+            1.5
+          ],
+          "p1": [
+            0.2,
+            5.0
+          ],
+          "p2": [
+            0.6,
+            7.0
+          ],
+          "p3": [
+            3.0,
+            12.0
+          ],
+          "p4": [
+            7.0,
+            15.0
+          ]
+        },
+        "explosiveMassToPenetration": {
+          "p0": [
+            0.01,
+            4.0
+          ],
+          "p1": [
+            0.05,
+            5.0
+          ],
+          "p2": [
+            0.2,
+            6.0
+          ],
+          "p3": [
+            0.6,
+            8.0
+          ],
+          "p4": [
+            3.0,
+            9.0
+          ],
+          "p5": [
+            7.0,
+            12.0
+          ]
+        },
+        "explosiveMassToDamage": {
+          "p0": [
+            0.01,
+            4.0
+          ],
+          "p1": [
+            0.2,
+            12.0
+          ],
+          "p2": [
+            0.6,
+            14.0
+          ],
+          "p3": [
+            3.0,
+            15.0
+          ],
+          "p4": [
+            7.0,
+            18.0
+          ]
+        },
+        "bodyMassToShattersCount": {
+          "p0": [
+            0.05,
+            5.0
+          ],
+          "p1": [
+            0.5,
+            30.0
+          ],
+          "p2": [
+            5.0,
+            120.0
+          ],
+          "p3": [
+            10.0,
+            250.0
+          ],
+          "p4": [
+            25.0,
+            450.0
+          ],
+          "p5": [
+            50.0,
+            650.0
+          ]
+        }
+      },
+      "aphe_hc": {
+        "fillingRatio": 0.02,
+        "explosiveMassToRadius": {
+          "p0": [
+            0.01,
+            1.5
+          ],
+          "p1": [
+            0.2,
+            4.0
+          ],
+          "p2": [
+            0.6,
+            7.0
+          ],
+          "p3": [
+            3.0,
+            12.0
+          ],
+          "p4": [
+            7.0,
+            15.0
+          ]
+        },
+        "explosiveMassToPenetration": {
+          "p0": [
+            0.01,
+            3.0
+          ],
+          "p1": [
+            0.05,
+            5.0
+          ],
+          "p2": [
+            0.2,
+            6.0
+          ],
+          "p3": [
+            0.6,
+            8.0
+          ],
+          "p4": [
+            3.0,
+            9.0
+          ],
+          "p5": [
+            7.0,
+            12.0
+          ]
+        },
+        "explosiveMassToDamage": {
+          "p0": [
+            0.01,
+            5.0
+          ],
+          "p1": [
+            0.2,
+            11.0
+          ],
+          "p2": [
+            0.6,
+            13.0
+          ],
+          "p3": [
+            3.0,
+            15.0
+          ],
+          "p4": [
+            7.0,
+            17.0
+          ]
+        },
+        "bodyMassToShattersCount": {
+          "p0": [
+            0.05,
+            6.0
+          ],
+          "p1": [
+            0.5,
+            35.0
+          ],
+          "p2": [
+            5.0,
+            160.0
+          ],
+          "p3": [
+            10.0,
+            270.0
+          ],
+          "p4": [
+            25.0,
+            470.0
+          ],
+          "p5": [
+            50.0,
+            700.0
+          ]
+        }
+      },
+      "he_frag": {
+        "fillingRatio": 0.07,
+        "explosiveMassToRadius": {
+          "p0": [
+            0.01,
+            1.5
+          ],
+          "p1": [
+            0.2,
+            7.0
+          ],
+          "p2": [
+            0.6,
+            15.0
+          ],
+          "p3": [
+            3.0,
+            25.0
+          ],
+          "p4": [
+            7.0,
+            45.0
+          ]
+        },
+        "explosiveMassToPenetration": {
+          "p0": [
+            0.01,
+            4.0
+          ],
+          "p1": [
+            0.03,
+            5.0
+          ],
+          "p2": [
+            0.2,
+            5.5
+          ],
+          "p3": [
+            0.6,
+            6.0
+          ],
+          "p4": [
+            3.0,
+            9.0
+          ],
+          "p5": [
+            7.0,
+            12.0
+          ]
+        },
+        "explosiveMassToDamage": {
+          "p0": [
+            0.01,
+            8.0
+          ],
+          "p1": [
+            0.03,
+            9.0
+          ],
+          "p2": [
+            0.2,
+            10.0
+          ],
+          "p3": [
+            0.6,
+            12.0
+          ],
+          "p4": [
+            2.5,
+            14.0
+          ],
+          "p5": [
+            7.0,
+            16.0
+          ]
+        },
+        "bodyMassToShattersCount": {
+          "p0": [
+            0.05,
+            12.0
+          ],
+          "p1": [
+            0.5,
+            80.0
+          ],
+          "p2": [
+            0.7,
+            120.0
+          ],
+          "p3": [
+            5.0,
+            250.0
+          ],
+          "p4": [
+            10.0,
+            350.0
+          ],
+          "p5": [
+            25.0,
+            900.0
+          ],
+          "p6": [
+            50.0,
+            1300.0
+          ]
+        }
+      },
+      "he_heat": {
+        "fillingRatio": 0.18,
+        "explosiveMassToRadius": {
+          "p0": [
+            0.01,
+            1.5
+          ],
+          "p1": [
+            0.2,
+            7.0
+          ],
+          "p2": [
+            0.6,
+            15.0
+          ],
+          "p3": [
+            3.0,
+            25.0
+          ],
+          "p4": [
+            7.0,
+            45.0
+          ],
+          "p5": [
+            25.0,
+            70.0
+          ],
+          "p6": [
+            40.0,
+            100.0
+          ]
+        },
+        "explosiveMassToPenetration": {
+          "p0": [
+            0.01,
+            1.5
+          ],
+          "p1": [
+            0.05,
+            2.75
+          ],
+          "p2": [
+            0.1,
+            3.5
+          ],
+          "p3": [
+            0.2,
+            5.0
+          ],
+          "p4": [
+            0.6,
+            6.0
+          ],
+          "p5": [
+            3.0,
+            7.0
+          ],
+          "p6": [
+            7.0,
+            8.0
+          ],
+          "p7": [
+            25.0,
+            10.0
+          ],
+          "p8": [
+            40.0,
+            13.0
+          ]
+        },
+        "explosiveMassToDamage": {
+          "p0": [
+            0.01,
+            3.0
+          ],
+          "p1": [
+            0.05,
+            5.0
+          ],
+          "p2": [
+            0.2,
+            8.0
+          ],
+          "p3": [
+            0.6,
+            10.0
+          ],
+          "p4": [
+            2.5,
+            12.0
+          ],
+          "p5": [
+            7.0,
+            14.0
+          ],
+          "p6": [
+            25.0,
+            20.0
+          ],
+          "p7": [
+            40.0,
+            25.0
+          ]
+        },
+        "bodyMassToShattersCount": {
+          "p0": [
+            0.05,
+            20.0
+          ],
+          "p1": [
+            0.5,
+            150.0
+          ],
+          "p2": [
+            5.0,
+            350.0
+          ],
+          "p3": [
+            10.0,
+            600.0
+          ],
+          "p4": [
+            25.0,
+            1100.0
+          ],
+          "p5": [
+            50.0,
+            2200.0
+          ],
+          "p6": [
+            100.0,
+            3000.0
+          ]
+        }
+      },
+      "bombs_he_sap": {
+        "fillingRatio": 0.26,
+        "explosiveMassToRadius": {
+          "p0": [
+            0.01,
+            1.5
+          ],
+          "p1": [
+            0.2,
+            7.0
+          ],
+          "p2": [
+            0.6,
+            15.0
+          ],
+          "p3": [
+            3.0,
+            25.0
+          ],
+          "p4": [
+            7.0,
+            45.0
+          ],
+          "p5": [
+            25.0,
+            70.0
+          ],
+          "p6": [
+            40.0,
+            100.0
+          ],
+          "p7": [
+            120.0,
+            120.0
+          ],
+          "p8": [
+            300.0,
+            150.0
+          ],
+          "p9": [
+            500.0,
+            200.0
+          ],
+          "p10": [
+            2000.0,
+            300.0
+          ]
+        },
+        "explosiveMassToPenetration": {
+          "p0": [
+            0.01,
+            0.85
+          ],
+          "p1": [
+            0.05,
+            1.25
+          ],
+          "p2": [
+            0.2,
+            2.5
+          ],
+          "p3": [
+            0.6,
+            4.0
+          ],
+          "p4": [
+            3.0,
+            5.0
+          ],
+          "p5": [
+            7.0,
+            7.0
+          ],
+          "p6": [
+            25.0,
+            10.0
+          ],
+          "p7": [
+            40.0,
+            13.0
+          ],
+          "p8": [
+            120.0,
+            15.0
+          ],
+          "p9": [
+            300.0,
+            19.0
+          ],
+          "p10": [
+            2000.0,
+            25.0
+          ]
+        },
+        "explosiveMassToDamage": {
+          "p0": [
+            0.01,
+            2.0
+          ],
+          "p1": [
+            0.2,
+            3.0
+          ],
+          "p2": [
+            0.6,
+            4.0
+          ],
+          "p3": [
+            2.5,
+            7.0
+          ],
+          "p4": [
+            7.0,
+            12.0
+          ],
+          "p5": [
+            25.0,
+            17.0
+          ],
+          "p6": [
+            40.0,
+            20.0
+          ],
+          "p7": [
+            120.0,
+            25.0
+          ],
+          "p8": [
+            300.0,
+            35.0
+          ],
+          "p9": [
+            2000.0,
+            40.0
+          ]
+        },
+        "bodyMassToShattersCount": {
+          "p0": [
+            0.05,
+            20.0
+          ],
+          "p1": [
+            0.5,
+            150.0
+          ],
+          "p2": [
+            5.0,
+            350.0
+          ],
+          "p3": [
+            10.0,
+            600.0
+          ],
+          "p4": [
+            25.0,
+            1100.0
+          ],
+          "p5": [
+            50.0,
+            2200.0
+          ],
+          "p6": [
+            100.0,
+            5000.0
+          ],
+          "p7": [
+            250.0,
+            10000.0
+          ],
+          "p8": [
+            500.0,
+            22000.0
+          ],
+          "p9": [
+            1000.0,
+            45000.0
+          ],
+          "p10": [
+            2000.0,
+            60000.0
+          ],
+          "p11": [
+            3000.0,
+            70000.0
+          ]
+        }
+      },
+      "bombs_he_frag": {
+        "fillingRatio": 1.2,
+        "explosiveMassToRadius": {
+          "p0": [
+            0.01,
+            1.5
+          ],
+          "p1": [
+            0.2,
+            7.0
+          ],
+          "p2": [
+            0.6,
+            15.0
+          ],
+          "p3": [
+            3.0,
+            25.0
+          ],
+          "p4": [
+            7.0,
+            45.0
+          ],
+          "p5": [
+            25.0,
+            70.0
+          ],
+          "p6": [
+            40.0,
+            100.0
+          ],
+          "p7": [
+            120.0,
+            120.0
+          ],
+          "p8": [
+            300.0,
+            150.0
+          ],
+          "p9": [
+            500.0,
+            200.0
+          ],
+          "p10": [
+            2000.0,
+            300.0
+          ],
+          "p11": [
+            3000.0,
+            330.0
+          ],
+          "p12": [
+            3500.0,
+            370.0
+          ],
+          "p13": [
+            5000.0,
+            375.0
+          ],
+          "p14": [
+            5000.0,
+            380.0
+          ]
+        },
+        "explosiveMassToPenetration": {
+          "p0": [
+            0.01,
+            3.0
+          ],
+          "p1": [
+            0.2,
+            5.0
+          ],
+          "p2": [
+            0.6,
+            6.0
+          ],
+          "p3": [
+            3.0,
+            7.0
+          ],
+          "p4": [
+            7.0,
+            8.0
+          ],
+          "p5": [
+            25.0,
+            10.0
+          ],
+          "p6": [
+            40.0,
+            13.0
+          ],
+          "p7": [
+            120.0,
+            13.0
+          ],
+          "p8": [
+            300.0,
+            15.0
+          ],
+          "p9": [
+            2000.0,
+            17.0
+          ],
+          "p10": [
+            3000.0,
+            18.0
+          ],
+          "p11": [
+            3500.0,
+            19.0
+          ],
+          "p12": [
+            5000.0,
+            20.0
+          ],
+          "p13": [
+            6000.0,
+            21.0
+          ]
+        },
+        "explosiveMassToDamage": {
+          "p0": [
+            0.01,
+            4.0
+          ],
+          "p1": [
+            0.2,
+            4.0
+          ],
+          "p2": [
+            0.6,
+            5.0
+          ],
+          "p3": [
+            3.0,
+            6.0
+          ],
+          "p4": [
+            7.0,
+            7.0
+          ],
+          "p5": [
+            25.0,
+            10.0
+          ],
+          "p6": [
+            40.0,
+            12.0
+          ],
+          "p7": [
+            120.0,
+            15.0
+          ],
+          "p8": [
+            300.0,
+            16.0
+          ],
+          "p9": [
+            2000.0,
+            20.0
+          ],
+          "p10": [
+            3000.0,
+            21.0
+          ],
+          "p11": [
+            3500.0,
+            22.0
+          ],
+          "p12": [
+            5000.0,
+            23.0
+          ],
+          "p13": [
+            6000.0,
+            24.0
+          ]
+        },
+        "bodyMassToShattersCount": {
+          "p0": [
+            0.05,
+            20.0
+          ],
+          "p1": [
+            0.5,
+            100.0
+          ],
+          "p2": [
+            5.0,
+            350.0
+          ],
+          "p3": [
+            10.0,
+            700.0
+          ],
+          "p4": [
+            25.0,
+            1500.0
+          ],
+          "p5": [
+            50.0,
+            5000.0
+          ],
+          "p6": [
+            100.0,
+            10000.0
+          ],
+          "p7": [
+            250.0,
+            20000.0
+          ],
+          "p8": [
+            500.0,
+            40000.0
+          ],
+          "p9": [
+            1000.0,
+            80000.0
+          ],
+          "p10": [
+            2000.0,
+            100000.0
+          ],
+          "p11": [
+            3000.0,
+            120000.0
+          ],
+          "p12": [
+            3500.0,
+            150000.0
+          ]
+        }
+      }
+    }
+  }
+}
