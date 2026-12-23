@@ -1,11 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
+  ChevronDown,
   ChevronLeft,
+  ChevronUp,
+  Compass,
   Crosshair,
   Eye,
+  Filter,
   Flame,
+  Heart,
   Info,
   Layers,
+  Package,
   Play,
   RotateCcw,
   Shield,
@@ -14,18 +21,25 @@ import {
 import { ProtectionScene } from './scene/ProtectionScene';
 import {
   computeBasePenetrationMm,
+  computeCrewMaxHp,
+  computeEmptyAmmoNodes,
   computeOverpressureRadiusM,
   computePenetrationMatrix,
   getRicochetSummaryAngles,
 } from './sim/ballistics';
+import { XRAY_FILTER_ITEMS } from './types';
 import type {
   BallisticsData,
+  CrewQualification,
+  CrewVitalityConfig,
+  CustomShotAngleConfig,
   HoverInfo,
   ManifestData,
   ShellData,
   ShotSimulationResult,
   VehicleDmData,
   ViewMode,
+  XrayFilterKey,
 } from './types';
 
 const PEN_KIND_DESC: Record<ShellData['penKind'], string> = {
@@ -36,6 +50,16 @@ const PEN_KIND_DESC: Record<ShellData['penKind'], string> = {
   heat: 'HEAT-FS - 尾翼稳定破甲弹',
   hesh: 'HESH - 碎甲弹',
   he: 'HE - 高爆榴弹',
+};
+
+const PEN_KIND_SHORT: Record<ShellData['penKind'], string> = {
+  apfsds: 'APFSDS',
+  aphe: 'APHE',
+  kinetic: 'AP',
+  subcaliber: 'APCR',
+  heat: 'HEAT-FS',
+  hesh: 'HESH',
+  he: 'HE',
 };
 
 const CAUSE_LABEL = {
@@ -51,6 +75,30 @@ const SHORT_VEHICLE_NAME: Record<string, string> = {
   us_m44: 'M44 敞篷',
 };
 
+const ALL_XRAY_KEYS: XrayFilterKey[] = XRAY_FILTER_ITEMS.map((item) => item.key);
+const PLAYBACK_SPEEDS = [0.5, 1.0, 2.0] as const;
+
+const QUALIFICATION_OPTIONS: { value: CrewQualification; label: string }[] = [
+  { value: 'basic', label: '白板' },
+  { value: 'expert', label: '专家 (+3)' },
+  { value: 'ace', label: '王牌 (+5)' },
+];
+
+function createFullAmmoCounts(
+  nativeShells: ShellData[],
+  maxAmmo: number,
+  preferredShellId?: string
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  if (nativeShells.length === 0) return counts;
+  const primary =
+    nativeShells.find((s) => s.id === preferredShellId) ?? nativeShells[0];
+  for (const s of nativeShells) {
+    counts[s.id] = s.id === primary.id ? maxAmmo : 0;
+  }
+  return counts;
+}
+
 export function App() {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<ProtectionScene | null>(null);
@@ -59,6 +107,7 @@ export function App() {
   const [ballistics, setBallistics] = useState<BallisticsData | null>(null);
   const [activeVehicleId, setActiveVehicleId] = useState<string>('');
   const [vehicleDm, setVehicleDm] = useState<VehicleDmData | null>(null);
+  const [vehicleReadySeq, setVehicleReadySeq] = useState<number>(0);
   const [loadingText, setLoadingText] = useState<string>('正在加载战争雷霆资产数据...');
 
   const [viewMode, setViewMode] = useState<ViewMode>('analysis');
@@ -68,6 +117,33 @@ export function App() {
   const [hideExternal, setHideExternal] = useState<boolean>(false);
   const [includeCameraPitch, setIncludeCameraPitch] = useState<boolean>(false);
   const [showShellCard, setShowShellCard] = useState<boolean>(false);
+
+  // 1. X-Ray 11 类内构筛选
+  const [xrayFilter, setXrayFilter] = useState<Set<XrayFilterKey>>(
+    () => new Set(ALL_XRAY_KEYS)
+  );
+  const [showXrayDropdown, setShowXrayDropdown] = useState<boolean>(false);
+
+  // 2. 弹药配置面板
+  const [showAmmoPanel, setShowAmmoPanel] = useState<boolean>(false);
+  const [ammoLoadoutEnabled, setAmmoLoadoutEnabled] = useState<boolean>(true);
+  const [ammoCounts, setAmmoCounts] = useState<Record<string, number>>({});
+
+  // 3. 指定角度入射
+  const [customShotAngle, setCustomShotAngle] = useState<CustomShotAngleConfig>({
+    enabled: false,
+    azimuthDeg: 0,
+    elevationDeg: 0,
+  });
+
+  // 4. 车组成员生命力 (Vitality)
+  const [crewVitality, setCrewVitality] = useState<CrewVitalityConfig>({
+    level: 0,
+    qualification: 'basic',
+  });
+
+  // 5. 动画慢放倍率
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
 
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
   const [lastShot, setLastShot] = useState<ShotSimulationResult | null>(null);
@@ -135,6 +211,7 @@ export function App() {
         setVehicleDm(dm);
         await sceneRef.current!.loadVehicle(dm);
         if (cancelled) return;
+        setVehicleReadySeq((n) => n + 1);
         setLoadingText('');
       } catch (e) {
         console.error(e);
@@ -169,25 +246,84 @@ export function App() {
     return ballistics.shells.find((s) => s.id === selectedShellId) ?? ballistics.shells[0] ?? null;
   }, [ballistics, selectedShellId]);
 
+  // 当前被测载具主炮的原生弹种（用于弹药配置面板）
+  const vehicleNativeShells = useMemo(() => {
+    const weaponId = vehicleDm?.ammoConfig?.weaponId;
+    if (!ballistics || !weaponId) return [];
+    return ballistics.shells.filter((s) => s.weaponId === weaponId);
+  }, [ballistics, vehicleDm]);
+
+  // 切换载具时自动初始化该载具默认弹药配置（满弹 maxAmmo）
+  useEffect(() => {
+    if (!vehicleDm?.ammoConfig || vehicleNativeShells.length === 0) {
+      setAmmoCounts({});
+      return;
+    }
+    setAmmoCounts(
+      createFullAmmoCounts(
+        vehicleNativeShells,
+        vehicleDm.ammoConfig.maxAmmo,
+        vehicleDm.defaultShellId
+      )
+    );
+  }, [vehicleDm?.id, vehicleDm?.ammoConfig?.maxAmmo, vehicleNativeShells]);
+
+  const totalAmmoLoaded = useMemo(() => {
+    let sum = 0;
+    for (const s of vehicleNativeShells) {
+      sum += ammoCounts[s.id] ?? 0;
+    }
+    return sum;
+  }, [vehicleNativeShells, ammoCounts]);
+
+  const ammoCalc = useMemo(() => {
+    return computeEmptyAmmoNodes(vehicleDm?.ammoConfig, totalAmmoLoaded, ammoLoadoutEnabled);
+  }, [vehicleDm?.ammoConfig, totalAmmoLoaded, ammoLoadoutEnabled]);
+
+  const crewMaxHp = useMemo(() => {
+    return computeCrewMaxHp(40, crewVitality);
+  }, [crewVitality]);
+
+  // 同步所有状态至 3D 场景
   useEffect(() => {
     if (activeShell) sceneRef.current?.setShell(activeShell);
-  }, [activeShell]);
+  }, [activeShell, vehicleReadySeq]);
 
   useEffect(() => {
     sceneRef.current?.setDistance(distanceM);
-  }, [distanceM]);
+  }, [distanceM, vehicleReadySeq]);
 
   useEffect(() => {
     sceneRef.current?.setViewMode(viewMode);
-  }, [viewMode]);
+  }, [viewMode, vehicleReadySeq]);
 
   useEffect(() => {
     sceneRef.current?.setHideExternalArmor(hideExternal);
-  }, [hideExternal]);
+  }, [hideExternal, vehicleReadySeq]);
 
   useEffect(() => {
     sceneRef.current?.setIncludeCameraPitch(includeCameraPitch);
-  }, [includeCameraPitch]);
+  }, [includeCameraPitch, vehicleReadySeq]);
+
+  useEffect(() => {
+    sceneRef.current?.setXrayFilter(xrayFilter);
+  }, [xrayFilter, vehicleReadySeq]);
+
+  useEffect(() => {
+    sceneRef.current?.setAmmoLoadout(ammoLoadoutEnabled, ammoCalc.emptyNodes);
+  }, [ammoLoadoutEnabled, ammoCalc, vehicleReadySeq]);
+
+  useEffect(() => {
+    sceneRef.current?.setCrewVitality(crewVitality);
+  }, [crewVitality, vehicleReadySeq]);
+
+  useEffect(() => {
+    sceneRef.current?.setCustomShotAngle(customShotAngle);
+  }, [customShotAngle, vehicleReadySeq]);
+
+  useEffect(() => {
+    sceneRef.current?.setPlaybackSpeed(playbackSpeed);
+  }, [playbackSpeed, vehicleReadySeq]);
 
   const shellCalc = useMemo(() => {
     if (!activeShell || !ballistics) return null;
@@ -217,6 +353,110 @@ export function App() {
     if (w && w.shells.length > 0) {
       setSelectedShellId(w.shells[0].id);
     }
+  };
+
+  // X-Ray 筛选切换处理
+  const handleToggleXrayKey = (key: XrayFilterKey) => {
+    setXrayFilter((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const handleResetXrayFilter = () => {
+    setXrayFilter(new Set(ALL_XRAY_KEYS));
+  };
+
+  const handleClearXrayFilter = () => {
+    setXrayFilter(new Set());
+  };
+
+  // 弹药数量变更（约束总和 <= maxAmmo）
+  const handleSetShellAmmoCount = (shellId: string, desired: number) => {
+    const maxAmmo = vehicleDm?.ammoConfig?.maxAmmo ?? 0;
+    if (maxAmmo <= 0) return;
+    setAmmoCounts((prev) => {
+      let otherSum = 0;
+      for (const s of vehicleNativeShells) {
+        if (s.id !== shellId) otherSum += prev[s.id] ?? 0;
+      }
+      const maxAllowed = Math.max(0, maxAmmo - otherSum);
+      const clamped = Math.max(0, Math.min(maxAllowed, Math.round(desired)));
+      if ((prev[shellId] ?? 0) === clamped) return prev;
+      return { ...prev, [shellId]: clamped };
+    });
+  };
+
+  // 快捷设置总备弹量（推荐 / 满弹 / 空弹）
+  const handleApplyAmmoPreset = (targetTotal: number) => {
+    const ammoCfg = vehicleDm?.ammoConfig;
+    if (!ammoCfg || vehicleNativeShells.length === 0) return;
+    const clampedTarget = Math.max(0, Math.min(ammoCfg.maxAmmo, targetTotal));
+    const primary =
+      vehicleNativeShells.find((s) => s.id === vehicleDm.defaultShellId) ??
+      vehicleNativeShells[0];
+
+    setAmmoLoadoutEnabled(true);
+    setAmmoCounts((prev) => {
+      const next: Record<string, number> = {};
+      let currentSum = 0;
+      for (const s of vehicleNativeShells) {
+        const v = prev[s.id] ?? 0;
+        next[s.id] = v;
+        currentSum += v;
+      }
+
+      if (clampedTarget === 1) {
+        for (const s of vehicleNativeShells) {
+          next[s.id] = s.id === primary.id ? Math.min(1, ammoCfg.maxAmmo) : 0;
+        }
+        return next;
+      }
+
+      if (currentSum > clampedTarget) {
+        let excess = currentSum - clampedTarget;
+        // 先从非主弹从后往前削减，最后削减主弹
+        const ordered = [
+          ...vehicleNativeShells.filter((s) => s.id !== primary.id).reverse(),
+          primary,
+        ];
+        for (const s of ordered) {
+          if (excess <= 0) break;
+          const take = Math.min(next[s.id], excess);
+          next[s.id] -= take;
+          excess -= take;
+        }
+      } else if (currentSum < clampedTarget) {
+        next[primary.id] += clampedTarget - currentSum;
+      }
+      return next;
+    });
+  };
+
+  const handleResetAmmoConfig = () => {
+    if (!vehicleDm?.ammoConfig || vehicleNativeShells.length === 0) return;
+    setAmmoCounts(
+      createFullAmmoCounts(
+        vehicleNativeShells,
+        vehicleDm.ammoConfig.maxAmmo,
+        vehicleDm.defaultShellId
+      )
+    );
+  };
+
+  // 指定角度输入安全钳制
+  const handleUpdateAzimuth = (val: number) => {
+    if (Number.isNaN(val)) return;
+    const clamped = Math.max(-180, Math.min(180, Math.round(val)));
+    setCustomShotAngle((prev) => ({ ...prev, azimuthDeg: clamped }));
+  };
+
+  const handleUpdateElevation = (val: number) => {
+    if (Number.isNaN(val)) return;
+    const clamped = Math.max(-45, Math.min(85, Math.round(val)));
+    setCustomShotAngle((prev) => ({ ...prev, elevationDeg: clamped }));
   };
 
   // Floating tooltip position (offset to bottom-right of crosshair just like WT Images 1, 2, 3, 5)
@@ -251,6 +491,18 @@ export function App() {
     return lastShot.outcome;
   }, [lastShot]);
 
+  const ammoConfig = vehicleDm?.ammoConfig;
+  const ammoSummaryText = ammoConfig
+    ? totalAmmoLoaded === 0
+      ? `0/${ammoConfig.maxAmmo}`
+      : `${ammoCalc.inRacks}+${ammoCalc.inChamber}/${ammoConfig.maxAmmo}`
+    : '';
+  const isOverRecommended =
+    ammoConfig != null && totalAmmoLoaded > ammoConfig.recommendedAmmo;
+  const showXrayFilterTool = viewMode === 'xray' || viewMode === 'analysis';
+  const vehicleMainGunName =
+    vehicleNativeShells[0]?.weaponLabelZh ?? `${vehicleDm?.nameZh ?? ''} 主炮`;
+
   return (
     <div className="app-root">
       {/* 3D WebGL Viewport */}
@@ -271,7 +523,7 @@ export function App() {
         />
       )}
 
-      {/* Top View Mode Tabs */}
+      {/* Top View Mode Tabs + Replay & Slow-Mo Speed Controls */}
       <div className="top-mode-bar">
         <button
           className={`mode-tab ${viewMode === 'visual' ? 'active' : ''}`}
@@ -297,9 +549,33 @@ export function App() {
         >
           <Crosshair size={13} /> 防护分析
         </button>
+
+        <div className="top-bar-divider" />
+
+        {lastShot && (
+          <button
+            className="top-replay-btn"
+            onClick={() => sceneRef.current?.replayLastShot()}
+            title="重播上次命中动画"
+          >
+            <Play size={12} /> 重播
+          </button>
+        )}
+
+        <div className="top-speed-group" title="命中动画慢放倍率">
+          {PLAYBACK_SPEEDS.map((spd) => (
+            <button
+              key={spd}
+              className={`top-speed-btn ${playbackSpeed === spd ? 'active' : ''}`}
+              onClick={() => setPlaybackSpeed(spd)}
+            >
+              {spd.toFixed(1)}×
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Left War Thunder Protection Analysis Panel (1:1 Style from Images 1, 3, 5) */}
+      {/* Left War Thunder Protection Analysis Panel */}
       <div className="wt-left-panel">
         <div className="wt-panel-header">
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -333,6 +609,87 @@ export function App() {
             </span>
             {vehicleDm.isOpenTop && <span className="wt-badge-opentop">敞篷·超压</span>}
           </div>
+        )}
+
+        {/* 1. X-Ray 11 类内构筛选下拉菜单（战争雷霆图二风格） */}
+        {showXrayFilterTool && (
+          <div className="wt-xray-filter-wrap">
+            <button
+              className={`wt-tool-bar-btn ${showXrayDropdown ? 'open' : ''}`}
+              onClick={() => setShowXrayDropdown((v) => !v)}
+            >
+              <span className="wt-tool-bar-left">
+                <Filter size={13} />
+                <span>内构筛选条件</span>
+              </span>
+              <span className="wt-tool-bar-right">
+                <span className="wt-filter-count">
+                  ({xrayFilter.size > 0 ? `+${xrayFilter.size}` : '0'})
+                </span>
+                {showXrayDropdown ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </span>
+            </button>
+
+            {showXrayDropdown && (
+              <div className="wt-xray-dropdown">
+                <div className="wt-xray-dropdown-actions">
+                  <button className="wt-xray-reset-btn" onClick={handleResetXrayFilter}>
+                    重置
+                  </button>
+                  <button className="wt-xray-clear-btn" onClick={handleClearXrayFilter}>
+                    清空
+                  </button>
+                </div>
+                <div className="wt-xray-checklist">
+                  {XRAY_FILTER_ITEMS.map((item) => {
+                    const checked = xrayFilter.has(item.key);
+                    return (
+                      <label
+                        key={item.key}
+                        className={`wt-xray-check-item ${checked ? 'checked' : ''}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleToggleXrayKey(item.key)}
+                        />
+                        <span>{item.labelZh}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 2. 弹药配置条形入口（紧接内构筛选条件下方） */}
+        {ammoConfig && (
+          <button
+            className={`wt-tool-bar-btn wt-ammo-entry-btn ${showAmmoPanel ? 'open' : ''}`}
+            onClick={() => {
+              setShowAmmoPanel((prev) => {
+                const next = !prev;
+                if (next) setShowShellCard(false);
+                return next;
+              });
+            }}
+          >
+            <span className="wt-tool-bar-left">
+              <Package size={13} />
+              <span>弹药配置</span>
+            </span>
+            <span className="wt-tool-bar-right">
+              <span
+                className={`wt-ammo-entry-val ${
+                  !ammoLoadoutEnabled ? 'muted' : isOverRecommended ? 'warn' : 'ok'
+                }`}
+              >
+                {ammoSummaryText}
+              </span>
+              {showAmmoPanel ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            </span>
+          </button>
         )}
 
         {/* Attack Source: Weapon & Shell */}
@@ -400,7 +757,13 @@ export function App() {
         {/* Action Buttons */}
         <button
           className={`wt-btn ${showShellCard ? 'primary' : ''}`}
-          onClick={() => setShowShellCard((s) => !s)}
+          onClick={() => {
+            setShowShellCard((prev) => {
+              const next = !prev;
+              if (next) setShowAmmoPanel(false);
+              return next;
+            });
+          }}
         >
           <Info size={14} /> {showShellCard ? '隐藏弹药参数卡' : '查看弹药参数卡（穿深表/跳弹角）'}
         </button>
@@ -440,10 +803,165 @@ export function App() {
             checked={includeCameraPitch}
             onChange={(e) => setIncludeCameraPitch(e.target.checked)}
           />
-          <span>垂直入射角包含镜头角度</span>
+          <span style={{ opacity: customShotAngle.enabled ? 0.55 : 1 }}>
+            垂直入射角包含镜头角度
+          </span>
         </label>
 
-        {/* Camera Presets */}
+        {/* 3. 指定角度入射控制块 */}
+        <div className={`wt-subcard ${customShotAngle.enabled ? 'active' : ''}`}>
+          <label className="wt-checkbox-row" style={{ padding: 0 }}>
+            <input
+              type="checkbox"
+              checked={customShotAngle.enabled}
+              onChange={(e) =>
+                setCustomShotAngle((prev) => ({ ...prev, enabled: e.target.checked }))
+              }
+            />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+              <Compass size={13} style={{ color: '#e6a82e' }} />
+              指定角度入射
+            </span>
+          </label>
+
+          {customShotAngle.enabled && (
+            <div className="wt-angle-body">
+              {/* 水平方位角 */}
+              <div className="wt-angle-field">
+                <div className="wt-angle-label-row">
+                  <span>水平方位角</span>
+                  <span className="wt-angle-input-wrap">
+                    <input
+                      className="wt-num-input"
+                      type="number"
+                      min={-180}
+                      max={180}
+                      value={customShotAngle.azimuthDeg}
+                      onChange={(e) => handleUpdateAzimuth(Number(e.target.value))}
+                    />
+                    <span>°</span>
+                  </span>
+                </div>
+                <input
+                  className="wt-slider"
+                  type="range"
+                  min={-180}
+                  max={180}
+                  step={1}
+                  value={customShotAngle.azimuthDeg}
+                  onChange={(e) => handleUpdateAzimuth(Number(e.target.value))}
+                />
+                <div className="wt-quick-chip-row cols-4">
+                  {[
+                    { deg: 0, label: '0°正前' },
+                    { deg: 30, label: '30°摆角' },
+                    { deg: 90, label: '90°正侧' },
+                    { deg: 180, label: '180°正后' },
+                  ].map((btn) => (
+                    <button
+                      key={btn.deg}
+                      className={`wt-chip-btn ${
+                        customShotAngle.azimuthDeg === btn.deg ? 'active' : ''
+                      }`}
+                      onClick={() => handleUpdateAzimuth(btn.deg)}
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 垂直俯仰角 */}
+              <div className="wt-angle-field">
+                <div className="wt-angle-label-row">
+                  <span>垂直俯仰角</span>
+                  <span className="wt-angle-input-wrap">
+                    <input
+                      className="wt-num-input"
+                      type="number"
+                      min={-45}
+                      max={85}
+                      value={customShotAngle.elevationDeg}
+                      onChange={(e) => handleUpdateElevation(Number(e.target.value))}
+                    />
+                    <span>°</span>
+                  </span>
+                </div>
+                <input
+                  className="wt-slider"
+                  type="range"
+                  min={-45}
+                  max={85}
+                  step={1}
+                  value={customShotAngle.elevationDeg}
+                  onChange={(e) => handleUpdateElevation(Number(e.target.value))}
+                />
+                <div className="wt-quick-chip-row cols-3">
+                  {[
+                    { deg: 0, label: '0°平射' },
+                    { deg: 20, label: '+20°俯射' },
+                    { deg: -15, label: '-15°仰射' },
+                  ].map((btn) => (
+                    <button
+                      key={btn.deg}
+                      className={`wt-chip-btn ${
+                        customShotAngle.elevationDeg === btn.deg ? 'active' : ''
+                      }`}
+                      onClick={() => handleUpdateElevation(btn.deg)}
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 4. 车组成员生命力 (Vitality) 升级配置 */}
+        <div className="wt-subcard wt-vitality-card">
+          <div className="wt-vitality-head">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+              <Heart size={13} style={{ color: '#f87171' }} />
+              车组成员生命力
+            </span>
+            <span className={`wt-hp-badge ${crewMaxHp > 40 ? 'boosted' : ''}`}>
+              HP: {crewMaxHp} / 40 ({Math.round((crewMaxHp / 40) * 100)}%)
+            </span>
+          </div>
+
+          <div className="wt-vitality-slider-row">
+            <span className="wt-mini-label">等级</span>
+            <input
+              className="wt-slider"
+              type="range"
+              min={0}
+              max={5}
+              step={0.5}
+              value={crewVitality.level}
+              onChange={(e) =>
+                setCrewVitality((prev) => ({ ...prev, level: Number(e.target.value) }))
+              }
+            />
+            <span className="wt-vitality-lvl">{crewVitality.level.toFixed(1)} / 5.0</span>
+          </div>
+
+          <div className="wt-qual-seg">
+            {QUALIFICATION_OPTIONS.map((q) => (
+              <button
+                key={q.value}
+                className={`wt-qual-btn ${crewVitality.qualification === q.value ? 'active' : ''}`}
+                onClick={() =>
+                  setCrewVitality((prev) => ({ ...prev, qualification: q.value }))
+                }
+              >
+                {q.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Camera Presets (含车底快捷视角) */}
         <div className="wt-section-label">快捷视角</div>
         <div className="wt-cam-grid">
           <button className="wt-btn" onClick={() => sceneRef.current?.setCameraPreset('front')}>
@@ -458,6 +976,9 @@ export function App() {
           <button className="wt-btn" onClick={() => sceneRef.current?.setCameraPreset('top')}>
             俯视
           </button>
+          <button className="wt-btn" onClick={() => sceneRef.current?.setCameraPreset('bottom')}>
+            车底
+          </button>
         </div>
         <button
           className="wt-btn"
@@ -468,13 +989,154 @@ export function App() {
         </button>
       </div>
 
-      {/* War Thunder Shell Statcard Popover (Image 4 1:1 Replica!) */}
+      {/* 2. 弹药配置浮层面板（严格还原战争雷霆图三深蓝军工 HUD 风格） */}
+      {showAmmoPanel && ammoConfig && (
+        <div className="wt-ammo-popover">
+          <div className="wt-ammo-header">
+            <div className="wt-ammo-title-group">
+              <div className="wt-ammo-gun-name">{vehicleMainGunName}</div>
+              <div className={`wt-ammo-rec-line ${isOverRecommended ? 'warn' : ''}`}>
+                {isOverRecommended ? (
+                  <>
+                    <AlertTriangle size={12} />
+                    <span>超出推荐携带量 {ammoConfig.recommendedAmmo}</span>
+                  </>
+                ) : (
+                  <span>推荐携带量 {ammoConfig.recommendedAmmo}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="wt-ammo-header-right">
+              <span className="wt-ammo-rack-counter">
+                弹药架内 <strong>{ammoCalc.inRacks}/{ammoConfig.maxAmmo}</strong>
+              </span>
+              <button
+                className="wt-step-btn"
+                onClick={handleResetAmmoConfig}
+                title="重置为满弹配置"
+              >
+                <RotateCcw size={12} />
+              </button>
+              <button
+                className="wt-step-btn"
+                onClick={() => setShowAmmoPanel(false)}
+                title="关闭弹药配置"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          </div>
+
+          <div className="wt-ammo-card-grid">
+            {vehicleNativeShells.map((s) => {
+              const count = ammoCounts[s.id] ?? 0;
+              const maxAmmo = ammoConfig.maxAmmo;
+              const pct = maxAmmo > 0 ? Math.min(100, (count / maxAmmo) * 100) : 0;
+              return (
+                <div
+                  key={s.id}
+                  className={`wt-ammo-card ${count > 0 ? 'has-ammo' : ''}`}
+                >
+                  <div className="wt-ammo-card-top">
+                    <div className="wt-ammo-card-title-wrap">
+                      <span className="wt-ammo-card-name" title={s.labelZh}>
+                        {s.labelZh}
+                      </span>
+                      <span className={`wt-shell-type-badge kind-${s.penKind}`}>
+                        {PEN_KIND_SHORT[s.penKind]}
+                      </span>
+                    </div>
+                    <span className="wt-ammo-card-count">
+                      {count}/{maxAmmo}
+                    </span>
+                  </div>
+
+                  <div className="wt-ammo-slider-row">
+                    <button
+                      className="wt-step-btn"
+                      onClick={() => handleSetShellAmmoCount(s.id, count - 1)}
+                      disabled={count <= 0}
+                    >
+                      -
+                    </button>
+                    <input
+                      className="wt-ammo-slider"
+                      type="range"
+                      min={0}
+                      max={maxAmmo}
+                      step={1}
+                      value={count}
+                      style={{ '--ammo-pct': `${pct}%` } as React.CSSProperties}
+                      onChange={(e) => handleSetShellAmmoCount(s.id, Number(e.target.value))}
+                    />
+                    <button
+                      className="wt-step-btn"
+                      onClick={() => handleSetShellAmmoCount(s.id, count + 1)}
+                      disabled={totalAmmoLoaded >= maxAmmo}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="wt-ammo-footer">
+            <div className="wt-ammo-footer-top">
+              <label className="wt-checkbox-row" style={{ padding: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={ammoLoadoutEnabled}
+                  onChange={(e) => setAmmoLoadoutEnabled(e.target.checked)}
+                />
+                <span>当前配置弹药分布</span>
+              </label>
+              <span className="wt-ammo-total-readout">{ammoSummaryText}</span>
+            </div>
+
+            <div className="wt-ammo-presets-row">
+              <button
+                className="wt-btn wt-ammo-preset-btn"
+                onClick={() => handleApplyAmmoPreset(ammoConfig.recommendedAmmo)}
+              >
+                待发/推荐 ({ammoConfig.recommendedAmmo})
+              </button>
+              <button
+                className="wt-btn wt-ammo-preset-btn"
+                onClick={() => handleApplyAmmoPreset(ammoConfig.maxAmmo)}
+              >
+                满弹 ({ammoConfig.maxAmmo})
+              </button>
+              <button
+                className="wt-btn wt-ammo-preset-btn"
+                onClick={() => handleApplyAmmoPreset(1)}
+              >
+                空弹(1发)
+              </button>
+            </div>
+
+            <div className="wt-ammo-note">
+              启用后，内构预览与防护分析均按当前装填顺序仅显示/判定已携带的弹药架。
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* War Thunder Shell Statcard Popover (Image 4 1:1 Replica + APHE Overpressure Tag) */}
       {showShellCard && activeShell && shellCalc && (
         <div className="wt-shell-card">
           <div className="wt-shell-card-head">
             <div>
               <div className="wt-shell-card-name">{activeShell.labelZh}</div>
               <div className="wt-shell-card-type">{PEN_KIND_DESC[activeShell.penKind]}</div>
+              {activeShell.hasPressureDamage === true && activeShell.penKind === 'aphe' && (
+                <div className="wt-shell-op-tag">
+                  <Flame size={12} />
+                  <span>可触发超压 (装药超压)</span>
+                </div>
+              )}
             </div>
             <button
               className="wt-step-btn"
@@ -555,7 +1217,7 @@ export function App() {
         </div>
       )}
 
-      {/* Floating War Thunder Protection Readout Box (1:1 Style from Images 1, 2, 3, 5!) */}
+      {/* Floating War Thunder Protection Readout Box */}
       {hoverInfo && (
         <div className="wt-hover-box" style={hoverBoxStyle}>
           <div className={`wt-hover-title ${hoverInfo.prediction}`}>
@@ -630,6 +1292,9 @@ export function App() {
             </div>
             <div>
               前向总等效装甲：<strong>{lastShot.totalEffectiveMm} 毫米</strong>
+              {lastShot.spallWavesCount && lastShot.spallWavesCount > 0
+                ? ` · 破片波次 ${lastShot.spallWavesCount}`
+                : ''}
             </div>
           </div>
 
@@ -656,7 +1321,12 @@ export function App() {
           {lastShot.layersHit.map((l, idx) => (
             <div className="wt-layer-item" key={`${l.node.name}-${idx}`}>
               <div>
-                <div style={{ fontWeight: 600 }}>{l.node.labelZh}</div>
+                <div className="wt-layer-name-row">
+                  <span style={{ fontWeight: 600 }}>{l.node.labelZh}</span>
+                  {l.generatedSpall === true && (
+                    <span className="wt-spall-badge">产破片</span>
+                  )}
+                </div>
                 <div style={{ fontSize: 10.5, color: '#94a3b8' }}>
                   {l.chordMm > 0 ? `体积穿行 ${l.chordMm}mm` : `板厚 ${l.nominalMm}mm`} × 系数
                   {l.quality.toFixed(2)} · {Math.round(l.angleDeg)}°
@@ -682,25 +1352,45 @@ export function App() {
             <span>毁伤内构 ({lastShot.damagedModules.length})</span>
             <span>
               乘员昏迷 {lastShot.crewKnockedOut}/{lastShot.totalCrew}
+              {lastShot.crewMaxHp ? ` (${lastShot.crewMaxHp}HP)` : ''}
             </span>
           </div>
           <div style={{ maxHeight: 200, overflowY: 'auto' }}>
             {lastShot.damagedModules.length === 0 ? (
               <div style={{ fontSize: 11.5, color: '#94a3b8' }}>无内部模块受损</div>
             ) : (
-              lastShot.damagedModules.map((dm) => (
-                <div className="wt-mod-item" key={dm.node.name}>
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{dm.node.labelZh}</div>
-                    <div style={{ fontSize: 10.5, color: '#94a3b8' }}>
-                      {CAUSE_LABEL[dm.cause]} · -{dm.damageDealt} HP
+              lastShot.damagedModules.map((dm) => {
+                const isCrew = dm.node.category === 'crew';
+                const statusText = isCrew
+                  ? dm.status === 'destroyed'
+                    ? '昏迷'
+                    : dm.status === 'critical'
+                      ? '重伤'
+                      : '轻伤'
+                  : dm.status === 'destroyed'
+                    ? '完全损坏'
+                    : dm.status === 'critical'
+                      ? '重创'
+                      : '受损';
+                const pillClass =
+                  dm.status === 'destroyed'
+                    ? isCrew
+                      ? 'crew-ko'
+                      : 'destroyed'
+                    : dm.status;
+
+                return (
+                  <div className="wt-mod-item" key={dm.node.name}>
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{dm.node.labelZh}</div>
+                      <div style={{ fontSize: 10.5, color: '#94a3b8' }}>
+                        {CAUSE_LABEL[dm.cause]} · -{dm.damageDealt} HP
+                      </div>
                     </div>
+                    <span className={`wt-pill ${pillClass}`}>{statusText}</span>
                   </div>
-                  <span className={`wt-pill ${dm.status}`}>
-                    {dm.status === 'destroyed' ? '完全损坏' : dm.status === 'critical' ? '重创' : '受损'}
-                  </span>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -717,7 +1407,7 @@ export function App() {
           </>
         )}
         <span style={{ color: '#22f03a', fontWeight: 600 }}>左键单击：发射炮弹</span>
-        <span>右键拖拽：转动视角</span>
+        <span>右键拖拽：转动视角（可自由旋转至车底仰视）</span>
         <span>滚轮：缩放</span>
         <span>按住滚轮：平移视角</span>
       </div>

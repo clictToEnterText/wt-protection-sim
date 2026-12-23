@@ -25,19 +25,91 @@ export interface DmNodeMeta {
   armorThroughMm: number;
   variableThickness: boolean;
   effectiveMaxMm: number | null;
+  secondaryShatterEffectiveThicknessMax?: number | null;
   hp: number;
   armorQuality: number;
   genericArmorQuality: number;
   cumulativeArmorQuality: number;
   explosionArmorQuality: number;
+  secondaryShatterArmorQuality?: number;
+  restrainDamage: number;
+  stopChanceOnDeadPart: number;
+  ignoreSolidDimension?: boolean;
   ricochetAngle: number;
   allowRicochet?: boolean;
   createSecondaryShatters: boolean;
   hidableInViewer: boolean;
   pressureDamageMult: number;
   genericDamageMult: number;
+  cumulativeDamageMult?: number;
+  explosionDamageMult?: number;
+  shatterDamageMult?: number;
   triCount: number;
   bbox: [number, number, number, number, number, number];
+}
+
+export interface AmmoRackSlot {
+  nodeName: string;
+  chargeNodeName?: string;
+  capacity: number;
+  stageIndex: number;
+  firstStage: boolean;
+  fatalExplosion: boolean;
+  fatalFire: boolean;
+}
+
+export interface VehicleAmmoConfigMeta {
+  weaponId: string;
+  maxAmmo: number;
+  recommendedAmmo: number;
+  removeLoadedAmmo: boolean;
+  isTwoPiece: boolean;
+  slots: AmmoRackSlot[];
+}
+
+export type XrayFilterKey =
+  | 'armor_modules'
+  | 'spall_liner'
+  | 'weapons'
+  | 'autoloader'
+  | 'ammo'
+  | 'powerplant'
+  | 'crew'
+  | 'fuel'
+  | 'optics'
+  | 'aiming_drives'
+  | 'electronics';
+
+export const XRAY_FILTER_ITEMS: { key: XrayFilterKey; labelZh: string }[] = [
+  { key: 'armor_modules', labelZh: '装甲模块' },
+  { key: 'spall_liner', labelZh: '防崩落衬层' },
+  { key: 'weapons', labelZh: '武器系统' },
+  { key: 'autoloader', labelZh: '装弹机' },
+  { key: 'ammo', labelZh: '弹药' },
+  { key: 'powerplant', labelZh: '动力装置' },
+  { key: 'crew', labelZh: '车组成员' },
+  { key: 'fuel', labelZh: '燃料' },
+  { key: 'optics', labelZh: '观瞄与传感器' },
+  { key: 'aiming_drives', labelZh: '武器瞄准机构' },
+  { key: 'electronics', labelZh: '电子设备' },
+];
+
+export type CrewQualification = 'basic' | 'expert' | 'ace';
+
+export interface CrewVitalityConfig {
+  level: number; // 0..5 (0.5 step)
+  qualification: CrewQualification; // basic(+0) | expert(+3) | ace(+5)
+}
+
+export interface CustomShotAngleConfig {
+  enabled: boolean;
+  azimuthDeg: number;   // -180..180 (0=正前, 90=右侧, -90=左侧, 180=正后)
+  elevationDeg: number; // -45..85 (正值=俯射, 负值=仰射)
+}
+
+export interface SimulationOptions {
+  crewVitality?: CrewVitalityConfig;
+  emptyAmmoNodes?: Set<string>;
 }
 
 export interface VehicleDmData {
@@ -53,6 +125,8 @@ export interface VehicleDmData {
   minRoofMm: number;
   crewCount: number;
   defaultShellId: string;
+  closedCompartmentParts?: string[];
+  ammoConfig?: VehicleAmmoConfigMeta;
   bbox: [number, number, number, number, number, number];
   stats: {
     collision: { nodes: number; verts: number; tris: number; bytes: number };
@@ -83,6 +157,14 @@ export interface ManifestData {
 
 export type PenKind = 'aphe' | 'kinetic' | 'subcaliber' | 'apfsds' | 'heat' | 'hesh' | 'he';
 
+export interface ShellShatterSegment {
+  angles: [number, number];
+  countPortion: number;
+  radiusScale: number;
+  penetrationScale: number;
+  damageScale: number;
+}
+
 export interface ShellData {
   id: string;
   bulletName: string;
@@ -103,12 +185,14 @@ export interface ShellData {
   explosiveType: string;
   explosiveMassKg: number;
   tntEquivalentKg: number;
+  hasPressureDamage?: boolean;
   explodeArmorPowerMm: number;
   explodeRadiusM: [number, number];
   fuseDelayDistM: number;
   explodeThresholdMm: number;
   cumulativePenMm: number;
   cumulativeDistM: number;
+  cumulativeDamage?: number;
   armorPowerTable: [number, number][];
   demarre: {
     k: number;
@@ -127,6 +211,11 @@ export interface ShellData {
   normalizationPreset: string;
   secondaryShattersPreset: string;
   hasShatter: boolean;
+  useRealShatters?: boolean;
+  shatterCountPortion?: number;
+  shatterSegments?: ShellShatterSegment[];
+  breachConeAngleDeg?: number;
+  modelName?: string;
 }
 
 export interface BallisticsData {
@@ -138,6 +227,15 @@ export interface BallisticsData {
   ricochetProbabilityModifier?: Record<string, [number, number]>;
   penetrationByExplosiveMassModifier: { mod?: [number, number][] };
   kineticEnergyToDamage: Record<string, [number, number]>;
+  damageModelParams?: {
+    armorFragmentsThicknessThreshold: number;
+    armorFragmentsPierceThreshold: number;
+    shatterProbeDist: number;
+    minSecondaryShatterAngleFromArmor: number;
+    maxShatterEffectiveMult: number;
+    armorDensity: number;
+    armorResistance: number;
+  };
   explosiveTables?: {
     types: Record<string, { strengthEquivalent?: number; brisanceEquivalent?: number }>;
     splash: Record<string, any>;
@@ -200,6 +298,10 @@ export interface ShotRayVisual {
   kind: 'incoming' | 'penetrating' | 'ricochet' | 'spall' | 'aphe' | 'overpressure';
   startTimeSec: number;
   endTimeSec: number;
+  lengthScaleStart?: number;
+  lengthScaleEnd?: number;
+  speedRatio?: number;
+  spallWaveIndex?: number;
 }
 
 export interface ShotSimulationResult {
@@ -210,6 +312,7 @@ export interface ShotSimulationResult {
   impactSpeedMs: number;
   initialPenMm: number;
   heSplashPenMm: number;
+  impactTimeSec: number;
   impactPoint: [number, number, number];
   impactNormal: [number, number, number];
   impactAngleDeg: number;
@@ -230,12 +333,16 @@ export interface ShotSimulationResult {
     penAfterMm: number;
     penetrated: boolean;
     ricocheted: boolean;
+    generatedSpall?: boolean;
   }[];
   apheDetonationPoint?: [number, number, number];
   apheDetonationTimeSec?: number;
   overpressureCenter?: [number, number, number];
   overpressureRadiusM?: number;
+  overpressureStartTimeSec?: number;
   overpressureBreachNode?: string;
+  spallWavesCount?: number;
+  crewMaxHp?: number;
   damagedModules: DamagedModuleReport[];
   crewKnockedOut: number;
   totalCrew: number;

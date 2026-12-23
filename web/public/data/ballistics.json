@@ -20,6 +20,7 @@
       "explosiveType": "h10",
       "explosiveMassKg": 0.064,
       "tntEquivalentKg": 0.1088,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -29,6 +30,7 @@
       "explodeThresholdMm": 14.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 1.0,
@@ -41,7 +43,113 @@
       "slopeEffectPreset": "apc",
       "normalizationPreset": "apbc",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
+    },
+    {
+      "id": "88mm_kwk36_user_cannon__88mm_sprgr",
+      "bulletName": "88mm_sprgr",
+      "labelZh": "SprGr. L/4.5",
+      "labelEn": "Sprgr. L/4.5",
+      "weaponId": "88mm_kwk36_user_cannon",
+      "weaponLabelZh": "88mm KwK36 (虎式 H1)",
+      "weaponLabelEn": "88mm KwK36 (Tiger H1)",
+      "bulletType": "he_frag_tank",
+      "penKind": "he",
+      "caliberMm": 88.0,
+      "damageCaliberMm": 88.0,
+      "ballisticCaliberMm": 88.0,
+      "massKg": 9.0,
+      "damageMassKg": 9.0,
+      "speedMs": 820.0,
+      "cx": 0.35,
+      "explosiveType": "fp02",
+      "explosiveMassKg": 0.9,
+      "tntEquivalentKg": 0.9,
+      "hasPressureDamage": true,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.2,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.15,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 1.25,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.2,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            165.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.3,
+          "penetrationScale": 1.8,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            165.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 1.5,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "88mm_kwk36_user_cannon__88mm_pzgr",
@@ -63,6 +171,7 @@
       "explosiveType": "fp10_np10",
       "explosiveMassKg": 0.168,
       "tntEquivalentKg": 0.215,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -72,6 +181,7 @@
       "explodeThresholdMm": 14.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 1.0,
@@ -84,7 +194,107 @@
       "slopeEffectPreset": "apc",
       "normalizationPreset": "apbc",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
+    },
+    {
+      "id": "88mm_kwk36_user_cannon__88mm_grhl39",
+      "bulletName": "88mm_grhl39",
+      "labelZh": "Gr. 39 Hl",
+      "labelEn": "Hl.Gr 39",
+      "weaponId": "88mm_kwk36_user_cannon",
+      "weaponLabelZh": "88mm KwK36 (虎式 H1)",
+      "weaponLabelEn": "88mm KwK36 (Tiger H1)",
+      "bulletType": "heat_tank",
+      "penKind": "heat",
+      "caliberMm": 88.0,
+      "damageCaliberMm": 88.0,
+      "ballisticCaliberMm": 88.0,
+      "massKg": 7.64,
+      "damageMassKg": 7.64,
+      "speedMs": 600.0,
+      "cx": 0.35,
+      "explosiveType": "h5",
+      "explosiveMassKg": 0.646,
+      "tntEquivalentKg": 1.0982,
+      "hasPressureDamage": true,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.3,
+      "cumulativePenMm": 110.0,
+      "cumulativeDistM": 2.5,
+      "cumulativeDamage": 150.0,
+      "armorPowerTable": [],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "heat",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "heat_fs",
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
+    },
+    {
+      "id": "88mm_kwk36_user_cannon__88mm_pzrg_40",
+      "bulletName": "88mm_pzrg_40",
+      "labelZh": "PzGr. 40",
+      "labelEn": "PzGr 40",
+      "weaponId": "88mm_kwk36_user_cannon",
+      "weaponLabelZh": "88mm KwK36 (虎式 H1)",
+      "weaponLabelEn": "88mm KwK36 (Tiger H1)",
+      "bulletType": "apcr_tank",
+      "penKind": "subcaliber",
+      "caliberMm": 88.0,
+      "damageCaliberMm": 35.0,
+      "ballisticCaliberMm": 88.0,
+      "massKg": 7.3,
+      "damageMassKg": 2.0,
+      "speedMs": 930.0,
+      "cx": 0.28,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.65,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "apcr",
+      "slopeEffectPreset": "apcr",
+      "normalizationPreset": "apcr",
+      "secondaryShattersPreset": "apcr",
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_shell_hvap"
     },
     {
       "id": "85mm_zis_s_53_user_cannon__85mm_br_365k",
@@ -106,6 +316,7 @@
       "explosiveType": "a_ix_2",
       "explosiveMassKg": 0.05,
       "tntEquivalentKg": 0.077,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -115,6 +326,7 @@
       "explodeThresholdMm": 14.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.9,
@@ -127,7 +339,12 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "ap",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "85mm_zis_s_53_user_cannon__85mm_o_365k",
@@ -149,6 +366,7 @@
       "explosiveType": "tnt",
       "explosiveMassKg": 0.741,
       "tntEquivalentKg": 0.741,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -158,6 +376,7 @@
       "explodeThresholdMm": 0.1,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.15,
@@ -170,7 +389,63 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
       "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 1.25,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.2,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            165.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.3,
+          "penetrationScale": 1.8,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            165.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 1.5,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "85mm_zis_s_53_user_cannon__85mm_br_365a",
@@ -192,6 +467,7 @@
       "explosiveType": "tnt",
       "explosiveMassKg": 0.164,
       "tntEquivalentKg": 0.164,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -201,6 +477,7 @@
       "explodeThresholdMm": 14.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.9,
@@ -213,7 +490,12 @@
       "slopeEffectPreset": "apbc",
       "normalizationPreset": "apbc",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "85mm_zis_s_53_user_cannon__85mm_br_365p",
@@ -235,6 +517,7 @@
       "explosiveType": "",
       "explosiveMassKg": 0.0,
       "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -244,6 +527,7 @@
       "explodeThresholdMm": 0.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.65,
@@ -256,7 +540,12 @@
       "slopeEffectPreset": "apcr",
       "normalizationPreset": "apcr",
       "secondaryShattersPreset": "apcr",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "76mm_m1_user_cannon__76mm_m79",
@@ -278,6 +567,7 @@
       "explosiveType": "",
       "explosiveMassKg": 0.0,
       "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -287,6 +577,7 @@
       "explodeThresholdMm": 0.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.9,
@@ -299,7 +590,12 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "ap",
       "secondaryShattersPreset": "ap_large_caliber",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "76mm_m1_user_cannon__76mm_m42a1",
@@ -321,6 +617,7 @@
       "explosiveType": "tnt",
       "explosiveMassKg": 0.39,
       "tntEquivalentKg": 0.39,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -330,6 +627,7 @@
       "explodeThresholdMm": 0.1,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.15,
@@ -342,7 +640,63 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
       "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 1.25,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.2,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            165.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.3,
+          "penetrationScale": 1.8,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            165.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 1.5,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "76mm_m1_user_cannon__76mm_m62",
@@ -364,6 +718,7 @@
       "explosiveType": "exp_d",
       "explosiveMassKg": 0.065,
       "tntEquivalentKg": 0.0637,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -373,6 +728,7 @@
       "explodeThresholdMm": 14.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 1.0,
@@ -385,7 +741,12 @@
       "slopeEffectPreset": "apc",
       "normalizationPreset": "apbc",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "76mm_m1_user_cannon__76mm_m93",
@@ -407,6 +768,7 @@
       "explosiveType": "",
       "explosiveMassKg": 0.0,
       "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -416,6 +778,7 @@
       "explodeThresholdMm": 0.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.65,
@@ -428,7 +791,12 @@
       "slopeEffectPreset": "apcr",
       "normalizationPreset": "apcr",
       "secondaryShattersPreset": "apcr",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "122mm_d25t_user_cannon__122mm_br_471",
@@ -450,6 +818,7 @@
       "explosiveType": "a_ix_2",
       "explosiveMassKg": 0.16,
       "tntEquivalentKg": 0.2464,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -459,6 +828,7 @@
       "explodeThresholdMm": 19.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.9,
@@ -471,7 +841,12 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "ap",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "122mm_d25t_user_cannon__122mm_of_471",
@@ -493,6 +868,7 @@
       "explosiveType": "tnt",
       "explosiveMassKg": 3.6,
       "tntEquivalentKg": 3.6,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -502,6 +878,7 @@
       "explodeThresholdMm": 0.1,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.15,
@@ -514,7 +891,63 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
       "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 2.4,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 3.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 3.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 3.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            165.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            165.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "122mm_d25t_user_cannon__122mm_br_471b",
@@ -536,6 +969,7 @@
       "explosiveType": "a_ix_2",
       "explosiveMassKg": 0.16,
       "tntEquivalentKg": 0.2464,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -545,6 +979,7 @@
       "explodeThresholdMm": 19.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.9,
@@ -557,7 +992,12 @@
       "slopeEffectPreset": "apbc",
       "normalizationPreset": "apbc",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "155mm_m45_user_cannon__155mm_m107",
@@ -579,6 +1019,7 @@
       "explosiveType": "comp_b",
       "explosiveMassKg": 6.98,
       "tntEquivalentKg": 9.1438,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -588,6 +1029,7 @@
       "explodeThresholdMm": 0.1,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": {
         "k": 0.15,
@@ -600,7 +1042,63 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
       "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 0.485,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 3.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 3.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 3.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            165.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            165.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_shell_he"
     },
     {
       "id": "155mm_m45_user_cannon__155mm_m110",
@@ -622,6 +1120,7 @@
       "explosiveType": "smoke_composition",
       "explosiveMassKg": 0.05,
       "tntEquivalentKg": 0.05,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 8.0,
       "explodeRadiusM": [
         0.4,
@@ -631,6 +1130,7 @@
       "explodeThresholdMm": 0.5,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": null,
       "lanzOdermatt": null,
@@ -638,7 +1138,12 @@
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
       "secondaryShattersPreset": "ap",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_bullet_he"
     },
     {
       "id": "120mm_m256_m1a2_user_cannon__120mm_m830",
@@ -660,6 +1165,7 @@
       "explosiveType": "comp_a",
       "explosiveMassKg": 1.64,
       "tntEquivalentKg": 2.3616,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -669,6 +1175,7 @@
       "explodeThresholdMm": 0.1,
       "cumulativePenMm": 480.0,
       "cumulativeDistM": 10.0,
+      "cumulativeDamage": 500.0,
       "armorPowerTable": [
         [
           10.0,
@@ -684,8 +1191,114 @@
       "ricochetPreset": "heat_fs",
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
-      "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "secondaryShattersPreset": "heat_fs",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 1.475,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            45.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 2.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            45.0,
+            90.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.15,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            90.0,
+            160.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.2,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            160.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.8,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_shell_heat_fs_w"
+    },
+    {
+      "id": "120mm_m256_m1a2_user_cannon__120mm_m829",
+      "bulletName": "120mm_m829",
+      "labelZh": "M829",
+      "labelEn": "M829",
+      "weaponId": "120mm_m256_m1a2_user_cannon",
+      "weaponLabelZh": "120mm M256 (M1A2)",
+      "weaponLabelEn": "120mm M256 (M1A2)",
+      "bulletType": "apds_fs_long_tank",
+      "penKind": "apfsds",
+      "caliberMm": 120.0,
+      "damageCaliberMm": 27.0,
+      "ballisticCaliberMm": 27.0,
+      "massKg": 4.268304,
+      "damageMassKg": 4.268304,
+      "speedMs": 1670.0,
+      "cx": 0.46031,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
+      "armorPowerTable": [],
+      "demarre": null,
+      "lanzOdermatt": {
+        "material": "depletedUranium",
+        "workingLengthMm": 460.0,
+        "density": 18600.0,
+        "frustumLengthMm": 0.0
+      },
+      "ricochetPreset": "apds_fs_long",
+      "slopeEffectPreset": "apds_fs_long",
+      "normalizationPreset": "default",
+      "secondaryShattersPreset": "apds_fs_long",
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "120mm_m256_m1a2_user_cannon__120mm_m830a1",
@@ -707,6 +1320,7 @@
       "explosiveType": "comp_a",
       "explosiveMassKg": 0.966,
       "tntEquivalentKg": 1.391,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -716,6 +1330,7 @@
       "explodeThresholdMm": 0.1,
       "cumulativePenMm": 350.0,
       "cumulativeDistM": 10.0,
+      "cumulativeDamage": 500.0,
       "armorPowerTable": [
         [
           10.0,
@@ -731,8 +1346,64 @@
       "ricochetPreset": "heat_fs",
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
-      "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "secondaryShattersPreset": "heat_fs",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 0.75,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 1.75,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.6,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 1.45,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            160.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.3,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            160.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.2,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "120mm_m256_m1a2_user_cannon__120mm_m829a2",
@@ -754,6 +1425,7 @@
       "explosiveType": "",
       "explosiveMassKg": 0.0,
       "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -763,6 +1435,7 @@
       "explodeThresholdMm": 0.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": null,
       "lanzOdermatt": {
@@ -775,7 +1448,145 @@
       "slopeEffectPreset": "apds_fs_long",
       "normalizationPreset": "default",
       "secondaryShattersPreset": "apds_fs_long",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
+    },
+    {
+      "id": "120mm_m256_m1a2_user_cannon__120mm_m908",
+      "bulletName": "120mm_m908",
+      "labelZh": "M908",
+      "labelEn": "M908",
+      "weaponId": "120mm_m256_m1a2_user_cannon",
+      "weaponLabelZh": "120mm M256 (M1A2)",
+      "weaponLabelEn": "120mm M256 (M1A2)",
+      "bulletType": "he_or_tank",
+      "penKind": "aphe",
+      "caliberMm": 120.0,
+      "damageCaliberMm": 80.0,
+      "ballisticCaliberMm": 80.0,
+      "massKg": 11.4,
+      "damageMassKg": 11.4,
+      "speedMs": 1410.0,
+      "cx": 0.63402,
+      "explosiveType": "comp_a",
+      "explosiveMassKg": 0.966,
+      "tntEquivalentKg": 1.391,
+      "hasPressureDamage": true,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.6,
+      "explodeThresholdMm": 5.0,
+      "cumulativePenMm": 300.0,
+      "cumulativeDistM": 10.0,
+      "cumulativeDamage": 500.0,
+      "armorPowerTable": [
+        [
+          10.0,
+          87.47
+        ],
+        [
+          100.0,
+          85.0
+        ],
+        [
+          500.0,
+          77.0
+        ],
+        [
+          1000.0,
+          68.0
+        ],
+        [
+          1500.0,
+          61.0
+        ],
+        [
+          2000.0,
+          54.0
+        ],
+        [
+          2500.0,
+          47.0
+        ],
+        [
+          3000.0,
+          40.0
+        ],
+        [
+          10000.0,
+          20.0
+        ]
+      ],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "heat_fs",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 0.75,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 1.75,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.6,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 1.45,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            160.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.3,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            160.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.2,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "125mm_2a46m_5_user_cannon__125mm_3bm60",
@@ -797,6 +1608,7 @@
       "explosiveType": "",
       "explosiveMassKg": 0.0,
       "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -806,6 +1618,7 @@
       "explodeThresholdMm": 0.0,
       "cumulativePenMm": 0.0,
       "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
       "armorPowerTable": [],
       "demarre": null,
       "lanzOdermatt": {
@@ -818,7 +1631,12 @@
       "slopeEffectPreset": "apds_fs_long",
       "normalizationPreset": "default",
       "secondaryShattersPreset": "apds_fs_long",
-      "hasShatter": false
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_shell_apdsfs_ld_30_su"
     },
     {
       "id": "105mm_m68_user_cannon__105mm_m393a2",
@@ -840,6 +1658,7 @@
       "explosiveType": "comp_a",
       "explosiveMassKg": 2.99371,
       "tntEquivalentKg": 4.3109,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -849,6 +1668,7 @@
       "explodeThresholdMm": 4.0,
       "cumulativePenMm": 127.0,
       "cumulativeDistM": 0.127,
+      "cumulativeDamage": 400.0,
       "armorPowerTable": [
         [
           10.0,
@@ -864,8 +1684,54 @@
       "ricochetPreset": "hesh",
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
-      "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "secondaryShattersPreset": "hesh",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 2.3,
+      "shatterSegments": [
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            100.0
+          ],
+          "countPortion": 0.7,
+          "radiusScale": 0.7,
+          "penetrationScale": 1.35,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            100.0,
+            160.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            160.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.2,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": ""
     },
     {
       "id": "105mm_m68_user_cannon__105mm_m456",
@@ -887,6 +1753,7 @@
       "explosiveType": "comp_b",
       "explosiveMassKg": 0.97,
       "tntEquivalentKg": 1.2707,
+      "hasPressureDamage": true,
       "explodeArmorPowerMm": 0.0,
       "explodeRadiusM": [
         0.0,
@@ -896,6 +1763,7 @@
       "explodeThresholdMm": 0.1,
       "cumulativePenMm": 400.0,
       "cumulativeDistM": 4.5,
+      "cumulativeDamage": 250.0,
       "armorPowerTable": [
         [
           10.0,
@@ -911,8 +1779,64 @@
       "ricochetPreset": "heat_fs",
       "slopeEffectPreset": "ap",
       "normalizationPreset": "heat",
-      "secondaryShattersPreset": "ap",
-      "hasShatter": true
+      "secondaryShattersPreset": "heat_fs",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 1.475,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            45.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 2.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            45.0,
+            90.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.15,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            90.0,
+            160.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.2,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            160.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.8,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_shell_heat_fs_w"
     }
   ],
   "ricochetPresets": {
@@ -6467,6 +7391,15 @@
       500000000.0,
       40000.0
     ]
+  },
+  "damageModelParams": {
+    "armorFragmentsThicknessThreshold": 3.3,
+    "armorFragmentsPierceThreshold": 90.0,
+    "shatterProbeDist": 0.1,
+    "minSecondaryShatterAngleFromArmor": 15.0,
+    "maxShatterEffectiveMult": 3.0,
+    "armorDensity": 7700.0,
+    "armorResistance": 1900.0
   },
   "explosiveTables": {
     "types": {

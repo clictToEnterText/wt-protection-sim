@@ -337,6 +337,9 @@ DM_PROP_KEYS = {
     "armorEffectiveThicknessMax",
     "genericEffectiveThicknessMax",
     "cumulativeEffectiveThicknessMax",
+    "secondaryShatterEffectiveThicknessMax",
+    "shatterEffectiveThicknessMax",
+    "explosionEffectiveThicknessMax",
     "hidableInViewer",
     "createSecondaryShatters",
     "stopChanceOnDeadPart",
@@ -344,11 +347,15 @@ DM_PROP_KEYS = {
     "genericDamageMult",
     "cumulativeDamageMult",
     "explosionDamageMult",
+    "shatterDamageMult",
+    "ShatterDamageMult",
     "pressureDamageMult",
     "armorQuality",
     "genericArmorQuality",
     "cumulativeArmorQuality",
     "explosionArmorQuality",
+    "secondaryShatterArmorQuality",
+    "shatterArmorQuality",
     "allowRicochet",
     "ignoreSolidDimension",
     "fireProtectionHp",
@@ -408,7 +415,7 @@ def classify_dm_node(name: str, group: str, armor_class: str, props: dict[str, A
         return "ammo"
     if "fuel_tank" in nl or gl.startswith("fuel_tanks"):
         return "fuel"
-    if nl in ("engine_dm", "transmission_dm") or nl.startswith("radiator") or gl == "power_block":
+    if nl in ("engine_dm", "transmission_dm") or nl.startswith("radiator") or "auxiliary_power_unit" in nl or gl == "power_block":
         return "engine"
     if (
         gl in ("cannon_breech", "equipment_body_turret", "optics")
@@ -416,11 +423,13 @@ def classify_dm_node(name: str, group: str, armor_class: str, props: dict[str, A
         or "autoloader" in nl
         or "drive_turret" in nl
         or "turret_hydraulics" in nl
+        or "slip_ring" in nl
         or "fire_control" in nl
         or "electronic_equipment" in nl
         or "radio_station" in nl
         or "power_system" in nl
         or "driver_controls" in nl
+        or "commander_panoramic_sight" in nl
         or nl.startswith("optic_")
     ):
         return "module"
@@ -678,6 +687,38 @@ def parse_bullet_entry(
     penetrator_mass = float(bullet.get("damageMass", mass))
     penetrator_caliber = float(bullet.get("damageCaliber", caliber_m))
     ballistic_caliber = float(bullet.get("ballisticCaliber", penetrator_caliber))
+    has_pressure_damage = bool(bullet.get("pressureDamage"))
+    cum_dmg = float(cum.get("damage", 0.0)) if cum else 0.0
+
+    # Resolve official secondary shatters preset (HEAT/HESH use cumulativeSecondaryShattersPreset)
+    sec_preset = bullet.get("secondaryShattersPreset", "ap")
+    cum_sec_preset = bullet.get("cumulativeSecondaryShattersPreset") or (cum.get("secondaryShattersPreset") if cum else None)
+    if pen_kind == "hesh":
+        sec_preset = cum_sec_preset or "hesh"
+    elif pen_kind == "heat":
+        sec_preset = cum_sec_preset or ("heat_fs" if "heat_fs" in btype else "heat")
+
+    # Parse RealShatters angle segments from damage.shatter
+    raw_segs = shatter_dmg.get("segment") if isinstance(shatter_dmg, dict) else None
+    shatter_segments: list[dict[str, Any]] = []
+    if isinstance(raw_segs, dict):
+        raw_segs = [raw_segs]
+    if isinstance(raw_segs, list):
+        for seg in raw_segs:
+            if not isinstance(seg, dict):
+                continue
+            ang = seg.get("angles", [0.0, 180.0])
+            shatter_segments.append({
+                "angles": [float(ang[0]), float(ang[1])] if isinstance(ang, list) and len(ang) >= 2 else [0.0, 180.0],
+                "countPortion": float(seg.get("countPortion", 1.0)),
+                "radiusScale": float(seg.get("radiusScale", 1.0)),
+                "penetrationScale": float(seg.get("penetrationScale", 1.0)),
+                "damageScale": float(seg.get("damageScale", 1.0)),
+            })
+
+    shatter_cfg = bullet.get("shatterDamage", {}) if isinstance(bullet.get("shatterDamage"), dict) else {}
+    breach_cone = float(shatter_cfg.get("breachConeAngle", 45.0))
+    model_name_str = str(bullet.get("gbufferModelName") or bullet.get("modelName") or "")
 
     return {
         "id": f"{weapon_id}__{bname}",
@@ -699,20 +740,27 @@ def parse_bullet_entry(
         "explosiveType": expl_type,
         "explosiveMassKg": expl_mass,
         "tntEquivalentKg": round(tnt_kg, 4),
+        "hasPressureDamage": has_pressure_damage,
         "explodeArmorPowerMm": explode_armor_power,
         "explodeRadiusM": explode_radius if isinstance(explode_radius, list) else [explode_radius, explode_radius],
         "fuseDelayDistM": fuse_delay,
         "explodeThresholdMm": explode_thresh,
         "cumulativePenMm": cum_pen,
         "cumulativeDistM": float(cum.get("distance", 0.0)) if cum else 0.0,
+        "cumulativeDamage": cum_dmg,
         "armorPowerTable": ap_table,
         "demarre": demarre,
         "lanzOdermatt": lanz,
         "ricochetPreset": bullet.get("ricochetPreset", "default"),
         "slopeEffectPreset": bullet.get("slopeEffectPreset", "ap"),
         "normalizationPreset": bullet.get("normalizationPreset", "default"),
-        "secondaryShattersPreset": bullet.get("secondaryShattersPreset", "ap"),
+        "secondaryShattersPreset": sec_preset,
         "hasShatter": bool(shatter_dmg),
+        "useRealShatters": bool(shatter_dmg.get("useRealShatters", False)) if isinstance(shatter_dmg, dict) else False,
+        "shatterCountPortion": float(shatter_dmg.get("countPortion", 1.0)) if isinstance(shatter_dmg, dict) else 1.0,
+        "shatterSegments": shatter_segments,
+        "breachConeAngleDeg": breach_cone,
+        "modelName": model_name_str,
     }
 
 
@@ -778,7 +826,9 @@ TANKS_CONFIG = [
         "era": "WWII (BR 5.7)",
         "isOpenTop": False,
         "visualLod": 1,
-        "defaultShellId": "85mm_zis_s_53_user_cannon__85mm_br_365a",
+        "mainWeaponId": "88mm_kwk36_user_cannon",
+        "recommendedAmmo": 23,
+        "defaultShellId": "88mm_kwk36_user_cannon__88mm_pzgr",
     },
     {
         "id": "us_m1a2_abrams",
@@ -788,9 +838,11 @@ TANKS_CONFIG = [
         "nameZh": "M1A2 艾布拉姆斯主战坦克",
         "nameEn": "M1A2 Abrams",
         "nation": "usa",
-        "era": "Modern MBT (BR 11.7)",
+        "era": "Modern MBT (BR 12.7)",
         "isOpenTop": False,
         "visualLod": 1,
+        "mainWeaponId": "120mm_m256_m1a2_user_cannon",
+        "recommendedAmmo": 20,
         "defaultShellId": "120mm_m256_m1a2_user_cannon__120mm_m829a2",
     },
     {
@@ -804,20 +856,98 @@ TANKS_CONFIG = [
         "era": "Cold War SPH (BR 4.0)",
         "isOpenTop": True,
         "visualLod": 1,
+        "mainWeaponId": "155mm_m45_user_cannon",
+        "recommendedAmmo": 24,
         "defaultShellId": "155mm_m45_user_cannon__155mm_m107",
     },
 ]
 
 CURATED_WEAPONS = [
-    ("88mm_kwk36_user_cannon.blk", "88mm KwK36 (虎式 H1)", "88mm KwK36 (Tiger H1)", ["88mm_pzrg_39", "88mm_pzgr", "88mm_sprgr_l45", "88mm_hlgr_39"]),
+    ("88mm_kwk36_user_cannon.blk", "88mm KwK36 (虎式 H1)", "88mm KwK36 (Tiger H1)", ["88mm_pzrg_39", "88mm_pzgr", "88mm_sprgr", "88mm_grhl39", "88mm_pzrg_40"]),
     ("85mm_zis_s_53_user_cannon.blk", "85mm ZIS-S-53 (T-34-85)", "85mm ZIS-S-53 (T-34-85)", ["85mm_br_365a", "85mm_br_365k", "85mm_br_365p", "85mm_o_365k"]),
     ("76mm_m1_user_cannon.blk", "76mm M1 (谢尔曼/M18)", "76mm M1 (M4A3/M18)", ["76mm_m62", "76mm_m79", "76mm_m93", "76mm_m42a1"]),
     ("122mm_d25t_user_cannon.blk", "122mm D-25T (IS-2)", "122mm D-25T (IS-2)", ["122mm_br_471", "122mm_br_471b", "122mm_of_471"]),
-    ("155mm_m45_user_cannon.blk", "155mm M45 (M44 榴弹炮)", "155mm M45 (M44 SPH)", ["155mm_m107", "155mm_m107_pf", "155mm_m110"]),
-    ("120mm_m256_m1a2_user_cannon.blk", "120mm M256 (M1A2)", "120mm M256 (M1A2)", ["120mm_m829a2", "120mm_m829a1", "120mm_m830a1", "120mm_m830"]),
+    ("155mm_m45_user_cannon.blk", "155mm M45 (M44 榴弹炮)", "155mm M45 (M44 SPH)", ["155mm_m107", "155mm_m110"]),
+    ("120mm_m256_m1a2_user_cannon.blk", "120mm M256 (M1A2)", "120mm M256 (M1A2)", ["120mm_m829a2", "120mm_m829", "120mm_m830a1", "120mm_m830", "120mm_m908"]),
     ("125mm_2a46m_5_user_cannon.blk", "125mm 2A46M-5 (T-90M/T-72B3)", "125mm 2A46M-5 (T-90M)", ["125mm_3bm60", "125mm_3bm42", "125mm_3bk18m", "125mm_3of26"]),
     ("105mm_m68_user_cannon.blk", "105mm M68 (M60/豹1)", "105mm M68 (L7/M68)", ["105mm_m735", "105mm_m456", "105mm_m393a2", "105mm_m728"]),
 ]
+
+
+def parse_ammo_stowages(blk: dict[str, Any], weapon_id: str, recommended_ammo: int) -> dict[str, Any]:
+    ammo_stowages = blk.get("ammoStowages", {})
+    ammo1 = ammo_stowages.get("ammo1", {}) if isinstance(ammo_stowages, dict) else {}
+
+    # Main cannon max bullets from commonWeapons
+    max_ammo = 0
+    cw = blk.get("commonWeapons", {})
+    weapons = cw.get("Weapon", []) if isinstance(cw, dict) else []
+    if isinstance(weapons, dict):
+        weapons = [weapons]
+    for w in weapons:
+        if isinstance(w, dict) and w.get("trigger") == "gunner0" and "bullets" in w:
+            max_ammo = int(w["bullets"])
+            break
+
+    remove_loaded = bool(ammo1.get("removeLoadedAmmo", False))
+    default_fatal_expl = bool(ammo1.get("fatalExplosion", True))
+    default_fatal_fire = bool(ammo1.get("fatalFire", True))
+
+    raw_shells = ammo1.get("shells", [])
+    if isinstance(raw_shells, dict):
+        raw_shells = [raw_shells]
+    elif not isinstance(raw_shells, list):
+        raw_shells = []
+
+    raw_charges = ammo1.get("charges", [])
+    if isinstance(raw_charges, dict):
+        raw_charges = [raw_charges]
+    elif not isinstance(raw_charges, list):
+        raw_charges = []
+
+    charge_nodes: list[str] = []
+    for ch_stage in raw_charges:
+        if not isinstance(ch_stage, dict):
+            continue
+        for k, v in ch_stage.items():
+            if k.endswith("_dm") and isinstance(v, dict):
+                charge_nodes.append(k)
+
+    slots: list[dict[str, Any]] = []
+    total_cap = 0
+    for stage_idx, stage in enumerate(raw_shells):
+        if not isinstance(stage, dict):
+            continue
+        first_stage = bool(stage.get("firstStage", False))
+        fatal_expl = bool(stage.get("fatalExplosion", default_fatal_expl))
+        fatal_fire = bool(stage.get("fatalFire", default_fatal_fire))
+        for k, v in stage.items():
+            if k.endswith("_dm") and isinstance(v, dict):
+                cap = int(v.get("count", 1))
+                total_cap += cap
+                slot: dict[str, Any] = {
+                    "nodeName": k,
+                    "capacity": cap,
+                    "stageIndex": stage_idx,
+                    "firstStage": first_stage,
+                    "fatalExplosion": fatal_expl,
+                    "fatalFire": fatal_fire,
+                }
+                if len(slots) < len(charge_nodes):
+                    slot["chargeNodeName"] = charge_nodes[len(slots)]
+                slots.append(slot)
+
+    if max_ammo <= 0:
+        max_ammo = total_cap
+
+    return {
+        "weaponId": weapon_id,
+        "maxAmmo": max_ammo,
+        "recommendedAmmo": min(recommended_ammo, max_ammo),
+        "removeLoadedAmmo": remove_loaded,
+        "isTwoPiece": len(charge_nodes) > 0,
+        "slots": slots,
+    }
 
 
 def extract_tank(
@@ -891,6 +1021,25 @@ def extract_tank(
         lbl_zh, lbl_en = humanize_dm_name(name)
         ac_zh, ac_en = humanize_armor_class(ac_name)
 
+        sec_shatter_q = float(
+            dm.get(
+                "secondaryShatterArmorQuality",
+                ac_def.get("secondaryShatterArmorQuality", ac_def.get("shatterArmorQuality", quality)),
+            )
+        )
+        sec_shatter_max = dm.get("secondaryShatterEffectiveThicknessMax")
+        if sec_shatter_max is None:
+            sec_shatter_max = ac_def.get("secondaryShatterEffectiveThicknessMax")
+        shatter_dmg_mult = float(
+            dm.get(
+                "shatterDamageMult",
+                dm.get(
+                    "ShatterDamageMult",
+                    ac_def.get("shatterDamageMult", ac_def.get("ShatterDamageMult", 1.0)),
+                ),
+            )
+        )
+
         nodes_meta[name] = {
             "name": name,
             "labelZh": lbl_zh,
@@ -903,18 +1052,26 @@ def extract_tank(
             "thicknessMm": thickness,
             "armorThroughMm": armor_through,
             "variableThickness": bool(dm.get("variableThickness", False)),
-            "effectiveMaxMm": dm.get("armorEffectiveThicknessMax") or dm.get("genericEffectiveThicknessMax"),
+            "effectiveMaxMm": dm.get("armorEffectiveThicknessMax") or dm.get("genericEffectiveThicknessMax") or ac_def.get("genericEffectiveThicknessMax"),
+            "secondaryShatterEffectiveThicknessMax": float(sec_shatter_max) if sec_shatter_max is not None else None,
             "hp": hp,
             "armorQuality": quality,
             "genericArmorQuality": generic_q,
             "cumulativeArmorQuality": cum_q,
             "explosionArmorQuality": expl_q,
+            "secondaryShatterArmorQuality": sec_shatter_q,
+            "restrainDamage": float(dm.get("restrainDamage", ac_def.get("restrainDamage", 0.0))),
+            "stopChanceOnDeadPart": float(dm.get("stopChanceOnDeadPart", ac_def.get("stopChanceOnDeadPart", 1.0))),
+            "ignoreSolidDimension": bool(dm.get("ignoreSolidDimension", ac_def.get("ignoreSolidDimension", False))),
             "ricochetAngle": float(ac_def.get("ricochetAngle", 70.0)),
             "allowRicochet": bool(dm.get("allowRicochet", ac_def.get("allowRicochet", True))),
             "createSecondaryShatters": bool(dm.get("createSecondaryShatters", ac_def.get("createSecondaryShatters", True))),
             "hidableInViewer": bool(dm.get("hidableInViewer", ac_def.get("hidableInViewer", False))),
             "pressureDamageMult": float(dm.get("pressureDamageMult", 1.0 if cat == "crew" else 0.0)),
-            "genericDamageMult": float(dm.get("genericDamageMult", 1.0)),
+            "genericDamageMult": float(dm.get("genericDamageMult", ac_def.get("genericDamageMult", 1.0))),
+            "cumulativeDamageMult": float(dm.get("cumulativeDamageMult", ac_def.get("cumulativeDamageMult", 1.0))),
+            "explosionDamageMult": float(dm.get("explosionDamageMult", ac_def.get("explosionDamageMult", 1.0))),
+            "shatterDamageMult": shatter_dmg_mult,
             "triCount": len(nd["tris"]),
             "bbox": [round(v, 4) for v in node_bbox],
         }
@@ -950,6 +1107,19 @@ def extract_tank(
     ]
     min_roof_mm = min(roof_armor) if roof_armor else 0.0
 
+    # Parse MetaParts.closed_fightning_compartment for exact WT overpressure triggering
+    meta_parts = blk.get("MetaParts", {}) if isinstance(blk.get("MetaParts"), dict) else {}
+    closed_comp = meta_parts.get("closed_fightning_compartment", {}) if isinstance(meta_parts.get("closed_fightning_compartment"), dict) else {}
+    raw_comp_parts = closed_comp.get("part", [])
+    if isinstance(raw_comp_parts, str):
+        closed_compartment_parts = [raw_comp_parts]
+    elif isinstance(raw_comp_parts, list):
+        closed_compartment_parts = [str(p) for p in raw_comp_parts]
+    else:
+        closed_compartment_parts = []
+
+    ammo_config = parse_ammo_stowages(blk, cfg["mainWeaponId"], cfg.get("recommendedAmmo", 20))
+
     dm_payload = {
         "id": tid,
         "modelName": model_name,
@@ -963,6 +1133,8 @@ def extract_tank(
         "minRoofMm": min_roof_mm,
         "crewCount": len(crew_nodes),
         "defaultShellId": cfg["defaultShellId"],
+        "closedCompartmentParts": closed_compartment_parts,
+        "ammoConfig": ammo_config,
         "bbox": gltf_bbox,
         "stats": {
             "collision": col_stats,
@@ -1024,6 +1196,15 @@ def main():
         "ricochetProbabilityModifier": damagemodel.get("ricochetProbabilityModifier", {}),
         "penetrationByExplosiveMassModifier": damagemodel.get("penetrationByExplosiveMassModifier", {}),
         "kineticEnergyToDamage": damagemodel.get("kineticEnergyToDamage", {}),
+        "damageModelParams": {
+            "armorFragmentsThicknessThreshold": float(damagemodel.get("armorFragmentsThicknessThreshold", 3.3)),
+            "armorFragmentsPierceThreshold": float(damagemodel.get("armorFragmentsPierceThreshold", 90.0)),
+            "shatterProbeDist": float(damagemodel.get("shatterProbeDist", 0.1)),
+            "minSecondaryShatterAngleFromArmor": float(damagemodel.get("minSecondaryShatterAngleFromArmor", 15.0)),
+            "maxShatterEffectiveMult": float(damagemodel.get("maxShatterEffectiveMult", 3.0)),
+            "armorDensity": float(damagemodel.get("armorDensity", 7700.0)),
+            "armorResistance": float(damagemodel.get("armorResistance", 1900.0)),
+        },
         "explosiveTables": {
             "types": explosives.get("explosiveTypes", {}),
             "splash": explosives.get("explosiveTypeToSplashParams", {}),

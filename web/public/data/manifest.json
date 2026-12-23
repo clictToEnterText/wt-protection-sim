@@ -9,7 +9,7 @@
       "era": "WWII (BR 5.7)",
       "isOpenTop": false,
       "crewCount": 5,
-      "defaultShellId": "85mm_zis_s_53_user_cannon__85mm_br_365a",
+      "defaultShellId": "88mm_kwk36_user_cannon__88mm_pzgr",
       "bbox": [
         -3.2553,
         0.0196,
@@ -55,7 +55,7 @@
       "nameZh": "M1A2 艾布拉姆斯主战坦克",
       "nameEn": "M1A2 Abrams",
       "nation": "usa",
-      "era": "Modern MBT (BR 11.7)",
+      "era": "Modern MBT (BR 12.7)",
       "isOpenTop": false,
       "crewCount": 4,
       "defaultShellId": "120mm_m256_m1a2_user_cannon__120mm_m829a2",
@@ -88,13 +88,13 @@
         },
         "categories": {
           "helper": 6,
-          "armor": 38,
-          "external": 51,
-          "module": 15,
+          "armor": 36,
+          "external": 50,
+          "module": 17,
           "gun": 4,
           "composite": 15,
           "fuel": 6,
-          "engine": 4,
+          "engine": 5,
           "crew": 4,
           "ammo": 42
         }
@@ -150,5 +150,5 @@
       }
     }
   ],
-  "shellCount": 21
+  "shellCount": 26
 }
