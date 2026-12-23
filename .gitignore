@@ -8,6 +8,7 @@ tools/
 # Node / Web build artifacts
 web/node_modules/
 web/dist/
+*.tsbuildinfo
 *.log
 
 # Python cache
