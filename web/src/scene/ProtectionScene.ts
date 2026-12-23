@@ -8,6 +8,7 @@ import type {
   DamagedModuleReport,
   DmNodeMeta,
   HoverInfo,
+  ProtectionMapStatus,
   ShellData,
   ShotSimulationResult,
   SimulationOptions,
@@ -18,6 +19,7 @@ import type {
 import { XRAY_FILTER_ITEMS } from '../types';
 import {
   evaluateHoverPoint,
+  evaluateProtectionMapPoint,
   getArmorHeatmapColor,
   simulateShot,
   type RaycastMeshEntry,
@@ -26,17 +28,206 @@ import {
 export interface SceneCallbacks {
   onHover: (info: HoverInfo | null) => void;
   onShot: (result: ShotSimulationResult) => void;
+  onProtectionMapChange?: (status: ProtectionMapStatus) => void;
+}
+
+interface OfficialXrayStyle {
+  color: number;
+  translucent: boolean;
+  opacity: number;
 }
 
 /**
- * 机械配件完全损坏材质：红底黑边（鲜明饱满红核心 + 锐利纯黑轮廓描边，绝不发黑发灰）
+ * 战雷官方 24 类 X-Ray 原版配色表（源自官方 config/gameparams.blk -> armorPartNamesGround.viewer_xray.p）
+ * 统一用于高精度 xrayGroup 网格及 collisionGroup 回退内构网格
  */
-function createDestroyedModuleRedBlackOutlineMaterial(): THREE.ShaderMaterial {
+function getInternalModuleColor(nodeName: string, meta?: DmNodeMeta): OfficialXrayStyle {
+  const nl = nodeName.toLowerCase();
+  const base = nl.replace(/_dm$/, '').replace(/_xray$/, '');
+  const ac = (meta?.armorClass || '').toLowerCase();
+
+  // 1. 车长周视镜（必须在 commander 乘员判定之前）
+  if (nl.startsWith('commander_panoramic_sight')) {
+    return { color: 0xb0e0e6, translucent: false, opacity: 0.98 };
+  }
+
+  // 2. 驾驶操纵装置（必须在 driver 乘员判定之前）
+  if (nl.startsWith('driver_controls')) {
+    return { color: 0x5fb4f5, translucent: false, opacity: 0.98 };
+  }
+
+  // 3. 车组成员
+  if (
+    base === 'driver' ||
+    /^driver_\d+$/.test(base) ||
+    nl.startsWith('driver_') ||
+    base === 'gunner' ||
+    /^gunner_\d+$/.test(base) ||
+    nl.startsWith('gunner_') ||
+    base === 'commander' ||
+    /^commander_\d+$/.test(base) ||
+    nl === 'commander_dm' ||
+    nl === 'commander_xray' ||
+    base === 'loader' ||
+    /^loader_\d+$/.test(base) ||
+    nl.startsWith('loader_') ||
+    nl.startsWith('machine_gunner') ||
+    nl.startsWith('radioman') ||
+    meta?.category === 'crew'
+  ) {
+    return { color: 0xd2c7a6, translucent: false, opacity: 0.98 };
+  }
+
+  // 4. 固定弹药架外壳（柔和深灰红，与单发深红炮弹区分）
+  if (nl.startsWith('ammo_rack_')) {
+    return { color: 0x8a3a3a, translucent: false, opacity: 0.98 };
+  }
+
+  // 5. 弹药架 / 炮弹
+  if (nl.startsWith('ammo_') || base === 'ammo' || meta?.category === 'ammo') {
+    return { color: 0xcc0000, translucent: false, opacity: 0.98 };
+  }
+
+  // 6. 防护弹药隔舱 / 防火墙（官方深红）
+  if (nl.startsWith('firewall_armor')) {
+    return { color: 0xcc0000, translucent: false, opacity: 0.96 };
+  }
+
+  // 7. 油箱（官方亮橙）
+  if (nl.startsWith('fuel_tank') || meta?.category === 'fuel') {
+    return { color: 0xff9900, translucent: false, opacity: 0.98 };
+  }
+
+  // 8. 发动机（绿色）
+  if (nl.startsWith('engine') || base === 'engine') {
+    return { color: 0x4ba650, translucent: false, opacity: 0.98 };
+  }
+
+  // 9. 变速箱（浅绿）
+  if (nl.startsWith('transmission') || base === 'transmission') {
+    return { color: 0x7bbc5f, translucent: false, opacity: 0.98 };
+  }
+
+  // 10. 散热器（浅灰绿）
+  if (nl.startsWith('radiator') || base === 'radiator') {
+    return { color: 0xb9cdb0, translucent: false, opacity: 0.98 };
+  }
+
+  // 11. 高低机 / 耳轴 / 炮塔液压（天蓝；必须在 gun_ 武器判定前识别 gun_trunnion）
+  if (
+    nl.startsWith('drive_turret_v') ||
+    nl.startsWith('gun_trunnion') ||
+    nl.startsWith('turret_hydraulics')
+  ) {
+    return { color: 0x58a5ec, translucent: false, opacity: 0.98 };
+  }
+
+  // 12. 方向机（浅青蓝）
+  if (nl.startsWith('drive_turret_h')) {
+    return { color: 0x58c8ec, translucent: false, opacity: 0.98 };
+  }
+
+  // 13. 炮闩 / 炮管 / 机枪（亮珊瑚红）
+  if (
+    nl.startsWith('cannon_breech') ||
+    (nl.startsWith('gun_barrel') && !nl.includes('armor')) ||
+    nl.startsWith('mg_') ||
+    (meta?.category === 'gun' && !nl.includes('armor'))
+  ) {
+    return { color: 0xee5050, translucent: false, opacity: 0.98 };
+  }
+
+  // 14. 观瞄设备 / 传感器（淡冰蓝）
+  if (nl.startsWith('optic') || nl.startsWith('radar') || nl.startsWith('aps_sensor')) {
+    return { color: 0x9fc5e8, translucent: false, opacity: 0.98 };
+  }
+
+  // 15. 自动装弹机（浅粉红）
+  if (nl.startsWith('autoloader')) {
+    return { color: 0xffc2cc, translucent: false, opacity: 0.98 };
+  }
+
+  // 16. 供电 / 滑环 / APU（亮黄绿）
+  if (
+    nl.startsWith('power_system') ||
+    nl.startsWith('slip_ring') ||
+    nl.startsWith('auxiliary_power_unit')
+  ) {
+    return { color: 0xa8f246, translucent: false, opacity: 0.98 };
+  }
+
+  // 17. 电子设备（淡紫）
+  if (nl.startsWith('electronic_equipment')) {
+    return { color: 0xe6ccff, translucent: false, opacity: 0.98 };
+  }
+
+  // 18. 火控系统（紫色）
+  if (nl.startsWith('fire_control_system')) {
+    return { color: 0xb980d1, translucent: false, opacity: 0.98 };
+  }
+
+  // 19. 电台（浅黄）
+  if (nl.startsWith('radio_station')) {
+    return { color: 0xfdfd94, translucent: false, opacity: 0.98 };
+  }
+
+  // 20. 防崩落衬层（米白）
+  if (
+    nl.startsWith('spall_liner') ||
+    nl.startsWith('nbc_liner') ||
+    ac.includes('aramide') ||
+    ac.includes('nbc_liner')
+  ) {
+    return { color: 0xf5f5dc, translucent: false, opacity: 0.92 };
+  }
+
+  // 21. 复合装甲 / 侧裙复合 / 内部隔板（淡青蓝半透明 opacity 0.55）
+  if (
+    nl.startsWith('composite_armor') ||
+    nl.startsWith('ex_skirt_composite_armor') ||
+    nl.startsWith('armoured_partition') ||
+    nl.startsWith('ex_era_') ||
+    meta?.category === 'composite'
+  ) {
+    return { color: 0xade0ff, translucent: true, opacity: 0.55 };
+  }
+
+  // 回退按大类
+  if (meta?.category === 'engine') {
+    return { color: 0x4ba650, translucent: false, opacity: 0.98 };
+  }
+  if (meta?.category === 'module') {
+    return { color: 0xe6ccff, translucent: false, opacity: 0.98 };
+  }
+  return { color: 0x94a3b8, translucent: false, opacity: 0.96 };
+}
+
+function createOfficialXrayMaterial(nodeName: string, meta?: DmNodeMeta): THREE.MeshStandardMaterial {
+  const style = getInternalModuleColor(nodeName, meta);
+  return new THREE.MeshStandardMaterial({
+    color: style.color,
+    emissive: style.color,
+    emissiveIntensity: 0.12,
+    metalness: 0.2,
+    roughness: 0.55,
+    transparent: style.translucent,
+    opacity: style.opacity,
+    depthWrite: !style.translucent,
+    side: THREE.DoubleSide,
+  });
+}
+
+/**
+ * 完全损毁本体材质（配件与乘员统一使用）：
+ * 纯正深炭黑金属立体着色（核心 0x0c0f15 + 柔和冷灰蓝漫反射/高光 0x4b5d70），
+ * 绝对不含任何红色 Fresnel 污染，轮廓红线由独立 BackSide 屏幕空间描边网格负责。
+ */
+function createDestroyedSolidBlackMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
-      uCoreColor: { value: new THREE.Color(0xdc2626) },
-      uOutlineColor: { value: new THREE.Color(0x050507) },
-      uLightDir: { value: new THREE.Vector3(0.55, 0.78, 0.48).normalize() },
+      uBaseDark: { value: new THREE.Color(0x0c0f15) },
+      uLitColor: { value: new THREE.Color(0x4b5d70) },
+      uSpecColor: { value: new THREE.Color(0x88a0b8) },
     },
     vertexShader: `
       varying vec3 vNormalW;
@@ -49,20 +240,29 @@ function createDestroyedModuleRedBlackOutlineMaterial(): THREE.ShaderMaterial {
       }
     `,
     fragmentShader: `
-      uniform vec3 uCoreColor;
-      uniform vec3 uOutlineColor;
-      uniform vec3 uLightDir;
+      uniform vec3 uBaseDark;
+      uniform vec3 uLitColor;
+      uniform vec3 uSpecColor;
       varying vec3 vNormalW;
       varying vec3 vViewDir;
       void main() {
         vec3 N = normalize(vNormalW);
         vec3 V = normalize(vViewDir);
         if (dot(N, V) < 0.0) N = -N;
+
+        vec3 L1 = normalize(vec3(0.55, 0.78, 0.48));
+        vec3 L2 = normalize(vec3(-0.62, 0.32, -0.58));
+        float diff1 = max(dot(N, L1), 0.0);
+        float diff2 = max(dot(N, L2), 0.0) * 0.42;
+        float hemi = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+
+        vec3 H1 = normalize(L1 + V);
+        float spec = pow(max(dot(N, H1), 0.0), 26.0) * 0.34;
         float ndotv = clamp(dot(N, V), 0.0, 1.0);
-        float diff = clamp(dot(N, normalize(uLightDir)) * 0.5 + 0.5, 0.0, 1.0);
-        vec3 litRed = uCoreColor * (0.94 + 0.34 * diff);
-        float edge = smoothstep(0.55, 0.78, 1.0 - ndotv);
-        vec3 col = mix(litRed, uOutlineColor, edge);
+        float coolRim = pow(1.0 - ndotv, 3.2) * 0.14;
+
+        float shade = clamp(diff1 * 0.44 + diff2 * 0.24 + hemi * 0.15 + coolRim, 0.0, 0.68);
+        vec3 col = mix(uBaseDark, uLitColor, shade) + uSpecColor * spec;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -73,45 +273,44 @@ function createDestroyedModuleRedBlackOutlineMaterial(): THREE.ShaderMaterial {
 }
 
 /**
- * 乘员专属昏迷材质：黑底红边（深炭黑核心 0x111318 + 鲜红边缘轮廓 0xff2b2b）
+ * 完全损毁锐利纯红轮廓描边材质（Dedicated BackSide Constant-Screen-Width Outline）：
+ * 顶点变换至裁剪空间后，沿屏幕空间法线外扩恒定像素宽度，输出纯净战雷亮红，绝不糊成红雾。
  */
-function createKnockedOutCrewMaterial(): THREE.ShaderMaterial {
+function createDestroyedOutlineMaterial(width: number, height: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
-      uCoreColor: { value: new THREE.Color(0x111318) },
-      uRimColor: { value: new THREE.Color(0xff2b2b) },
-      uRimPower: { value: 1.65 },
-      uRimIntensity: { value: 2.3 },
+      uResolution: { value: new THREE.Vector2(Math.max(1, width), Math.max(1, height)) },
+      uOutlinePx: { value: 2.8 },
     },
     vertexShader: `
-      varying vec3 vNormalW;
-      varying vec3 vViewDir;
+      uniform vec2 uResolution;
+      uniform float uOutlinePx;
       void main() {
-        vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vNormalW = normalize(mat3(modelMatrix) * normal);
-        vViewDir = normalize(cameraPosition - worldPos.xyz);
-        gl_Position = projectionMatrix * viewMatrix * worldPos;
+        vec3 inflatedPos = position + normal * 0.0028;
+        vec4 clipPos = projectionMatrix * modelViewMatrix * vec4(inflatedPos, 1.0);
+        vec3 viewNormal = normalize(normalMatrix * normal);
+        vec4 clipNormal = projectionMatrix * vec4(viewNormal, 0.0);
+        vec2 screenDir = clipNormal.xy;
+        float len = length(screenDir);
+        if (len > 1e-5) {
+          screenDir /= len;
+          vec2 offsetNdc = screenDir * (uOutlinePx * 2.0 / uResolution);
+          clipPos.xy += offsetNdc * clipPos.w;
+        }
+        clipPos.z += 0.00008 * clipPos.w;
+        gl_Position = clipPos;
       }
     `,
     fragmentShader: `
-      uniform vec3 uCoreColor;
-      uniform vec3 uRimColor;
-      uniform float uRimPower;
-      uniform float uRimIntensity;
-      varying vec3 vNormalW;
-      varying vec3 vViewDir;
       void main() {
-        vec3 N = normalize(vNormalW);
-        vec3 V = normalize(vViewDir);
-        float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
-        float rim = pow(clamp(1.0 - ndotv, 0.0, 1.0), uRimPower);
-        vec3 col = mix(uCoreColor, uRimColor * uRimIntensity, smoothstep(0.16, 0.86, rim));
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
+        gl_FragColor = vec4(1.0, 0.16, 0.16, 1.0);
       }
     `,
-    side: THREE.DoubleSide,
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthTest: true,
+    transparent: true,
+    toneMapped: false,
   });
 }
 
@@ -200,8 +399,41 @@ interface AnimatedRayItem {
   lengthScaleEnd?: number;
   speedRatio?: number;
   line: THREE.Line;
-  headMesh?: THREE.Mesh;
 }
+
+interface SpallRayRecord {
+  kind: 'spall' | 'aphe';
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+  startTime: number;
+  endTime: number;
+}
+
+interface ProtectionMapJob {
+  rectX0: number;
+  rectY0: number;
+  rectW: number;
+  rectH: number;
+  viewW: number;
+  viewH: number;
+  passIndex: number; // 0 -> 28, 1 -> 56, 2 -> 112
+  gridSize: number;
+  cursor: number;
+  rgba: Uint8ClampedArray;
+  hitCount: number;
+  greenCount: number;
+  yellowCount: number;
+  completedPointsBeforePass: number;
+  totalPointsAllPasses: number;
+  entries: RaycastMeshEntry[];
+  nonHelperMeshes: THREE.Mesh[];
+  simOptions: SimulationOptions;
+  customDir: THREE.Vector3 | null;
+  useCamPitch: boolean;
+}
+
+const PM_PASS_SIZES = [28, 56, 112] as const;
+const PM_TOTAL_POINTS = 28 * 28 + 56 * 56 + 112 * 112;
 
 export class ProtectionScene {
   private container: HTMLElement;
@@ -242,43 +474,38 @@ export class ProtectionScene {
   private ammoDistributionEnabled = false;
   private emptyAmmoNodes = new Set<string>();
   private emptyAmmoBaseNames = new Set<string>();
+  private loadedExplosiveShellCount?: number;
+  private loadedExplosiveTntKg?: number;
   private playbackSpeed = 1.0;
 
-  // 共享材质：幽灵车体 + 机械配件受损组（红底黑边）+ 乘员受损组（黑底红边）
+  // 共享材质：幽灵车体 + 完全损毁（纯黑质感体 + 锐利 1.85px 纯红 BackSide 轮廓描边）+ 轻/重伤 HSV 50°→0°
   private ghostHullMat = createGhostHullMaterial();
-  private destroyedModuleMat = createDestroyedModuleRedBlackOutlineMaterial();
-  private criticalModuleMat = new THREE.MeshStandardMaterial({
-    color: 0xea580c,
-    emissive: 0x9a3412,
-    emissiveIntensity: 0.45,
-    roughness: 0.42,
-    metalness: 0.24,
-    side: THREE.DoubleSide,
-  });
-  private damagedModuleMat = new THREE.MeshStandardMaterial({
-    color: 0xfacc15,
-    emissive: 0x854d0e,
-    emissiveIntensity: 0.38,
-    roughness: 0.42,
-    metalness: 0.22,
-    side: THREE.DoubleSide,
-  });
+  private destroyedSolidBlackMat = createDestroyedSolidBlackMaterial();
+  private destroyedOutlineMat: THREE.ShaderMaterial;
+  private activeDestroyedOutlines = new Set<THREE.Mesh>();
 
-  private crewKnockedOutMat = createKnockedOutCrewMaterial();
-  private crewCriticalMat = new THREE.MeshStandardMaterial({
+  private damagedMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    emissive: 0xca8a04,
+    emissiveIntensity: 0.38,
+    roughness: 0.44,
+    metalness: 0.18,
+    side: THREE.DoubleSide,
+  });
+  private criticalOrangeMat = new THREE.MeshStandardMaterial({
     color: 0xf97316,
     emissive: 0xc2410c,
-    emissiveIntensity: 0.52,
+    emissiveIntensity: 0.46,
     roughness: 0.42,
-    metalness: 0.16,
+    metalness: 0.2,
     side: THREE.DoubleSide,
   });
-  private crewDamagedMat = new THREE.MeshStandardMaterial({
-    color: 0xfde047,
-    emissive: 0xa16207,
-    emissiveIntensity: 0.42,
+  private criticalRedMat = new THREE.MeshStandardMaterial({
+    color: 0xef4444,
+    emissive: 0xb91c1c,
+    emissiveIntensity: 0.5,
     roughness: 0.42,
-    metalness: 0.16,
+    metalness: 0.2,
     side: THREE.DoubleSide,
   });
 
@@ -290,6 +517,12 @@ export class ProtectionScene {
   private lastAnimFrameMs = 0;
   private animElapsedSec = 0;
   private animRays: AnimatedRayItem[] = [];
+  private spallRays: SpallRayRecord[] = [];
+  private spallLinesMesh: THREE.LineSegments | null = null;
+  private spallPosAttr: THREE.BufferAttribute | null = null;
+  private spallColorAttr: THREE.BufferAttribute | null = null;
+  private spallHeadsPoints: THREE.Points | null = null;
+  private spallHeadPosAttr: THREE.BufferAttribute | null = null;
   private projectileMesh: THREE.Group | null = null;
   private penSparkMesh: THREE.Mesh | null = null;
   private impactGlowMesh: THREE.Mesh | null = null;
@@ -297,6 +530,31 @@ export class ProtectionScene {
   private shockwaveMesh: THREE.Mesh | null = null;
   private appliedDamageKeys = new Set<string>();
   private appliedDamageReports = new Map<string, DamagedModuleReport>();
+
+  // 当前视角防御分布图（Protection Map）叠加层与渐进分帧状态
+  private pmCanvas: HTMLCanvasElement;
+  private pmCtx: CanvasRenderingContext2D | null;
+  private pmOffscreen: HTMLCanvasElement;
+  private pmOffscreenCtx: CanvasRenderingContext2D | null;
+  private protectionMapEnabled = false;
+  private pmJob: ProtectionMapJob | null = null;
+  private pmCameraDebounceTimer: number | null = null;
+  private pmLastCamPos = new THREE.Vector3();
+  private pmLastCamTarget = new THREE.Vector3();
+  private pmLastCamQuat = new THREE.Quaternion();
+  private pmLastNotifyMs = 0;
+  private pmStatus: ProtectionMapStatus = {
+    active: false,
+    computing: false,
+    progress: 0,
+    greenRatio: 0,
+    yellowRatio: 0,
+  };
+  private pmRaycaster = new THREE.Raycaster();
+  private pmNdc = new THREE.Vector2();
+  private pmCorner = new THREE.Vector3();
+  private pmHorizDir = new THREE.Vector3();
+  private pmShotOrigin = new THREE.Vector3();
 
   // 指针与渲染循环状态
   private lastHoverTime = 0;
@@ -319,8 +577,14 @@ export class ProtectionScene {
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
+    this.destroyedOutlineMat = createDestroyedOutlineMaterial(w, h);
     this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 160);
     this.camera.position.set(6.4, 2.2, 4.6);
+
+    const computedPos = window.getComputedStyle(container).position;
+    if (computedPos === 'static') {
+      container.style.position = 'relative';
+    }
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
@@ -328,6 +592,22 @@ export class ProtectionScene {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.18;
     container.appendChild(this.renderer.domElement);
+
+    // 防御分布图 1:1 只读叠加画布
+    this.pmCanvas = document.createElement('canvas');
+    this.pmCanvas.style.position = 'absolute';
+    this.pmCanvas.style.inset = '0';
+    this.pmCanvas.style.width = '100%';
+    this.pmCanvas.style.height = '100%';
+    this.pmCanvas.style.pointerEvents = 'none';
+    this.pmCanvas.style.zIndex = '4';
+    this.pmCanvas.style.display = 'none';
+    container.appendChild(this.pmCanvas);
+    this.pmCtx = this.pmCanvas.getContext('2d');
+    this.syncProtectionMapCanvasSize(w, h);
+
+    this.pmOffscreen = document.createElement('canvas');
+    this.pmOffscreenCtx = this.pmOffscreen.getContext('2d');
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
@@ -449,6 +729,10 @@ export class ProtectionScene {
     this.customAngleArrow.visible = false;
     this.hoverMarkerGroup.add(this.customAngleArrow);
 
+    this.pmLastCamPos.copy(this.camera.position);
+    this.pmLastCamTarget.copy(this.controls.target);
+    this.pmLastCamQuat.copy(this.camera.quaternion);
+
     this.bindEvents();
     this.animate();
   }
@@ -472,6 +756,12 @@ export class ProtectionScene {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
+    this.destroyedOutlineMat.uniforms.uResolution.value.set(Math.max(1, w), Math.max(1, h));
+    this.syncProtectionMapCanvasSize(w, h);
+    if (this.protectionMapEnabled) {
+      this.clearProtectionMapCanvas();
+      this.scheduleProtectionMapRefresh(120);
+    }
   };
 
   private getRayFromClientPos(clientX: number, clientY: number): { origin: THREE.Vector3; dir: THREE.Vector3 } {
@@ -509,6 +799,8 @@ export class ProtectionScene {
     return {
       crewVitality: this.crewVitality,
       emptyAmmoNodes: this.ammoDistributionEnabled ? this.emptyAmmoNodes : undefined,
+      loadedExplosiveShellCount: this.loadedExplosiveShellCount,
+      loadedExplosiveTntKg: this.loadedExplosiveTntKg,
     };
   }
 
@@ -696,14 +988,23 @@ export class ProtectionScene {
 
   public setBallistics(b: BallisticsData) {
     this.ballistics = b;
+    if (this.protectionMapEnabled) {
+      this.refreshProtectionMap();
+    }
   }
 
   public setShell(shell: ShellData) {
     this.currentShell = shell;
+    if (this.protectionMapEnabled) {
+      this.refreshProtectionMap();
+    }
   }
 
   public setDistance(dist: number) {
     this.distanceM = dist;
+    if (this.protectionMapEnabled) {
+      this.scheduleProtectionMapRefresh(80);
+    }
   }
 
   public setViewMode(mode: ViewMode) {
@@ -712,24 +1013,37 @@ export class ProtectionScene {
       this.showingHitReplay = false;
     }
     this.applyVisibilityAndMaterials();
+    this.syncProtectionMapOverlayVisibility();
   }
 
   public setHideExternalArmor(hide: boolean) {
     this.hideExternalArmor = hide;
     this.applyVisibilityAndMaterials();
+    if (this.protectionMapEnabled) {
+      this.refreshProtectionMap();
+    }
   }
 
   public setIncludeCameraPitch(include: boolean) {
     this.includeCameraPitch = include;
+    if (this.protectionMapEnabled) {
+      this.refreshProtectionMap();
+    }
   }
 
   public setCrewVitality(cfg: CrewVitalityConfig): void {
     this.crewVitality = { ...cfg };
+    if (this.protectionMapEnabled) {
+      this.scheduleProtectionMapRefresh(80);
+    }
   }
 
   public setCustomShotAngle(cfg: CustomShotAngleConfig): void {
     this.customAngle = { ...cfg };
     this.updateCustomAngleGuide(this.customAngle.enabled ? this.lastHoverHitPoint : null);
+    if (this.protectionMapEnabled) {
+      this.scheduleProtectionMapRefresh(80);
+    }
   }
 
   public setXrayFilter(enabledKeys: Set<XrayFilterKey>): void {
@@ -737,11 +1051,406 @@ export class ProtectionScene {
     this.applyVisibilityAndMaterials();
   }
 
-  public setAmmoLoadout(enabled: boolean, emptyNodeNames: Set<string>): void {
+  public setAmmoLoadout(
+    enabled: boolean,
+    emptyNodeNames: Set<string>,
+    explosiveInfo?: { count: number; totalTntKg: number },
+  ): void {
     this.ammoDistributionEnabled = enabled;
     this.emptyAmmoNodes = new Set(emptyNodeNames);
     this.emptyAmmoBaseNames = new Set(Array.from(emptyNodeNames, (n) => this.getBaseName(n)));
+    this.loadedExplosiveShellCount = explosiveInfo?.count;
+    this.loadedExplosiveTntKg = explosiveInfo?.totalTntKg;
     this.applyVisibilityAndMaterials();
+    if (this.protectionMapEnabled) {
+      this.scheduleProtectionMapRefresh(80);
+    }
+  }
+
+  public setProtectionMapEnabled(enabled: boolean): void {
+    if (this.protectionMapEnabled === enabled) {
+      if (enabled && !this.pmJob) {
+        this.refreshProtectionMap();
+      }
+      return;
+    }
+    this.protectionMapEnabled = enabled;
+    this.cancelProtectionMapDebounce();
+    if (!enabled) {
+      this.pmJob = null;
+      this.clearProtectionMapCanvas();
+      this.pmCanvas.style.display = 'none';
+      this.pmStatus = {
+        active: false,
+        computing: false,
+        progress: 0,
+        greenRatio: 0,
+        yellowRatio: 0,
+      };
+      this.emitProtectionMapStatus(true);
+      return;
+    }
+    this.syncProtectionMapOverlayVisibility();
+    this.refreshProtectionMap();
+  }
+
+  public refreshProtectionMap(): void {
+    this.cancelProtectionMapDebounce();
+    if (!this.protectionMapEnabled) return;
+    this.syncProtectionMapOverlayVisibility();
+    this.clearProtectionMapCanvas();
+
+    if (!this.dmData || !this.ballistics || !this.currentShell) {
+      this.pmJob = null;
+      this.pmStatus = {
+        active: true,
+        computing: false,
+        progress: 0,
+        greenRatio: 0,
+        yellowRatio: 0,
+      };
+      this.emitProtectionMapStatus(true);
+      return;
+    }
+
+    const w = this.container.clientWidth || window.innerWidth;
+    const h = this.container.clientHeight || window.innerHeight;
+    if (w <= 0 || h <= 0) return;
+
+    this.syncProtectionMapCanvasSize(w, h);
+    this.camera.updateMatrixWorld(true);
+    this.vehicleRoot.updateMatrixWorld(true);
+
+    const rect = this.computeVehicleScreenRect(w, h);
+    if (!rect || rect.w < 4 || rect.h < 4) {
+      this.pmJob = null;
+      this.pmStatus = {
+        active: true,
+        computing: false,
+        progress: 1,
+        greenRatio: 0,
+        yellowRatio: 0,
+      };
+      this.emitProtectionMapStatus(true);
+      return;
+    }
+
+    const entries = this.getActiveEntries();
+    const nonHelperMeshes = entries
+      .filter((e) => e.meta.category !== 'helper')
+      .map((e) => e.mesh);
+
+    const firstGrid = PM_PASS_SIZES[0];
+    this.pmJob = {
+      rectX0: rect.x0,
+      rectY0: rect.y0,
+      rectW: rect.w,
+      rectH: rect.h,
+      viewW: w,
+      viewH: h,
+      passIndex: 0,
+      gridSize: firstGrid,
+      cursor: 0,
+      rgba: new Uint8ClampedArray(firstGrid * firstGrid * 4),
+      hitCount: 0,
+      greenCount: 0,
+      yellowCount: 0,
+      completedPointsBeforePass: 0,
+      totalPointsAllPasses: PM_TOTAL_POINTS,
+      entries,
+      nonHelperMeshes,
+      simOptions: this.buildSimulationOptions(),
+      customDir: this.customAngle.enabled ? this.getCustomAngleDir() : null,
+      useCamPitch: this.includeCameraPitch || this.camera.position.y < 0.15,
+    };
+
+    this.pmLastCamPos.copy(this.camera.position);
+    this.pmLastCamTarget.copy(this.controls.target);
+    this.pmLastCamQuat.copy(this.camera.quaternion);
+
+    this.pmStatus = {
+      active: true,
+      computing: true,
+      progress: 0,
+      greenRatio: 0,
+      yellowRatio: 0,
+    };
+    this.emitProtectionMapStatus(true);
+  }
+
+  private syncProtectionMapCanvasSize(w: number, h: number) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const targetW = Math.max(1, Math.round(w * dpr));
+    const targetH = Math.max(1, Math.round(h * dpr));
+    if (this.pmCanvas.width !== targetW || this.pmCanvas.height !== targetH) {
+      this.pmCanvas.width = targetW;
+      this.pmCanvas.height = targetH;
+    }
+    if (this.pmCtx) {
+      this.pmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  private syncProtectionMapOverlayVisibility() {
+    const shouldShow = this.protectionMapEnabled && !this.showingHitReplay;
+    this.pmCanvas.style.display = shouldShow ? 'block' : 'none';
+  }
+
+  private clearProtectionMapCanvas() {
+    if (!this.pmCtx) return;
+    this.pmCtx.save();
+    this.pmCtx.setTransform(1, 0, 0, 1, 0, 0);
+    this.pmCtx.clearRect(0, 0, this.pmCanvas.width, this.pmCanvas.height);
+    this.pmCtx.restore();
+  }
+
+  private cancelProtectionMapDebounce() {
+    if (this.pmCameraDebounceTimer !== null) {
+      window.clearTimeout(this.pmCameraDebounceTimer);
+      this.pmCameraDebounceTimer = null;
+    }
+  }
+
+  private scheduleProtectionMapRefresh(delayMs: number) {
+    this.cancelProtectionMapDebounce();
+    if (!this.protectionMapEnabled) return;
+    this.pmCameraDebounceTimer = window.setTimeout(() => {
+      this.pmCameraDebounceTimer = null;
+      if (this.protectionMapEnabled && !this.disposed) {
+        this.refreshProtectionMap();
+      }
+    }, delayMs);
+  }
+
+  private emitProtectionMapStatus(force: boolean) {
+    if (!this.callbacks.onProtectionMapChange) return;
+    const now = performance.now();
+    if (!force && now - this.pmLastNotifyMs < 75) return;
+    this.pmLastNotifyMs = now;
+    this.callbacks.onProtectionMapChange({ ...this.pmStatus });
+  }
+
+  /**
+   * 将载具 bbox 8 顶点投影至屏幕空间，求紧贴车体的 2D 包围矩形（外扩 12px 边距）
+   */
+  private computeVehicleScreenRect(
+    viewW: number,
+    viewH: number,
+  ): { x0: number; y0: number; w: number; h: number } | null {
+    if (!this.dmData) return null;
+    const bb = this.dmData.bbox;
+    const xs = [bb[0], bb[3]];
+    const ys = [bb[1], bb[4]];
+    const zs = [bb[2], bb[5]];
+
+    // 若相机就在车体包围盒内，退化为全视口采样
+    const cp = this.camera.position;
+    if (
+      cp.x >= bb[0] &&
+      cp.x <= bb[3] &&
+      cp.y >= bb[1] &&
+      cp.y <= bb[4] &&
+      cp.z >= bb[2] &&
+      cp.z <= bb[5]
+    ) {
+      return { x0: 0, y0: 0, w: viewW, h: viewH };
+    }
+
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    let validCorners = 0;
+
+    for (let ix = 0; ix < 2; ix++) {
+      for (let iy = 0; iy < 2; iy++) {
+        for (let iz = 0; iz < 2; iz++) {
+          this.pmCorner.set(xs[ix], ys[iy], zs[iz]).project(this.camera);
+          if (this.pmCorner.z > 1.05) continue;
+          const sx = (this.pmCorner.x * 0.5 + 0.5) * viewW;
+          const sy = (-this.pmCorner.y * 0.5 + 0.5) * viewH;
+          if (sx < minX) minX = sx;
+          if (sy < minY) minY = sy;
+          if (sx > maxX) maxX = sx;
+          if (sy > maxY) maxY = sy;
+          validCorners++;
+        }
+      }
+    }
+
+    if (validCorners === 0) return null;
+    const margin = 12;
+    const x0 = Math.max(0, Math.floor(minX - margin));
+    const y0 = Math.max(0, Math.floor(minY - margin));
+    const x1 = Math.min(viewW, Math.ceil(maxX + margin));
+    const y1 = Math.min(viewH, Math.ceil(maxY + margin));
+    return { x0, y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+  }
+
+  /**
+   * 渐进分帧推进防御分布图计算（每帧严格 <= 12ms 时间片）
+   */
+  private stepProtectionMap() {
+    const job = this.pmJob;
+    if (!job || !this.protectionMapEnabled || !this.dmData || !this.ballistics || !this.currentShell) {
+      return;
+    }
+
+    const startMs = performance.now();
+    const totalCells = job.gridSize * job.gridSize;
+    const rc = this.pmRaycaster;
+    rc.near = 0.01;
+    rc.far = 50;
+
+    while (job.cursor < totalCells) {
+      const gx = job.cursor % job.gridSize;
+      const gy = Math.floor(job.cursor / job.gridSize);
+
+      const px = job.rectX0 + ((gx + 0.5) / job.gridSize) * job.rectW;
+      const py = job.rectY0 + ((gy + 0.5) / job.gridSize) * job.rectH;
+      this.pmNdc.set((px / job.viewW) * 2 - 1, -(py / job.viewH) * 2 + 1);
+      rc.setFromCamera(this.pmNdc, this.camera);
+
+      let rayOrigin: THREE.Vector3 | null = null;
+      let rayDir: THREE.Vector3 | null = null;
+
+      // 先用轻量射线过滤背景空气像素，同时精确统计车体命中像素总数
+      const hits = rc.intersectObjects(job.nonHelperMeshes, false);
+      if (hits.length > 0) {
+        job.hitCount++;
+        if (job.customDir) {
+          rayDir = job.customDir;
+          this.pmShotOrigin.copy(hits[0].point).addScaledVector(rayDir, -10.0);
+          rayOrigin = this.pmShotOrigin;
+        } else if (job.useCamPitch) {
+          rayOrigin = rc.ray.origin;
+          rayDir = rc.ray.direction;
+        } else {
+          this.pmHorizDir.set(rc.ray.direction.x, 0, rc.ray.direction.z);
+          if (this.pmHorizDir.lengthSq() < 1e-4) {
+            rayOrigin = rc.ray.origin;
+            rayDir = rc.ray.direction;
+          } else {
+            this.pmHorizDir.normalize();
+            this.pmShotOrigin.copy(hits[0].point).addScaledVector(this.pmHorizDir, -10.0);
+            rayOrigin = this.pmShotOrigin;
+            rayDir = this.pmHorizDir;
+          }
+        }
+      }
+
+      if (rayOrigin && rayDir) {
+        const verdict = evaluateProtectionMapPoint(
+          rayOrigin,
+          rayDir,
+          job.entries,
+          this.dmData,
+          this.currentShell,
+          this.distanceM,
+          this.ballistics,
+          job.simOptions,
+        );
+
+        const offset = job.cursor * 4;
+        if (verdict === 'green') {
+          job.greenCount++;
+          // rgba(0, 255, 40, 0.72)
+          job.rgba[offset] = 0;
+          job.rgba[offset + 1] = 255;
+          job.rgba[offset + 2] = 40;
+          job.rgba[offset + 3] = 184;
+        } else if (verdict === 'yellow') {
+          job.yellowCount++;
+          // rgba(255, 235, 0, 0.72)
+          job.rgba[offset] = 255;
+          job.rgba[offset + 1] = 235;
+          job.rgba[offset + 2] = 0;
+          job.rgba[offset + 3] = 184;
+        } else {
+          job.rgba[offset] = 0;
+          job.rgba[offset + 1] = 0;
+          job.rgba[offset + 2] = 0;
+          job.rgba[offset + 3] = 0;
+        }
+      }
+
+      job.cursor++;
+      if ((job.cursor & 7) === 0 && performance.now() - startMs >= 11.5) {
+        break;
+      }
+    }
+
+    const donePoints = job.completedPointsBeforePass + job.cursor;
+    const progress = Math.min(1, donePoints / job.totalPointsAllPasses);
+    const denom = Math.max(1, job.hitCount);
+
+    if (job.cursor >= totalCells) {
+      // 本 Pass 完成：平滑绘制至叠加画布
+      this.renderProtectionMapPass(job);
+      const greenRatio = job.greenCount / denom;
+      const yellowRatio = job.yellowCount / denom;
+
+      const nextPassIndex = job.passIndex + 1;
+      if (nextPassIndex < PM_PASS_SIZES.length) {
+        const nextSize = PM_PASS_SIZES[nextPassIndex];
+        job.completedPointsBeforePass += totalCells;
+        job.passIndex = nextPassIndex;
+        job.gridSize = nextSize;
+        job.cursor = 0;
+        job.rgba = new Uint8ClampedArray(nextSize * nextSize * 4);
+        job.hitCount = 0;
+        job.greenCount = 0;
+        job.yellowCount = 0;
+        this.pmStatus = {
+          active: true,
+          computing: true,
+          progress,
+          greenRatio,
+          yellowRatio,
+        };
+        this.emitProtectionMapStatus(true);
+      } else {
+        this.pmJob = null;
+        this.pmStatus = {
+          active: true,
+          computing: false,
+          progress: 1,
+          greenRatio,
+          yellowRatio,
+        };
+        this.emitProtectionMapStatus(true);
+      }
+    } else {
+      this.pmStatus = {
+        active: true,
+        computing: true,
+        progress,
+        greenRatio: job.hitCount > 0 ? job.greenCount / denom : this.pmStatus.greenRatio,
+        yellowRatio: job.hitCount > 0 ? job.yellowCount / denom : this.pmStatus.yellowRatio,
+      };
+      this.emitProtectionMapStatus(false);
+    }
+  }
+
+  private renderProtectionMapPass(job: ProtectionMapJob) {
+    if (!this.pmCtx || !this.pmOffscreenCtx) return;
+    if (this.pmOffscreen.width !== job.gridSize || this.pmOffscreen.height !== job.gridSize) {
+      this.pmOffscreen.width = job.gridSize;
+      this.pmOffscreen.height = job.gridSize;
+    }
+    const imgData = new ImageData(new Uint8ClampedArray(job.rgba), job.gridSize, job.gridSize);
+    this.pmOffscreenCtx.putImageData(imgData, 0, 0);
+
+    this.clearProtectionMapCanvas();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.pmCtx.save();
+    this.pmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.pmCtx.imageSmoothingEnabled = true;
+    this.pmCtx.imageSmoothingQuality = 'high';
+    this.pmCtx.filter = 'blur(1.2px)';
+    this.pmCtx.drawImage(this.pmOffscreen, job.rectX0, job.rectY0, job.rectW, job.rectH);
+    this.pmCtx.filter = 'none';
+    this.pmCtx.restore();
   }
 
   public setPlaybackSpeed(speed: number): void {
@@ -754,17 +1463,40 @@ export class ProtectionScene {
     }
   }
 
-  public clearShotFX() {
+  private disposeFxGroup() {
     while (this.fxGroup.children.length > 0) {
       const c = this.fxGroup.children.pop()!;
       this.fxGroup.remove(c);
+      c.traverse((obj) => {
+        const meshLike = obj as THREE.Mesh | THREE.Line | THREE.LineSegments | THREE.Points;
+        if (meshLike.geometry) {
+          meshLike.geometry.dispose();
+        }
+        if (meshLike.material) {
+          if (Array.isArray(meshLike.material)) {
+            for (const m of meshLike.material) m.dispose();
+          } else {
+            meshLike.material.dispose();
+          }
+        }
+      });
     }
     this.animRays = [];
+    this.spallRays = [];
+    this.spallLinesMesh = null;
+    this.spallPosAttr = null;
+    this.spallColorAttr = null;
+    this.spallHeadsPoints = null;
+    this.spallHeadPosAttr = null;
     this.projectileMesh = null;
     this.penSparkMesh = null;
     this.impactGlowMesh = null;
     this.apheCoreMesh = null;
     this.shockwaveMesh = null;
+  }
+
+  public clearShotFX() {
+    this.disposeFxGroup();
     this.activeShot = null;
     this.showingHitReplay = false;
     this.animElapsedSec = 0;
@@ -772,6 +1504,7 @@ export class ProtectionScene {
     this.appliedDamageReports.clear();
     this.resetXrayModuleColors();
     this.applyVisibilityAndMaterials();
+    this.syncProtectionMapOverlayVisibility();
   }
 
   public resetCamera() {
@@ -783,6 +1516,10 @@ export class ProtectionScene {
     this.controls.target.set(cx, cy, cz);
     this.camera.position.set(cx + 6.4, cy + 1.15, cz + 4.2);
     this.controls.update();
+    if (this.protectionMapEnabled) {
+      this.clearProtectionMapCanvas();
+      this.scheduleProtectionMapRefresh(180);
+    }
   }
 
   public setCameraPreset(preset: 'front' | 'angle' | 'side' | 'rear' | 'top' | 'bottom'): void {
@@ -819,6 +1556,10 @@ export class ProtectionScene {
         break;
     }
     this.controls.update();
+    if (this.protectionMapEnabled) {
+      this.clearProtectionMapCanvas();
+      this.scheduleProtectionMapRefresh(180);
+    }
   }
 
   private getBaseName(nodeName: string): string {
@@ -985,72 +1726,66 @@ export class ProtectionScene {
     return false;
   }
 
-  private createXrayFallbackMaterial(filterKey: XrayFilterKey): THREE.MeshStandardMaterial {
-    let color = 0x7b8794;
-    let transparent = false;
-    let opacity = 0.96;
-
-    switch (filterKey) {
-      case 'fuel':
-        color = 0x2f8f66; // 醒目深青绿油箱
-        break;
-      case 'powerplant':
-        color = 0x46769b; // 散热器 / 动力
-        break;
-      case 'optics':
-      case 'electronics':
-        color = 0x8c734b; // 观瞄 / 电台 / 电子设备
-        break;
-      case 'weapons':
-        color = 0x8a95a6; // 火炮 / 机枪
-        break;
-      case 'armor_modules':
-      case 'spall_liner':
-        color = 0x3b6ea5; // 隔板 / 复合装甲半透明
-        transparent = true;
-        opacity = 0.38;
-        break;
-      case 'ammo':
-      case 'autoloader':
-        color = 0xd99b26; // 弹药
-        break;
-      case 'crew':
-        color = 0x8b95a2;
-        break;
-      case 'aiming_drives':
-        color = 0x7a8694;
-        break;
+  /**
+   * 为完全损毁的网格附着共享 geometry 的 BackSide 锐利纯红描边子网格
+   */
+  private attachDestroyedOutline(hostMesh: THREE.Mesh) {
+    let outline = hostMesh.userData.destroyedOutlineMesh as THREE.Mesh | undefined;
+    if (!outline) {
+      outline = new THREE.Mesh(hostMesh.geometry, this.destroyedOutlineMat);
+      outline.name = `${hostMesh.name}_destroyed_outline`;
+      outline.userData.isDestroyedOutline = true;
+      outline.raycast = () => {};
+      outline.renderOrder = 25;
+      hostMesh.add(outline);
+      hostMesh.userData.destroyedOutlineMesh = outline;
     }
-
-    return new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.46,
-      metalness: 0.32,
-      transparent,
-      opacity,
-      depthWrite: !transparent,
-      side: THREE.DoubleSide,
-    });
+    outline.visible = hostMesh.visible;
+    this.activeDestroyedOutlines.add(outline);
   }
 
-  private getDamageMaterial(rep: DamagedModuleReport): THREE.Material {
-    if (rep.node.category === 'crew') {
-      return rep.status === 'destroyed'
-        ? this.crewKnockedOutMat
-        : rep.status === 'critical'
-          ? this.crewCriticalMat
-          : this.crewDamagedMat;
+  private detachDestroyedOutline(hostMesh: THREE.Mesh) {
+    const outline = hostMesh.userData.destroyedOutlineMesh as THREE.Mesh | undefined;
+    if (!outline) return;
+    outline.removeFromParent();
+    hostMesh.userData.destroyedOutlineMesh = undefined;
+    this.activeDestroyedOutlines.delete(outline);
+  }
+
+  private clearDestroyedOutlines() {
+    for (const outline of this.activeDestroyedOutlines) {
+      const parent = outline.parent as THREE.Mesh | null;
+      if (parent && parent.userData.destroyedOutlineMesh === outline) {
+        parent.userData.destroyedOutlineMesh = undefined;
+      }
+      outline.removeFromParent();
     }
-    return rep.status === 'destroyed'
-      ? this.destroyedModuleMat
-      : rep.status === 'critical'
-        ? this.criticalModuleMat
-        : this.damagedModuleMat;
+    this.activeDestroyedOutlines.clear();
+  }
+
+  /**
+   * 遵循官方 damagemodelhits.blk HSV 50°→0° 渐进受损色与图三/图四完全损毁纯黑质感体
+   */
+  private getDamageMaterial(rep: DamagedModuleReport): THREE.Material {
+    if (rep.status === 'destroyed') {
+      return this.destroyedSolidBlackMat;
+    }
+    if (rep.status === 'critical') {
+      const maxHp =
+        rep.node.category === 'crew'
+          ? (this.activeShot?.crewMaxHp ?? Math.max(1, rep.node.hp))
+          : Math.max(1, rep.node.hp);
+      const hpRatio = rep.remainingHp / maxHp;
+      return hpRatio < 0.25 ? this.criticalRedMat : this.criticalOrangeMat;
+    }
+    return this.damagedMat;
   }
 
   private resetXrayModuleColors() {
+    this.clearDestroyedOutlines();
     if (this.xrayGroup) {
       this.xrayGroup.traverse((o) => {
+        if (o.userData.isDestroyedOutline) return;
         if ((o as THREE.Mesh).isMesh && o.userData.defaultMat) {
           (o as THREE.Mesh).material = o.userData.defaultMat;
         }
@@ -1066,23 +1801,36 @@ export class ProtectionScene {
   private applyDamageVisualToNode(rep: DamagedModuleReport) {
     this.appliedDamageReports.set(rep.node.name, rep);
     const targetMat = this.getDamageMaterial(rep);
+    const isDestroyed = rep.status === 'destroyed';
 
     const base = this.getBaseName(rep.node.name);
-    // 1. 高精度 X-Ray 模型上色
+    // 1. 高精度 X-Ray 模型上色 + 完全损毁时挂接 1.85px 锐利纯红轮廓描边
     const xrayMeshes = this.xrayMeshByBaseName.get(base);
     if (xrayMeshes && xrayMeshes.length > 0) {
       for (const xm of xrayMeshes) {
         xm.material = targetMat;
+        if (isDestroyed) {
+          this.attachDestroyedOutline(xm);
+        } else {
+          this.detachDestroyedOutline(xm);
+        }
       }
     } else {
       for (const [xbase, list] of this.xrayMeshByBaseName.entries()) {
         if (xbase === base || xbase.startsWith(base + '_') || base.startsWith(xbase + '_')) {
-          for (const xm of list) xm.material = targetMat;
+          for (const xm of list) {
+            xm.material = targetMat;
+            if (isDestroyed) {
+              this.attachDestroyedOutline(xm);
+            } else {
+              this.detachDestroyedOutline(xm);
+            }
+          }
         }
       }
     }
 
-    // 2. 若缺失对应 _xray 网格，则为回退渲染的 collision DM 网格应用受损材质
+    // 2. 若缺失对应 _xray 网格，则为回退渲染的 collision DM 网格应用受损材质与描边
     const colMesh = this.collisionMeshMap.get(rep.node.name);
     if (colMesh && (!xrayMeshes || xrayMeshes.length === 0)) {
       colMesh.material = targetMat;
@@ -1090,6 +1838,11 @@ export class ProtectionScene {
       const filterVisible = !filterKey || this.xrayVisibleFilters.has(filterKey);
       const ammoEmpty = this.ammoDistributionEnabled && this.isEmptyAmmoNode(rep.node.name);
       colMesh.visible = filterVisible && !ammoEmpty;
+      if (isDestroyed) {
+        this.attachDestroyedOutline(colMesh);
+      } else {
+        this.detachDestroyedOutline(colMesh);
+      }
     }
   }
 
@@ -1138,7 +1891,7 @@ export class ProtectionScene {
     });
     this.vehicleRoot.add(this.visualGroup);
 
-    // 2. X-Ray 高精度内构模型
+    // 2. X-Ray 高精度内构模型（严格应用官方 24 类原版配色表）
     this.xrayGroup = xrGltf.scene;
     this.xrayGroup.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
@@ -1149,36 +1902,7 @@ export class ProtectionScene {
         const filterKey = this.classifyXrayFilterKey(m.name, matchingMeta);
         m.userData.xrayFilterKey = filterKey;
 
-        let color = 0x7b8794;
-        let isTranslucent = false;
-        if (filterKey === 'crew') {
-          color = 0x8b95a2;
-        } else if (filterKey === 'ammo' || filterKey === 'autoloader') {
-          color = 0xd99b26;
-        } else if (filterKey === 'powerplant') {
-          color = 0x58768f;
-        } else if (filterKey === 'fuel') {
-          color = 0x2f8f66;
-        } else if (filterKey === 'armor_modules' || filterKey === 'spall_liner') {
-          color = 0x3b6ea5;
-          isTranslucent = true;
-        } else if (filterKey === 'optics' || filterKey === 'electronics') {
-          color = 0x8c734b;
-        } else if (filterKey === 'weapons') {
-          color = 0x8a95a6;
-        } else if (filterKey === 'aiming_drives') {
-          color = 0x7a8694;
-        }
-
-        const defMat = new THREE.MeshStandardMaterial({
-          color,
-          roughness: 0.45,
-          metalness: 0.35,
-          transparent: isTranslucent,
-          opacity: isTranslucent ? 0.36 : 0.96,
-          depthWrite: !isTranslucent,
-          side: THREE.DoubleSide,
-        });
+        const defMat = createOfficialXrayMaterial(m.name, matchingMeta);
         m.userData.defaultMat = defMat;
         m.material = defMat;
 
@@ -1192,7 +1916,7 @@ export class ProtectionScene {
     });
     this.vehicleRoot.add(this.xrayGroup);
 
-    // 3. Collision / DM 网格（并为所有非外装甲/内部隔板生成 X-Ray 回退材质与 11 类筛选标签）
+    // 3. Collision / DM 网格（并为所有非外装甲/内部隔板生成官方 24 类 X-Ray 回退材质与 11 类筛选标签）
     this.collisionGroup = colGltf.scene;
     this.collisionGroup.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
@@ -1222,7 +1946,7 @@ export class ProtectionScene {
         if (this.isCollisionInternalForXray(meta)) {
           const filterKey = this.classifyXrayFilterKey(meta.name, meta);
           m.userData.xrayFilterKey = filterKey;
-          m.userData.xrayFallbackMat = this.createXrayFallbackMaterial(filterKey);
+          m.userData.xrayFallbackMat = createOfficialXrayMaterial(meta.name, meta);
         }
       }
     });
@@ -1230,6 +1954,9 @@ export class ProtectionScene {
 
     this.applyVisibilityAndMaterials();
     this.resetCamera();
+    if (this.protectionMapEnabled) {
+      this.refreshProtectionMap();
+    }
   }
 
   private applyVisibilityAndMaterials() {
@@ -1253,16 +1980,21 @@ export class ProtectionScene {
       this.visualGroup.visible = false;
     }
 
-    // X-Ray 高精度内构：应用 11 类筛选器 + 空弹药架隐藏规则
+    // X-Ray 高精度内构：应用 11 类筛选器 + 空弹药架隐藏规则 + 同步损毁描边可见性
     this.xrayGroup.visible = isHitXray;
     if (isHitXray) {
       this.xrayGroup.traverse((o) => {
+        if (o.userData.isDestroyedOutline) return;
         if ((o as THREE.Mesh).isMesh) {
           const m = o as THREE.Mesh;
           const filterKey = m.userData.xrayFilterKey as XrayFilterKey | undefined;
           const filterVisible = !filterKey || this.xrayVisibleFilters.has(filterKey);
           const ammoEmpty = this.ammoDistributionEnabled && this.isEmptyAmmoNode(m.name);
           m.visible = filterVisible && !ammoEmpty;
+          const outline = m.userData.destroyedOutlineMesh as THREE.Mesh | undefined;
+          if (outline) {
+            outline.visible = m.visible;
+          }
         }
       });
     }
@@ -1270,8 +2002,10 @@ export class ProtectionScene {
     // Collision / DM 网格
     this.collisionGroup.visible = true;
     for (const { mesh, meta } of this.collisionEntries) {
+      const outline = mesh.userData.destroyedOutlineMesh as THREE.Mesh | undefined;
       if (meta.category === 'helper') {
         mesh.visible = false;
+        if (outline) outline.visible = false;
         continue;
       }
 
@@ -1284,13 +2018,16 @@ export class ProtectionScene {
       if (mode === 'armor') {
         if (!isArmorPlate) {
           mesh.visible = false;
+          if (outline) outline.visible = false;
           continue;
         }
         if (this.hideExternalArmor && (meta.hidableInViewer || meta.category === 'external')) {
           mesh.visible = false;
+          if (outline) outline.visible = false;
           continue;
         }
         mesh.visible = true;
+        if (outline) outline.visible = false;
         const mat = mesh.userData.defaultColMat as THREE.MeshStandardMaterial;
         mat.color.setHex(getArmorHeatmapColor(meta.thicknessMm, meta.category));
         mat.transparent = false;
@@ -1304,12 +2041,14 @@ export class ProtectionScene {
         const isInternal = this.isCollisionInternalForXray(meta);
         if (!isInternal) {
           mesh.visible = false;
+          if (outline) outline.visible = false;
           continue;
         }
         const base = this.getBaseName(meta.name);
         const hasXray = this.xrayMeshByBaseName.has(base);
         if (hasXray) {
           mesh.visible = false;
+          if (outline) outline.visible = false;
           continue;
         }
 
@@ -1321,14 +2060,21 @@ export class ProtectionScene {
         const dmgRep = this.appliedDamageReports.get(meta.name);
         if (dmgRep) {
           mesh.material = this.getDamageMaterial(dmgRep);
-        } else if (mesh.userData.xrayFallbackMat) {
-          mesh.material = mesh.userData.xrayFallbackMat;
+          if (outline) {
+            outline.visible = mesh.visible && dmgRep.status === 'destroyed';
+          }
+        } else {
+          if (mesh.userData.xrayFallbackMat) {
+            mesh.material = mesh.userData.xrayFallbackMat;
+          }
+          if (outline) outline.visible = false;
         }
         continue;
       }
 
       // `visual` 或射击前的 `analysis`：隐藏碰撞网格，保持可射线检测
       mesh.visible = false;
+      if (outline) outline.visible = false;
     }
   }
 
@@ -1764,11 +2510,7 @@ export class ProtectionScene {
   }
 
   private startShotReplay(res: ShotSimulationResult) {
-    while (this.fxGroup.children.length > 0) {
-      const c = this.fxGroup.children.pop()!;
-      this.fxGroup.remove(c);
-    }
-    this.animRays = [];
+    this.disposeFxGroup();
     this.appliedDamageKeys.clear();
     this.appliedDamageReports.clear();
     this.resetXrayModuleColors();
@@ -1778,6 +2520,7 @@ export class ProtectionScene {
     this.lastAnimFrameMs = performance.now();
     this.animElapsedSec = 0;
     this.applyVisibilityAndMaterials();
+    this.syncProtectionMapOverlayVisibility();
 
     // 1. 精细 3D 炮弹模型
     this.projectileMesh = this.createProjectileModel(res.shell);
@@ -1823,7 +2566,7 @@ export class ProtectionScene {
     this.impactGlowMesh.renderOrder = 985;
     this.fxGroup.add(this.impactGlowMesh);
 
-    // 3. 轨迹与破片动画射线
+    // 3. 主弹道射线（独立 Line） + 密集破片锥束（1 次 Draw Call LineSegments + 1 次 Draw Call Points）
     const colorByKind: Record<ShotSimulationResult['rays'][number]['kind'], number> = {
       incoming: 0xfef08a,
       penetrating: 0x38bdf8,
@@ -1833,32 +2576,32 @@ export class ProtectionScene {
       overpressure: 0xff4d00,
     };
 
-    const sparkHeadGeo = new THREE.SphereGeometry(0.016, 6, 6);
-    const sparkHeadMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, depthTest: false });
-    const apheHeadMat = new THREE.MeshBasicMaterial({ color: 0xff5400, depthTest: false });
-
     for (const r of res.rays) {
       const from = new THREE.Vector3(...r.from);
       const to = new THREE.Vector3(...r.to);
+
+      if (r.kind === 'spall' || r.kind === 'aphe') {
+        this.spallRays.push({
+          kind: r.kind,
+          from,
+          to,
+          startTime: r.startTimeSec,
+          endTime: r.endTimeSec,
+        });
+        continue;
+      }
+
       const geo = new THREE.BufferGeometry().setFromPoints([from.clone(), from.clone()]);
       const mat = new THREE.LineBasicMaterial({
         color: colorByKind[r.kind],
         transparent: true,
-        opacity: r.kind === 'spall' || r.kind === 'aphe' ? 0.92 : 0.95,
+        opacity: 0.95,
         depthTest: false,
       });
       const line = new THREE.Line(geo, mat);
       line.visible = false;
-      line.renderOrder = r.kind === 'spall' || r.kind === 'aphe' ? 960 : 970;
+      line.renderOrder = 970;
       this.fxGroup.add(line);
-
-      let headMesh: THREE.Mesh | undefined;
-      if (r.kind === 'spall' || r.kind === 'aphe') {
-        headMesh = new THREE.Mesh(sparkHeadGeo, r.kind === 'aphe' ? apheHeadMat : sparkHeadMat);
-        headMesh.visible = false;
-        headMesh.renderOrder = 975;
-        this.fxGroup.add(headMesh);
-      }
 
       this.animRays.push({
         kind: r.kind,
@@ -1870,8 +2613,54 @@ export class ProtectionScene {
         lengthScaleEnd: r.lengthScaleEnd,
         speedRatio: r.speedRatio,
         line,
-        headMesh,
       });
+    }
+
+    // 3b. 合并全部 spall / aphe 破片至单个动态 LineSegments（2段/条，顶点色亮黄白→炽金黄→鲜红渐变）
+    if (this.spallRays.length > 0) {
+      const count = this.spallRays.length;
+      const posArr = new Float32Array(count * 4 * 3);
+      const colArr = new Float32Array(count * 4 * 3);
+      const spallGeo = new THREE.BufferGeometry();
+      this.spallPosAttr = new THREE.BufferAttribute(posArr, 3);
+      this.spallPosAttr.setUsage(THREE.DynamicDrawUsage);
+      this.spallColorAttr = new THREE.BufferAttribute(colArr, 3);
+      this.spallColorAttr.setUsage(THREE.DynamicDrawUsage);
+      spallGeo.setAttribute('position', this.spallPosAttr);
+      spallGeo.setAttribute('color', this.spallColorAttr);
+      spallGeo.setDrawRange(0, 0);
+
+      const spallMat = new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        depthTest: false,
+      });
+      this.spallLinesMesh = new THREE.LineSegments(spallGeo, spallMat);
+      this.spallLinesMesh.frustumCulled = false;
+      this.spallLinesMesh.renderOrder = 962;
+      this.fxGroup.add(this.spallLinesMesh);
+
+      // 飞行中的炽热破片前沿火星粒子（1 次 Draw Call）
+      const headArr = new Float32Array(count * 3);
+      const headGeo = new THREE.BufferGeometry();
+      this.spallHeadPosAttr = new THREE.BufferAttribute(headArr, 3);
+      this.spallHeadPosAttr.setUsage(THREE.DynamicDrawUsage);
+      headGeo.setAttribute('position', this.spallHeadPosAttr);
+      headGeo.setDrawRange(0, 0);
+
+      const headMat = new THREE.PointsMaterial({
+        color: 0xfff3a0,
+        size: 0.048,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.95,
+        depthTest: false,
+      });
+      this.spallHeadsPoints = new THREE.Points(headGeo, headMat);
+      this.spallHeadsPoints.frustumCulled = false;
+      this.spallHeadsPoints.renderOrder = 975;
+      this.fxGroup.add(this.spallHeadsPoints);
     }
 
     // 4. APHE 车内爆心火球
@@ -1927,7 +2716,7 @@ export class ProtectionScene {
     const shot = this.activeShot;
     const impactTime = shot.impactTimeSec ?? 0.58;
 
-    // 1. 更新弹道与破片射线，同时定位当前驱动 3D 炮弹的轨迹段
+    // 1. 更新主弹道射线，同时定位当前驱动 3D 炮弹的轨迹段
     let projPos: THREE.Vector3 | null = null;
     let projDir: THREE.Vector3 | null = null;
     let activeProjItem: AnimatedRayItem | null = null;
@@ -1941,7 +2730,6 @@ export class ProtectionScene {
 
       if (elapsedSec < item.startTime) {
         item.line.visible = false;
-        if (item.headMesh) item.headMesh.visible = false;
         continue;
       }
 
@@ -1949,17 +2737,8 @@ export class ProtectionScene {
       const u = Math.min(1, (elapsedSec - item.startTime) / dur);
       const curTip = new THREE.Vector3().lerpVectors(item.from, item.to, u);
 
-      let tailStart = item.from;
-      if ((item.kind === 'spall' || item.kind === 'aphe') && u < 1) {
-        tailStart = new THREE.Vector3().lerpVectors(item.from, item.to, Math.max(0, u - 0.55));
-      }
-      item.line.geometry.setFromPoints([tailStart, curTip]);
+      item.line.geometry.setFromPoints([item.from, curTip]);
       item.line.visible = true;
-
-      if (item.headMesh) {
-        item.headMesh.position.copy(curTip);
-        item.headMesh.visible = true;
-      }
 
       if (item.kind === 'incoming' || item.kind === 'penetrating' || item.kind === 'ricochet') {
         const isCurrentWindow = elapsedSec >= item.startTime && elapsedSec <= item.endTime;
@@ -1977,6 +2756,113 @@ export class ProtectionScene {
           activeProjItem = item;
           activeProjU = u;
         }
+      }
+    }
+
+    // 1b. 1 次 Draw Call 动态更新密集圆锥破片渐变流光（核心亮黄白 0xfff3a0 -> 中段金黄 0xffb703 -> 尖端鲜红 0xff2a1a）
+    if (this.spallLinesMesh && this.spallPosAttr && this.spallColorAttr && this.spallRays.length > 0) {
+      const posArr = this.spallPosAttr.array as Float32Array;
+      const colArr = this.spallColorAttr.array as Float32Array;
+      const headArr = this.spallHeadPosAttr ? (this.spallHeadPosAttr.array as Float32Array) : null;
+
+      let vWrite = 0;
+      let headWrite = 0;
+
+      for (let i = 0; i < this.spallRays.length; i++) {
+        const sr = this.spallRays[i];
+        if (elapsedSec < sr.startTime) continue;
+
+        const dur = Math.max(0.02, sr.endTime - sr.startTime);
+        const u = Math.min(1, (elapsedSec - sr.startTime) / dur);
+
+        // 高速飞行期渲染饱满炽热拖尾段；完全展开后保留完整圆锥扇面并柔和渐隐至展示态
+        const tailU = u < 1 ? Math.max(0, u - 0.62) : 0;
+        const midU = (tailU + u) * 0.5;
+        const postFade =
+          u < 1 ? 1.0 : Math.max(0.54, 1.0 - Math.min(1, (elapsedSec - sr.endTime) / 0.75) * 0.46);
+
+        const fx = sr.from.x;
+        const fy = sr.from.y;
+        const fz = sr.from.z;
+        const dx = sr.to.x - fx;
+        const dy = sr.to.y - fy;
+        const dz = sr.to.z - fz;
+
+        const tx = fx + dx * tailU;
+        const ty = fy + dy * tailU;
+        const tz = fz + dz * tailU;
+
+        const mx = fx + dx * midU;
+        const my = fy + dy * midU;
+        const mz = fz + dz * midU;
+
+        const hx = fx + dx * u;
+        const hy = fy + dy * u;
+        const hz = fz + dz * u;
+
+        // 顶点色三段渐变：核心亮黄白 0xfff3a0 -> 中段金黄 0xffb703 -> 尖端鲜红 0xff2a1a
+        const cTailR = 1.0 * postFade;
+        const cTailG = 0.953 * postFade;
+        const cTailB = 0.627 * postFade;
+
+        const cMidR = 1.0 * postFade;
+        const cMidG = (sr.kind === 'aphe' ? 0.64 : 0.718) * postFade;
+        const cMidB = 0.012 * postFade;
+
+        const cHeadR = 1.0 * postFade;
+        const cHeadG = 0.165 * postFade;
+        const cHeadB = 0.102 * postFade;
+
+        // 子段 1：tail -> mid
+        const p0 = vWrite * 3;
+        posArr[p0] = tx;
+        posArr[p0 + 1] = ty;
+        posArr[p0 + 2] = tz;
+        colArr[p0] = cTailR;
+        colArr[p0 + 1] = cTailG;
+        colArr[p0 + 2] = cTailB;
+
+        posArr[p0 + 3] = mx;
+        posArr[p0 + 4] = my;
+        posArr[p0 + 5] = mz;
+        colArr[p0 + 3] = cMidR;
+        colArr[p0 + 4] = cMidG;
+        colArr[p0 + 5] = cMidB;
+
+        // 子段 2：mid -> head
+        posArr[p0 + 6] = mx;
+        posArr[p0 + 7] = my;
+        posArr[p0 + 8] = mz;
+        colArr[p0 + 6] = cMidR;
+        colArr[p0 + 7] = cMidG;
+        colArr[p0 + 8] = cMidB;
+
+        posArr[p0 + 9] = hx;
+        posArr[p0 + 10] = hy;
+        posArr[p0 + 11] = hz;
+        colArr[p0 + 9] = cHeadR;
+        colArr[p0 + 10] = cHeadG;
+        colArr[p0 + 11] = cHeadB;
+
+        vWrite += 4;
+
+        // 仅在高速飞行阶段显示炽热破片头部火星
+        if (headArr && u < 1) {
+          const hp = headWrite * 3;
+          headArr[hp] = hx;
+          headArr[hp + 1] = hy;
+          headArr[hp + 2] = hz;
+          headWrite++;
+        }
+      }
+
+      this.spallLinesMesh.geometry.setDrawRange(0, vWrite);
+      this.spallPosAttr.needsUpdate = true;
+      this.spallColorAttr.needsUpdate = true;
+
+      if (this.spallHeadsPoints && this.spallHeadPosAttr) {
+        this.spallHeadsPoints.geometry.setDrawRange(0, headWrite);
+        this.spallHeadPosAttr.needsUpdate = true;
       }
     }
 
@@ -2099,6 +2985,37 @@ export class ProtectionScene {
     this.animFrameId = requestAnimationFrame(this.animate);
     this.controls.update();
 
+    // 防御分布图相机联动：拖拽旋转/滚轮缩放/平移时立即清空旧图，停止 180ms 后自动重算
+    if (this.protectionMapEnabled) {
+      const moved =
+        this.camera.position.distanceToSquared(this.pmLastCamPos) > 1e-6 ||
+        this.controls.target.distanceToSquared(this.pmLastCamTarget) > 1e-6 ||
+        1 - Math.abs(this.camera.quaternion.dot(this.pmLastCamQuat)) > 1e-6;
+
+      if (moved) {
+        this.pmLastCamPos.copy(this.camera.position);
+        this.pmLastCamTarget.copy(this.controls.target);
+        this.pmLastCamQuat.copy(this.camera.quaternion);
+        if (this.pmJob || this.pmStatus.progress > 0) {
+          this.pmJob = null;
+          this.clearProtectionMapCanvas();
+          this.pmStatus = {
+            active: true,
+            computing: false,
+            progress: 0,
+            greenRatio: 0,
+            yellowRatio: 0,
+          };
+          this.emitProtectionMapStatus(true);
+        } else {
+          this.clearProtectionMapCanvas();
+        }
+        this.scheduleProtectionMapRefresh(180);
+      } else if (this.pmJob && !this.showingHitReplay) {
+        this.stepProtectionMap();
+      }
+    }
+
     // 相机转至地面以下时自动隐藏地面与网格，保证车底视角无遮挡
     const belowGround = this.camera.position.y < 0.05;
     this.floorMesh.visible = !belowGround;
@@ -2111,16 +3028,32 @@ export class ProtectionScene {
   public dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.animFrameId);
+    this.cancelProtectionMapDebounce();
+    this.pmJob = null;
+    this.clearDestroyedOutlines();
+    this.disposeFxGroup();
+
     const dom = this.renderer.domElement;
     dom.removeEventListener('pointermove', this.onPointerMove);
     dom.removeEventListener('pointerdown', this.onPointerDown);
     dom.removeEventListener('pointerleave', this.onPointerLeave);
     dom.removeEventListener('contextmenu', this.onContextMenu);
     window.removeEventListener('resize', this.onResize);
+
+    this.ghostHullMat.dispose();
+    this.destroyedSolidBlackMat.dispose();
+    this.destroyedOutlineMat.dispose();
+    this.damagedMat.dispose();
+    this.criticalOrangeMat.dispose();
+    this.criticalRedMat.dispose();
+
     this.controls.dispose();
     this.renderer.dispose();
     if (dom.parentElement === this.container) {
       this.container.removeChild(dom);
+    }
+    if (this.pmCanvas.parentElement === this.container) {
+      this.container.removeChild(this.pmCanvas);
     }
   }
 }

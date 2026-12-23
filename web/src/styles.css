@@ -425,6 +425,15 @@ body,
   cursor: pointer;
 }
 
+.wt-xray-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
 /* War Thunder Flat Dark Select Box */
 .wt-select {
   width: 100%;
@@ -506,6 +515,186 @@ body,
   font-weight: 700;
   color: #fff;
   font-variant-numeric: tabular-nums;
+}
+
+/* 防御分布图开关按钮与实时状态卡片（战雷原生左侧面板风格） */
+.wt-protmap-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(45, 62, 82, 0.88);
+  color: #eef4fa;
+  border: 1px solid rgba(142, 168, 196, 0.4);
+  border-radius: 2px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.wt-protmap-btn:hover {
+  background: rgba(62, 84, 110, 0.95);
+  border-color: rgba(142, 168, 196, 0.68);
+}
+
+.wt-protmap-btn.active {
+  background: rgba(20, 83, 45, 0.45);
+  border-color: #22f03a;
+  color: #dcfce7;
+  box-shadow: inset 0 0 12px rgba(34, 240, 58, 0.16), 0 0 8px rgba(34, 240, 58, 0.2);
+}
+
+.wt-protmap-btn-left,
+.wt-protmap-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wt-protmap-status-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--wt-muted);
+}
+
+.wt-protmap-btn.active .wt-protmap-status-tag {
+  color: #86efac;
+}
+
+.wt-protmap-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  display: inline-block;
+}
+
+.wt-protmap-dot.on {
+  background: #22f03a;
+  box-shadow: 0 0 6px #22f03a;
+}
+
+.wt-protmap-card {
+  margin-top: -2px;
+  margin-bottom: 7px;
+  padding: 7px 9px;
+  background: rgba(12, 19, 28, 0.86);
+  border: 1px solid rgba(34, 240, 58, 0.34);
+  border-radius: 2px;
+}
+
+.wt-protmap-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wt-protmap-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--wt-muted);
+}
+
+.wt-protmap-pct {
+  color: #86efac;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-protmap-bar-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(51, 65, 85, 0.65);
+  border-radius: 1px;
+  overflow: hidden;
+  border: 1px solid rgba(142, 168, 196, 0.2);
+}
+
+.wt-protmap-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #16a34a 0%, #22f03a 100%);
+  transition: width 0.12s linear;
+}
+
+.wt-protmap-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+.wt-protmap-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wt-protmap-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 1.5px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.wt-protmap-swatch.green {
+  background: #22f03a;
+  box-shadow: 0 0 4px rgba(34, 240, 58, 0.45);
+}
+
+.wt-protmap-swatch.yellow {
+  background: #facc15;
+  box-shadow: 0 0 4px rgba(250, 204, 21, 0.4);
+}
+
+.wt-protmap-swatch.none {
+  background: transparent;
+  border: 1.2px solid #94a3b8;
+}
+
+.wt-protmap-ratio {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-protmap-foot {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(142, 168, 196, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--wt-muted);
+}
+
+.wt-protmap-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(51, 65, 85, 0.72);
+  color: #e2e8f0;
+  border: 1px solid rgba(142, 168, 196, 0.3);
+  border-radius: 2px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.wt-protmap-refresh-btn:hover {
+  background: rgba(71, 95, 122, 0.9);
+  border-color: rgba(34, 240, 58, 0.55);
+  color: #fff;
 }
 
 .wt-btn {
@@ -992,6 +1181,25 @@ body,
   font-size: 11.5px;
 }
 
+.wt-ammo-blowout-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 2px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.wt-ammo-blowout-warn.high {
+  background: rgba(234, 88, 12, 0.22);
+  border-color: rgba(249, 115, 22, 0.68);
+  color: #fed7aa;
+}
+
 .wt-ammo-note {
   font-size: 11px;
   color: var(--wt-muted);
@@ -1175,6 +1383,20 @@ body,
   margin-top: 2px;
 }
 
+.wt-hover-firewall-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 4px 6px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  border-radius: 2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #fde68a;
+}
+
 .wt-expected-list {
   margin-top: 5px;
   padding-top: 4px;
@@ -1209,6 +1431,37 @@ body,
 .wt-hit-verdict.destroyed {
   background: rgba(239, 68, 68, 0.24);
   border-left: 3px solid #ef4444;
+}
+
+/* 防护弹药隔舱泄压起火：醒目琥珀橙色（非击毁级警告） */
+.wt-hit-verdict.ammo_blowout {
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(245, 158, 11, 0.56);
+  border-left: 3px solid #f59e0b;
+}
+
+.wt-hit-verdict-title.ammo_blowout {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #fcd34d;
+}
+
+.wt-blowout-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  border-left: 3px solid #f59e0b;
+  border-radius: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #fef3c7;
 }
 
 .wt-hit-verdict.penetrated {
@@ -1267,29 +1520,25 @@ body,
   flex-shrink: 0;
 }
 
-/* 机械配件完全损坏：鲜红底 + 清晰黑色描边 */
-.wt-pill.destroyed {
-  background: #dc2626;
-  color: #ffffff;
-  border: 1.5px solid #050608;
-  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.35);
-}
-
-/* 车组成员昏迷：黑底红边（匹配 3D 黑底红边乘员） */
+/* 完全损坏的机械配件 & 昏迷乘员：统一为深黑底色 + 锐利纯红细描边（匹配图三 3D 视口效果） */
+.wt-pill.destroyed,
 .wt-pill.crew-ko {
-  background: #08090c;
-  color: #ff4545;
-  border: 1px solid #ff2626;
+  background: #0d1016;
+  color: #ff4d4d;
+  border: 1.5px solid #ff2424;
+  box-shadow: 0 0 6px rgba(255, 36, 36, 0.22);
 }
 
 .wt-pill.critical {
   background: rgba(239, 68, 68, 0.28);
   color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.55);
 }
 
 .wt-pill.damaged {
-  background: rgba(250, 204, 21, 0.25);
-  color: #fef08a;
+  background: rgba(250, 204, 21, 0.24);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.5);
 }
 
 /* Bottom Controls & Legend Strip */

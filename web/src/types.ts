@@ -110,6 +110,17 @@ export interface CustomShotAngleConfig {
 export interface SimulationOptions {
   crewVitality?: CrewVitalityConfig;
   emptyAmmoNodes?: Set<string>;
+  /** 当前弹药配置中携带的高爆战斗部炮弹（HE/HEAT/HESH）数量与总TNT当量(kg)，用于防护弹药隔舱判定 */
+  loadedExplosiveShellCount?: number;
+  loadedExplosiveTntKg?: number;
+}
+
+export interface ProtectionMapStatus {
+  active: boolean;
+  computing: boolean;
+  progress: number; // 0..1
+  greenRatio: number;
+  yellowRatio: number;
 }
 
 export interface VehicleDmData {
@@ -279,6 +290,7 @@ export type ShotOutcome =
   | 'destroyed_crew'
   | 'destroyed_ammo'
   | 'destroyed_overpressure'
+  | 'ammo_blowout'
   | 'penetrated'
   | 'ricochet'
   | 'non_penetration';
@@ -343,6 +355,8 @@ export interface ShotSimulationResult {
   overpressureBreachNode?: string;
   spallWavesCount?: number;
   crewMaxHp?: number;
+  ammoBlowoutTriggered?: boolean;
+  ammoBlowoutDetailZh?: string;
   damagedModules: DamagedModuleReport[];
   crewKnockedOut: number;
   totalCrew: number;

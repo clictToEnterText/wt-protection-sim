@@ -14,8 +14,11 @@ import {
   Layers,
   Package,
   Play,
+  Radar,
+  RefreshCw,
   RotateCcw,
   Shield,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { ProtectionScene } from './scene/ProtectionScene';
@@ -35,6 +38,7 @@ import type {
   CustomShotAngleConfig,
   HoverInfo,
   ManifestData,
+  ProtectionMapStatus,
   ShellData,
   ShotSimulationResult,
   VehicleDmData,
@@ -76,7 +80,43 @@ const SHORT_VEHICLE_NAME: Record<string, string> = {
 };
 
 const ALL_XRAY_KEYS: XrayFilterKey[] = XRAY_FILTER_ITEMS.map((item) => item.key);
+
+// 拆包自官方原版 X-Ray 内构分类配色
+const XRAY_FILTER_COLORS: Record<XrayFilterKey, string> = {
+  armor_modules: '#ADE0FF',
+  spall_liner: '#F5F5DC',
+  weapons: '#EE5050',
+  autoloader: '#FFC2CC',
+  ammo: '#CC0000',
+  powerplant: '#4BA650',
+  crew: '#D2C7A6',
+  fuel: '#FF9900',
+  optics: '#9FC5E8',
+  aiming_drives: '#58A5EC',
+  electronics: '#B980D1',
+};
+
 const PLAYBACK_SPEEDS = [0.5, 1.0, 2.0] as const;
+
+function formatNodeDisplayLabel(node: { name: string; labelZh: string }): string {
+  const n = node.name.toLowerCase();
+  if (n.startsWith('firewall_armor')) {
+    if (n.includes('_01')) return '防护弹药隔舱 (炮塔尾舱)';
+    if (n.includes('_02') || n.includes('_03')) return '防护弹药隔舱 (车体弹药箱)';
+    if (n.includes('_04')) return '动力舱防火隔板';
+    return '防护弹药隔舱';
+  }
+  return node.labelZh;
+}
+
+function isBlowoutBulkheadNode(nodeName: string): boolean {
+  const n = nodeName.toLowerCase();
+  return (
+    n.startsWith('firewall_armor_01') ||
+    n.startsWith('firewall_armor_02') ||
+    n.startsWith('firewall_armor_03')
+  );
+}
 
 const QUALIFICATION_OPTIONS: { value: CrewQualification; label: string }[] = [
   { value: 'basic', label: '白板' },
@@ -145,6 +185,15 @@ export function App() {
   // 5. 动画慢放倍率
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
 
+  // 6. 防御分布图实时状态
+  const [protectionMapStatus, setProtectionMapStatus] = useState<ProtectionMapStatus>({
+    active: false,
+    computing: false,
+    progress: 0,
+    greenRatio: 0,
+    yellowRatio: 0,
+  });
+
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
   const [lastShot, setLastShot] = useState<ShotSimulationResult | null>(null);
 
@@ -153,6 +202,7 @@ export function App() {
     const ps = new ProtectionScene(viewportRef.current, {
       onHover: (info) => setHoverInfo(info),
       onShot: (res) => setLastShot(res),
+      onProtectionMapChange: (status: ProtectionMapStatus) => setProtectionMapStatus(status),
     });
     sceneRef.current = ps;
     return () => {
@@ -280,6 +330,25 @@ export function App() {
     return computeEmptyAmmoNodes(vehicleDm?.ammoConfig, totalAmmoLoaded, ammoLoadoutEnabled);
   }, [vehicleDm?.ammoConfig, totalAmmoLoaded, ammoLoadoutEnabled]);
 
+  // 统计当前弹药配置中携带的高爆战斗部（HE / HEAT / HESH）数量与总 TNT 当量
+  const explosiveAmmoInfo = useMemo(() => {
+    let count = 0;
+    let totalTntKg = 0;
+    for (const s of vehicleNativeShells) {
+      if (s.penKind === 'he' || s.penKind === 'heat' || s.penKind === 'hesh') {
+        const c = ammoCounts[s.id] ?? 0;
+        if (c > 0) {
+          count += c;
+          totalTntKg += c * (s.tntEquivalentKg ?? 0);
+        }
+      }
+    }
+    return {
+      count,
+      totalTntKg: Math.round(totalTntKg * 1000) / 1000,
+    };
+  }, [vehicleNativeShells, ammoCounts]);
+
   const crewMaxHp = useMemo(() => {
     return computeCrewMaxHp(40, crewVitality);
   }, [crewVitality]);
@@ -310,8 +379,12 @@ export function App() {
   }, [xrayFilter, vehicleReadySeq]);
 
   useEffect(() => {
-    sceneRef.current?.setAmmoLoadout(ammoLoadoutEnabled, ammoCalc.emptyNodes);
-  }, [ammoLoadoutEnabled, ammoCalc, vehicleReadySeq]);
+    sceneRef.current?.setAmmoLoadout(
+      ammoLoadoutEnabled,
+      ammoCalc.emptyNodes,
+      explosiveAmmoInfo
+    );
+  }, [ammoLoadoutEnabled, ammoCalc, explosiveAmmoInfo, vehicleReadySeq]);
 
   useEffect(() => {
     sceneRef.current?.setCrewVitality(crewVitality);
@@ -459,11 +532,23 @@ export function App() {
     setCustomShotAngle((prev) => ({ ...prev, elevationDeg: clamped }));
   };
 
+  // 切换防御分布图
+  const handleToggleProtectionMap = () => {
+    const next = !protectionMapStatus.active;
+    setProtectionMapStatus((prev) => ({
+      ...prev,
+      active: next,
+      computing: next,
+      progress: 0,
+    }));
+    sceneRef.current?.setProtectionMapEnabled(next);
+  };
+
   // Floating tooltip position (offset to bottom-right of crosshair just like WT Images 1, 2, 3, 5)
   const hoverBoxStyle = useMemo<React.CSSProperties | undefined>(() => {
     if (!hoverInfo) return undefined;
     const w = 268;
-    const h = 260;
+    const h = isBlowoutBulkheadNode(hoverInfo.primaryNode.name) ? 296 : 260;
     const left = Math.min(window.innerWidth - w - 16, hoverInfo.screenX + 24);
     const top = Math.min(window.innerHeight - h - 42, Math.max(58, hoverInfo.screenY + 18));
     return { left, top };
@@ -485,13 +570,23 @@ export function App() {
     }
   }, [hoverInfo]);
 
+  const isAmmoBlowout = useMemo(() => {
+    if (!lastShot) return false;
+    return lastShot.outcome === 'ammo_blowout' || lastShot.ammoBlowoutTriggered === true;
+  }, [lastShot]);
+
   const outcomeClass = useMemo(() => {
     if (!lastShot) return '';
+    if (lastShot.outcome === 'ammo_blowout') return 'ammo_blowout';
     if (lastShot.outcome.startsWith('destroyed')) return 'destroyed';
+    if (lastShot.ammoBlowoutTriggered) return 'ammo_blowout';
     return lastShot.outcome;
   }, [lastShot]);
 
   const ammoConfig = vehicleDm?.ammoConfig;
+  const hasBlowoutPanels = useMemo(() => {
+    return ammoConfig?.slots.some((s) => !s.fatalExplosion) ?? false;
+  }, [ammoConfig]);
   const ammoSummaryText = ammoConfig
     ? totalAmmoLoaded === 0
       ? `0/${ammoConfig.maxAmmo}`
@@ -653,6 +748,11 @@ export function App() {
                           checked={checked}
                           onChange={() => handleToggleXrayKey(item.key)}
                         />
+                        <span
+                          className="wt-xray-color-dot"
+                          style={{ backgroundColor: XRAY_FILTER_COLORS[item.key] }}
+                          aria-hidden="true"
+                        />
                         <span>{item.labelZh}</span>
                       </label>
                     );
@@ -751,6 +851,83 @@ export function App() {
           <div className="wt-pen-summary">
             <span style={{ color: '#a6b7c9' }}>穿甲威力:</span>
             <span className="val">{shellCalc.atDist.penMm} 毫米</span>
+          </div>
+        )}
+
+        {/* 防御分布图切换按钮与实时状态条（还原战争雷霆左侧面板） */}
+        <button
+          className={`wt-protmap-btn ${protectionMapStatus.active ? 'active' : ''}`}
+          onClick={handleToggleProtectionMap}
+        >
+          <span className="wt-protmap-btn-left">
+            <Radar size={14} />
+            <span>防御分布图</span>
+          </span>
+          <span className="wt-protmap-status-tag">
+            <span className={`wt-protmap-dot ${protectionMapStatus.active ? 'on' : ''}`} />
+            {protectionMapStatus.active ? '已开启' : '未开启'}
+          </span>
+        </button>
+
+        {protectionMapStatus.active && (
+          <div className="wt-protmap-card">
+            {protectionMapStatus.computing ? (
+              <div className="wt-protmap-progress-wrap">
+                <div className="wt-protmap-progress-head">
+                  <span>正在计算当前视角防护分布</span>
+                  <span className="wt-protmap-pct">
+                    扫描中 {Math.round(Math.min(1, Math.max(0, protectionMapStatus.progress)) * 100)}%
+                  </span>
+                </div>
+                <div className="wt-protmap-bar-track">
+                  <div
+                    className="wt-protmap-bar-fill"
+                    style={{
+                      width: `${Math.round(
+                        Math.min(1, Math.max(0, protectionMapStatus.progress)) * 100
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="wt-protmap-legend">
+                  <div className="wt-protmap-legend-item">
+                    <span className="wt-protmap-swatch green" />
+                    <span>
+                      绿 = 稳定击穿{' '}
+                      <strong className="wt-protmap-ratio">
+                        ({Math.round(protectionMapStatus.greenRatio * 100)}%)
+                      </strong>
+                    </span>
+                  </div>
+                  <div className="wt-protmap-legend-item">
+                    <span className="wt-protmap-swatch yellow" />
+                    <span>
+                      黄 = 概率击穿{' '}
+                      <strong className="wt-protmap-ratio">
+                        ({Math.round(protectionMapStatus.yellowRatio * 100)}%)
+                      </strong>
+                    </span>
+                  </div>
+                  <div className="wt-protmap-legend-item">
+                    <span className="wt-protmap-swatch none" />
+                    <span>无色 = 无法击穿/跳弹</span>
+                  </div>
+                </div>
+                <div className="wt-protmap-foot">
+                  <span>旋转镜头后自动重算当前角度</span>
+                  <button
+                    className="wt-protmap-refresh-btn"
+                    onClick={() => sceneRef.current?.refreshProtectionMap()}
+                    title="重新计算当前视角防御分布图"
+                  >
+                    <RefreshCw size={11} /> 重算
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -1117,6 +1294,21 @@ export function App() {
               </button>
             </div>
 
+            {hasBlowoutPanels && explosiveAmmoInfo.count > 0 && (
+              <div
+                className={`wt-ammo-blowout-warn ${
+                  explosiveAmmoInfo.count >= 5 || explosiveAmmoInfo.totalTntKg >= 10 ? 'high' : ''
+                }`}
+              >
+                <AlertTriangle size={12} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span>
+                  已装填 <strong>{explosiveAmmoInfo.count}</strong> 发高爆战斗部（总 TNT{' '}
+                  <strong>{explosiveAmmoInfo.totalTntKg.toFixed(1)}kg</strong>
+                  ），大量同时殉爆可能破坏防爆隔舱
+                </span>
+              </div>
+            )}
+
             <div className="wt-ammo-note">
               启用后，内构预览与防护分析均按当前装填顺序仅显示/判定已携带的弹药架。
             </div>
@@ -1236,9 +1428,15 @@ export function App() {
                 对指定弹种的等效装甲厚度: <strong>{hoverInfo.totalEffectiveMm}毫米</strong>
               </div>
               <div className="wt-hover-sub">
-                {hoverInfo.primaryNode.labelZh} · {hoverInfo.primaryNode.armorClassZh} (系数{' '}
+                {formatNodeDisplayLabel(hoverInfo.primaryNode)} · {hoverInfo.primaryNode.armorClassZh} (系数{' '}
                 {(hoverInfo.layers[0]?.quality ?? 1).toFixed(2)})
               </div>
+              {isBlowoutBulkheadNode(hoverInfo.primaryNode.name) && (
+                <div className="wt-hover-firewall-tip">
+                  <ShieldCheck size={12} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span>若隔板保持完整，弹药殉爆不会危及战斗室乘员</span>
+                </div>
+              )}
               {hoverInfo.ricochetProb >= 0.05 && (
                 <div className="wt-hover-line" style={{ color: '#7dd3fc' }}>
                   跳弹几率: {Math.round(hoverInfo.ricochetProb * 100)}%
@@ -1276,11 +1474,45 @@ export function App() {
           </div>
 
           <div className={`wt-hit-verdict ${outcomeClass}`}>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>{lastShot.outcomeTitleZh}</div>
-            <div style={{ fontSize: 11.5, color: '#dbeafe', marginTop: 2 }}>
-              {lastShot.outcomeDetailZh}
-            </div>
+            {outcomeClass === 'ammo_blowout' ? (
+              <>
+                <div className="wt-hit-verdict-title ammo_blowout">
+                  <Flame size={14} />
+                  <span>弹药泄压起火 (隔舱防护生效)</span>
+                </div>
+                <div style={{ fontSize: 11.5, color: '#fef3c7', marginTop: 3 }}>
+                  {lastShot.ammoBlowoutDetailZh ||
+                    lastShot.outcomeDetailZh ||
+                    '防护弹药隔舱保持完整，弹药泄压起火未危及车组成员'}
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ fontWeight: 700, fontSize: 14 }}>{lastShot.outcomeTitleZh}</div>
+                <div style={{ fontSize: 11.5, color: '#dbeafe', marginTop: 2 }}>
+                  {lastShot.outcomeDetailZh}
+                </div>
+              </>
+            )}
           </div>
+
+          {isAmmoBlowout &&
+            (outcomeClass !== 'ammo_blowout' ||
+              (lastShot.outcomeDetailZh &&
+                lastShot.ammoBlowoutDetailZh &&
+                lastShot.outcomeDetailZh !== lastShot.ammoBlowoutDetailZh)) && (
+              <div className="wt-blowout-banner">
+                <ShieldCheck size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span>
+                  {outcomeClass !== 'ammo_blowout'
+                    ? `弹药泄压起火 (隔舱防护生效)：${
+                        lastShot.ammoBlowoutDetailZh ||
+                        '防护弹药隔舱保持完整，弹药泄压起火未危及车组成员'
+                      }`
+                    : lastShot.outcomeDetailZh}
+                </span>
+              </div>
+            )}
 
           <div style={{ fontSize: 11.5, color: '#cbd5e1', marginBottom: 8, lineHeight: 1.55 }}>
             <div>
@@ -1322,7 +1554,7 @@ export function App() {
             <div className="wt-layer-item" key={`${l.node.name}-${idx}`}>
               <div>
                 <div className="wt-layer-name-row">
-                  <span style={{ fontWeight: 600 }}>{l.node.labelZh}</span>
+                  <span style={{ fontWeight: 600 }}>{formatNodeDisplayLabel(l.node)}</span>
                   {l.generatedSpall === true && (
                     <span className="wt-spall-badge">产破片</span>
                   )}
@@ -1382,7 +1614,7 @@ export function App() {
                 return (
                   <div className="wt-mod-item" key={dm.node.name}>
                     <div>
-                      <div style={{ fontWeight: 600 }}>{dm.node.labelZh}</div>
+                      <div style={{ fontWeight: 600 }}>{formatNodeDisplayLabel(dm.node)}</div>
                       <div style={{ fontSize: 10.5, color: '#94a3b8' }}>
                         {CAUSE_LABEL[dm.cause]} · -{dm.damageDealt} HP
                       </div>
