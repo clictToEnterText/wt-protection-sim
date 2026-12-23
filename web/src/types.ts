@@ -31,6 +31,7 @@ export interface DmNodeMeta {
   cumulativeArmorQuality: number;
   explosionArmorQuality: number;
   ricochetAngle: number;
+  allowRicochet?: boolean;
   createSecondaryShatters: boolean;
   hidableInViewer: boolean;
   pressureDamageMult: number;
@@ -149,7 +150,9 @@ export interface BallisticsData {
 export interface HoverLayerInfo {
   node: DmNodeMeta;
   nominalMm: number;
-  impactAngleDeg: number; // angle from normal (0° = flat, 90° = grazing)
+  chordMm: number;
+  isVolumetric: boolean;
+  impactAngleDeg: number;
   losThicknessMm: number;
   effectiveMm: number;
   quality: number;
@@ -163,10 +166,13 @@ export interface HoverInfo {
   worldNormal: [number, number, number];
   primaryNode: DmNodeMeta;
   layers: HoverLayerInfo[];
+  impactAngleDeg: number;
+  attackAzimuthDeg: number;
   totalEffectiveMm: number;
   shellPenAtDistMm: number;
   heSplashPenMm: number;
   ricochetProb: number;
+  expectedDamageLabels: string[];
   prediction: 'penetrate' | 'marginal' | 'ricochet' | 'non_pen' | 'overpressure';
   predictionText: string;
 }
@@ -185,12 +191,15 @@ export interface DamagedModuleReport {
   remainingHp: number;
   status: 'destroyed' | 'critical' | 'damaged';
   cause: 'direct' | 'spall' | 'aphe_burst' | 'overpressure';
+  hitTimeSec: number;
 }
 
 export interface ShotRayVisual {
   from: [number, number, number];
   to: [number, number, number];
   kind: 'incoming' | 'penetrating' | 'ricochet' | 'spall' | 'aphe' | 'overpressure';
+  startTimeSec: number;
+  endTimeSec: number;
 }
 
 export interface ShotSimulationResult {
@@ -204,6 +213,8 @@ export interface ShotSimulationResult {
   impactPoint: [number, number, number];
   impactNormal: [number, number, number];
   impactAngleDeg: number;
+  attackAzimuthDeg: number;
+  totalEffectiveMm: number;
   ricochetProb: number;
   outcome: ShotOutcome;
   outcomeTitleZh: string;
@@ -211,14 +222,17 @@ export interface ShotSimulationResult {
   layersHit: {
     node: DmNodeMeta;
     nominalMm: number;
+    chordMm: number;
     angleDeg: number;
     effectiveMm: number;
+    quality: number;
     penBeforeMm: number;
     penAfterMm: number;
     penetrated: boolean;
     ricocheted: boolean;
   }[];
   apheDetonationPoint?: [number, number, number];
+  apheDetonationTimeSec?: number;
   overpressureCenter?: [number, number, number];
   overpressureRadiusM?: number;
   overpressureBreachNode?: string;
@@ -226,4 +240,5 @@ export interface ShotSimulationResult {
   crewKnockedOut: number;
   totalCrew: number;
   rays: ShotRayVisual[];
+  totalAnimDurationSec: number;
 }

@@ -910,6 +910,7 @@ def extract_tank(
             "cumulativeArmorQuality": cum_q,
             "explosionArmorQuality": expl_q,
             "ricochetAngle": float(ac_def.get("ricochetAngle", 70.0)),
+            "allowRicochet": bool(dm.get("allowRicochet", ac_def.get("allowRicochet", True))),
             "createSecondaryShatters": bool(dm.get("createSecondaryShatters", ac_def.get("createSecondaryShatters", True))),
             "hidableInViewer": bool(dm.get("hidableInViewer", ac_def.get("hidableInViewer", False))),
             "pressureDamageMult": float(dm.get("pressureDamageMult", 1.0 if cat == "crew" else 0.0)),

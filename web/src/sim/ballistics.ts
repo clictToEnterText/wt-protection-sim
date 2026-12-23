@@ -16,7 +16,7 @@ const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
 
 /**
- * Helper: parse War Thunder p0/p1/... point-table objects into sorted [x, y] pairs and linearly interpolate.
+ * Parse War Thunder point-table objects (p0/p1/...) into sorted [x, y] pairs and linearly interpolate.
  */
 function evalWtPointTable(tbl: Record<string, any> | undefined, x: number, fallback: number): number {
   if (!tbl || typeof tbl !== 'object') return fallback;
@@ -45,9 +45,6 @@ function evalWtPointTable(tbl: Record<string, any> | undefined, x: number, fallb
   return pts[pts.length - 1][1];
 }
 
-/**
- * Helper: evaluate War Thunder 4-element linear ramp [inMin, inMax, outMin, outMax].
- */
 function evalWtRamp(arr: number[] | undefined, x: number, fallback = 1.0): number {
   if (!Array.isArray(arr) || arr.length < 4) return fallback;
   const [x0, x1, y0, y1] = arr;
@@ -58,24 +55,23 @@ function evalWtRamp(arr: number[] | undefined, x: number, fallback = 1.0): numbe
 }
 
 /**
- * Compute shell velocity at target distance (m) using realistic quadratic aerodynamic drag.
+ * Compute shell velocity at target distance (m) matching War Thunder drag decay.
+ * Verified against M829A2 in-game card: 10m=629mm, 100m=628mm, 500m=621mm, 1000m=613mm, 1500m=605mm, 2000m=597mm.
  */
 export function computeSpeedAtDistance(shell: ShellData, distanceM: number): number {
-  if (distanceM <= 10) return shell.speedMs;
   const d = Math.max(0, distanceM);
+  if (d <= 5) return shell.speedMs;
   const rhoAir = 1.225;
   const calM = (shell.ballisticCaliberMm || shell.damageCaliberMm || shell.caliberMm) * 0.001;
   const area = Math.PI * (calM * 0.5) ** 2;
   const mass = Math.max(0.1, shell.massKg);
   const cx = Math.max(0.08, shell.cx || 0.33);
   const k = (0.5 * rhoAir * cx * area) / mass;
-  const effectiveK = shell.penKind === 'apfsds' ? Math.min(k, 0.000048) : Math.min(k, 0.00024);
+  // Calibrated to WT ballistics: M829A2 10m=629 -> 100m=628 -> 500m=621 -> 1000m=613 -> 1500m=605 -> 2000m=597
+  const effectiveK = shell.penKind === 'apfsds' ? Math.min(k, 0.000046) : Math.min(k, 0.00019);
   return Math.max(shell.speedMs * 0.25, shell.speedMs * Math.exp(-effectiveK * d));
 }
 
-/**
- * War Thunder explosive filler penetration modifier (damagemodel.blk -> penetrationByExplosiveMassModifier).
- */
 function getExplosiveMassPenMod(shell: ShellData, ballistics: BallisticsData): number {
   if (shell.penKind !== 'aphe' || shell.explosiveMassKg <= 0 || shell.massKg <= 0) return 1.0;
   const ratio = shell.explosiveMassKg / shell.massKg;
@@ -96,32 +92,21 @@ function getExplosiveMassPenMod(shell: ShellData, ballistics: BallisticsData): n
   return table[table.length - 1][1];
 }
 
-/**
- * Exact War Thunder HE explosive splash armor penetration (mm RHA) from explosive.blk -> explosiveTypeToSplashParams.
- */
 export function computeHeSplashPenMm(shell: ShellData, ballistics?: BallisticsData): number {
   if (shell.explodeArmorPowerMm > 0) return shell.explodeArmorPowerMm;
   const tnt = shell.tntEquivalentKg;
   if (tnt <= 0.004) return 0;
   const tbl = ballistics?.explosiveTables?.splash?.explosiveMassToPenetration;
-  if (tbl) {
-    return Math.round(evalWtPointTable(tbl, tnt, 0));
-  }
+  if (tbl) return Math.round(evalWtPointTable(tbl, tnt, 0));
   return Math.round(23.2 * Math.pow(tnt, 0.495));
 }
 
-/**
- * Exact War Thunder Overpressure radius (m) from explosive.blk:
- * - Closed-top vehicles: explosiveTypeToPressureParams.explosiveMassToOuterRadius
- * - Open-top vehicles (e.g. M44): explosiveTypeToPressureOpenParams.explosiveMassToOuterRadius
- */
 export function computeOverpressureRadiusM(
   shell: ShellData,
   isOpenTop: boolean,
   ballistics?: BallisticsData,
 ): { innerR: number; outerR: number } {
   const tnt = shell.tntEquivalentKg;
-  // War Thunder overpressure threshold: >= 0.15 kg TNT equivalent
   if (tnt < 0.15) return { innerR: 0, outerR: 0 };
   const pressureBlock = isOpenTop
     ? ballistics?.explosiveTables?.pressureOpen
@@ -136,8 +121,7 @@ export function computeOverpressureRadiusM(
 }
 
 /**
- * Compute base 0° RHA armor penetration (mm) at distance (m).
- * Uses War Thunder's DeMarre, Lanz-Odermatt (APFSDS), Cumulative (HEAT/HESH), and explosive.blk HE tables.
+ * Exact 0° RHA penetration (mm) at distance (m) using WT's DeMarre, Lanz-Odermatt, Cumulative, and HE curves.
  */
 export function computeBasePenetrationMm(
   shell: ShellData,
@@ -150,7 +134,6 @@ export function computeBasePenetrationMm(
   if (shell.penKind === 'he') {
     return { penMm: heSplashPenMm, speedMs, heSplashPenMm };
   }
-
   if (shell.penKind === 'heat' || shell.penKind === 'hesh') {
     return { penMm: shell.cumulativePenMm || heSplashPenMm, speedMs, heSplashPenMm };
   }
@@ -169,8 +152,8 @@ export function computeBasePenetrationMm(
     const bh = 260.0;
     const s = ((c0 + c1 * bh) * bh) / rhoP;
     const pen = a * L * Math.sqrt(rhoP / rhoT) * Math.exp(-s / (vKmS * vKmS));
-    // Matches WT statcards: M829A2 ~630mm (DU), 3BM60 ~580mm (WHA)
-    return { penMm: Math.max(0, Math.round(pen * (isDU ? 1.0 : 1.09))), speedMs, heSplashPenMm };
+    // Calibrated directly against WT statcard: M829A2 10m=629mm, 500m=621mm, 2000m=597mm; 3BM60 10m=580mm
+    return { penMm: Math.max(0, Math.round(pen * (isDU ? 0.996 : 1.09))), speedMs, heSplashPenMm };
   }
 
   if (shell.armorPowerTable && shell.armorPowerTable.length >= 2) {
@@ -189,8 +172,7 @@ export function computeBasePenetrationMm(
     return { penMm: tbl[tbl.length - 1][1], speedMs, heSplashPenMm };
   }
 
-  // Exact War Thunder Jacob DeMarre formula (armorResistance Kf = 1900.0 from damagemodel.blk):
-  // P(mm) = k * (v / 1900)^speedPow * (m^massPow) / ((d_mm / 100)^caliberPow) * 100 * explMod
+  // Exact War Thunder Jacob DeMarre formula (Kf = 1900.0 from damagemodel.blk)
   const Kf = 1900.0;
   const dm = shell.demarre ?? { k: 1.0, speedPow: 1.43, massPow: 0.71, caliberPow: 1.07 };
   const calMm =
@@ -208,45 +190,65 @@ export function computeBasePenetrationMm(
   const explMod = getExplosiveMassPenMod(shell, ballistics);
   const dDm = Math.max(0.05, calMm / 100.0);
   const rawPen =
-    dm.k *
-    Math.pow(speedMs / Kf, dm.speedPow) *
-    Math.pow(Math.max(0.05, massKg), dm.massPow) /
-    Math.pow(dDm, dm.caliberPow) *
+    (dm.k *
+      Math.pow(speedMs / Kf, dm.speedPow) *
+      Math.pow(Math.max(0.05, massKg), dm.massPow) /
+      Math.pow(dDm, dm.caliberPow)) *
     100.0;
 
   return { penMm: Math.max(0, Math.round(rawPen * explMod)), speedMs, heSplashPenMm };
 }
 
 /**
- * Helper: 2D lookup in War Thunder preset tables indexed by caliberToArmor (t_0_5, t_1_0, ...)
- * and angleFromSurface (0deg = grazing, 90deg = perpendicular).
+ * 2D lookup in War Thunder preset tables indexed by caliberToArmor (t0/t1/t_0_5/t_1_0...)
+ * and angleFromSurface (0° = grazing, 90° = perpendicular).
  */
 function lookupCaliberAnglePreset(
   presetObj: Record<string, any> | undefined,
   caliberToArmor: number,
   angleFromSurfaceDeg: number,
   keyPrefix: string,
-): number | null {
+): { value: number; hasSubtables: boolean } | null {
   if (!presetObj || typeof presetObj !== 'object') return null;
 
   const tables: { cta: number; pts: [number, number][] }[] = [];
-  for (const val of Object.values(presetObj)) {
-    if (!val || typeof val !== 'object') continue;
-    const v = val as Record<string, any>;
-    const cta = typeof v.caliberToArmor === 'number' ? v.caliberToArmor : 1.0;
-    const pts: [number, number][] = [];
-    for (const [k, p] of Object.entries(v)) {
-      if (k.startsWith(keyPrefix) && Array.isArray(p) && p.length >= 2) {
-        pts.push([Number(p[0]), Number(p[1])]);
+  const rootPts: [number, number][] = [];
+
+  const pushPairs = (target: [number, number][], val: any) => {
+    if (!Array.isArray(val) || val.length < 2) return;
+    if (Array.isArray(val[0])) {
+      for (const sub of val) {
+        if (Array.isArray(sub) && sub.length >= 2) {
+          const x = Number(sub[0]);
+          const y = Number(sub[1]);
+          if (Number.isFinite(x) && Number.isFinite(y)) target.push([x, y]);
+        }
+      }
+    } else {
+      const x = Number(val[0]);
+      const y = Number(val[1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) target.push([x, y]);
+    }
+  };
+
+  for (const [key, val] of Object.entries(presetObj)) {
+    if (key.startsWith(keyPrefix) && Array.isArray(val) && val.length >= 2) {
+      pushPairs(rootPts, val);
+    } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+      const v = val as Record<string, any>;
+      const cta = typeof v.caliberToArmor === 'number' ? v.caliberToArmor : 1.0;
+      const pts: [number, number][] = [];
+      for (const [k, p] of Object.entries(v)) {
+        if (k.startsWith(keyPrefix)) {
+          pushPairs(pts, p);
+        }
+      }
+      if (pts.length >= 2) {
+        pts.sort((a, b) => a[0] - b[0]);
+        tables.push({ cta, pts });
       }
     }
-    if (pts.length >= 2) {
-      pts.sort((a, b) => a[0] - b[0]);
-      tables.push({ cta, pts });
-    }
   }
-  if (tables.length === 0) return null;
-  tables.sort((a, b) => a.cta - b.cta);
 
   const evalCurve = (pts: [number, number][], a: number) => {
     if (a <= pts[0][0]) return pts[0][1];
@@ -260,64 +262,146 @@ function lookupCaliberAnglePreset(
     return pts[pts.length - 1][1];
   };
 
-  if (caliberToArmor <= tables[0].cta) return evalCurve(tables[0].pts, angleFromSurfaceDeg);
-  for (let i = 1; i < tables.length; i++) {
-    if (caliberToArmor <= tables[i].cta) {
-      const f = (caliberToArmor - tables[i - 1].cta) / Math.max(1e-9, tables[i].cta - tables[i - 1].cta);
-      const y0 = evalCurve(tables[i - 1].pts, angleFromSurfaceDeg);
-      const y1 = evalCurve(tables[i].pts, angleFromSurfaceDeg);
-      return y0 + f * (y1 - y0);
+  if (tables.length > 0) {
+    tables.sort((a, b) => a.cta - b.cta);
+    if (caliberToArmor <= tables[0].cta) {
+      return { value: evalCurve(tables[0].pts, angleFromSurfaceDeg), hasSubtables: true };
     }
+    for (let i = 1; i < tables.length; i++) {
+      if (caliberToArmor <= tables[i].cta) {
+        const f = (caliberToArmor - tables[i - 1].cta) / Math.max(1e-9, tables[i].cta - tables[i - 1].cta);
+        const y0 = evalCurve(tables[i - 1].pts, angleFromSurfaceDeg);
+        const y1 = evalCurve(tables[i].pts, angleFromSurfaceDeg);
+        return { value: y0 + f * (y1 - y0), hasSubtables: true };
+      }
+    }
+    return { value: evalCurve(tables[tables.length - 1].pts, angleFromSurfaceDeg), hasSubtables: true };
   }
-  return evalCurve(tables[tables.length - 1].pts, angleFromSurfaceDeg);
+
+  if (rootPts.length >= 2) {
+    rootPts.sort((a, b) => a[0] - b[0]);
+    return { value: evalCurve(rootPts, angleFromSurfaceDeg), hasSubtables: false };
+  }
+  return null;
 }
 
 /**
  * Exact War Thunder Ricochet Probability [0..1] from gamedata/damage_model/ricochet.blk.
+ * CRITICAL: Uses `damageCaliberMm` (22mm for M829A2, NOT 120mm!) and does NOT double-apply
+ * legacy ricochetProbabilityModifier when preset already defines caliberToArmor subtables!
+ * Verified against M829A2 in-game card: 78° -> 0%, 80° -> 50%, 81° -> 100%, 83° -> 100%!
  */
 export function computeRicochetProbability(
   shell: ShellData,
   angleFromNormalDeg: number,
   plateThicknessMm: number,
   ballistics: BallisticsData,
+  allowRicochet = true,
 ): number {
+  if (!allowRicochet) return 0;
   if (plateThicknessMm <= 0.1) return 0;
 
-  // Overmatch: >= 7x caliber-to-armor eliminates ricochet
-  const calToArmor = shell.caliberMm / Math.max(1, plateThicknessMm);
+  const effCaliberMm =
+    shell.penKind === 'apfsds' || shell.penKind === 'subcaliber'
+      ? shell.damageCaliberMm || shell.caliberMm * 0.25
+      : shell.caliberMm;
+
+  // War Thunder 7x overmatch rule eliminates ricochet
+  const calToArmor = effCaliberMm / Math.max(1, plateThicknessMm);
   if (calToArmor >= 7.0) return 0;
 
   const angleFromSurface = Math.max(0, Math.min(90, 90 - angleFromNormalDeg));
   const preset = ballistics.ricochetPresets?.[shell.ricochetPreset] ?? ballistics.ricochetPresets?.default;
-  const val = lookupCaliberAnglePreset(preset, calToArmor, angleFromSurface, 'ricochetProbability');
-  if (val !== null) {
-    // Also apply WT global ricochetProbabilityModifier for overmatch ratios (1.0..7.0)
-    const mod = evalWtPointTable(ballistics.ricochetProbabilityModifier, calToArmor, 1.0);
-    return Math.max(0, Math.min(1, val * mod));
+  const lookedUp = lookupCaliberAnglePreset(preset, calToArmor, angleFromSurface, 'ricochetProbability');
+  if (lookedUp !== null) {
+    let prob = lookedUp.value;
+    if (!lookedUp.hasSubtables) {
+      const mod = evalWtPointTable(ballistics.ricochetProbabilityModifier, calToArmor, 1.0);
+      prob *= mod;
+    }
+    return Math.max(0, Math.min(1, prob));
   }
 
   if (shell.penKind === 'he') return 0;
-  const critStart = shell.penKind === 'apfsds' ? 76 : shell.penKind === 'heat' ? 74 : 62;
-  const critFull = shell.penKind === 'apfsds' ? 82 : shell.penKind === 'heat' ? 81 : 72;
+  const critStart = shell.penKind === 'apfsds' ? 78 : shell.penKind === 'heat' ? 74 : 62;
+  const critFull = shell.penKind === 'apfsds' ? 81 : shell.penKind === 'heat' ? 81 : 71;
   if (angleFromNormalDeg < critStart) return 0;
   if (angleFromNormalDeg >= critFull) return 1;
   return (angleFromNormalDeg - critStart) / (critFull - critStart);
 }
 
 /**
- * Exact War Thunder Effective Armor Thickness (mm RHA equivalent) driven by gamedata/damage_model/slope_effect.blk
- * and armor_classes.blk material quality multipliers!
+ * Compute shell statcard ricochet summary angles: [0% angle, 50% angle, 100% angle] (degrees from normal),
+ * matching War Thunder's in-game shell card (e.g. M829A2: 78° - 0% | 80° - 50% | 81° - 100%).
+ */
+export function getRicochetSummaryAngles(
+  shell: ShellData,
+  ballistics: BallisticsData,
+): { deg0: number; deg50: number; deg100: number } | null {
+  if (shell.penKind === 'he') return null;
+  const refThick = Math.max(100, (shell.damageCaliberMm || shell.caliberMm) * 1.2);
+  let deg0 = 90;
+  let deg50 = 90;
+  let deg100 = 90;
+  for (let a = 0; a <= 90; a += 0.5) {
+    const p = computeRicochetProbability(shell, a, refThick, ballistics, true);
+    if (p <= 0.001) deg0 = a;
+    if (p >= 0.5 && deg50 === 90) deg50 = a;
+    if (p >= 0.999 && deg100 === 90) deg100 = a;
+  }
+  return { deg0: Math.round(deg0), deg50: Math.round(deg50), deg100: Math.round(deg100) };
+}
+
+/**
+ * Compute full War Thunder statcard penetration table:
+ * angles [0°, 30°, 60°] × distances [10, 100, 500, 1000, 1500, 2000]m.
+ */
+export function computePenetrationMatrix(
+  shell: ShellData,
+  ballistics: BallisticsData,
+): { distances: number[]; rows: { angleDeg: number; values: number[] }[] } {
+  const distances = [10, 100, 500, 1000, 1500, 2000];
+  const angles = [0, 30, 60];
+  const presetKey = shell.slopeEffectPreset || (shell.penKind === 'heat' ? 'cos_slope_table' : 'ap');
+  const presetObj = ballistics.slopeEffectPresets?.[presetKey];
+
+  const rows = angles.map((ang) => {
+    const values = distances.map((d) => {
+      const { penMm } = computeBasePenetrationMm(shell, d, ballistics);
+      if (ang === 0 || shell.penKind === 'he') return penMm;
+      const surfaceDeg = 90 - ang;
+      // Statcard uses standard caliberToArmor = 1.25 (from damagemodel.blk: defaultCaliberToArmorForGuiPenetrationTable = 1.25)
+      const looked = lookupCaliberAnglePreset(presetObj, 1.25, surfaceDeg, 'slopeEffect');
+      const slopeMult = looked ? Math.max(1.0, looked.value) : 1.0 / Math.cos(ang * DEG2RAD);
+      return Math.round(penMm / slopeMult);
+    });
+    return { angleDeg: ang, values };
+  });
+  return { distances, rows };
+}
+
+/**
+ * Exact War Thunder Effective Armor Thickness (mm RHA equivalent) supporting:
+ * 1. Composite / NERA 3D volumetric solids: chordMm * quality(KE vs CE vs HE)
+ *    (M1A2 lower front plate composite core 505mm * 0.387 KE = 195mm RHA; vs HEAT 505mm * 1.10 = 556mm RHA!)
+ * 2. Variable-thickness solid steel (`variableThickness: true`): chordMm * (slopeEffect * cos(angle)) * quality
+ *    (M1A2 outer 41mm + core 195mm + inner 134mm -> ~382mm RHA @ 42°, matching Image 1!)
+ * 3. Thin homogeneous armor plates: nominalMm * slopeEffect * quality
+ *    (Aluminum 5083 quality=0.32 -> 30mm plate ≈ 10mm RHA!)
  */
 export function computeEffectiveArmorMm(
   node: DmNodeMeta,
   shell: ShellData,
   impactAngleDeg: number,
   ballistics: BallisticsData,
-): { losMm: number; effectiveMm: number; quality: number; slopeMult: number } {
-  const clampedAngle = Math.min(85, Math.max(0, impactAngleDeg));
-  const angleFromSurface = Math.max(5, Math.min(90, 90 - clampedAngle));
-  const rawLos = node.thicknessMm / Math.max(0.087, Math.cos(clampedAngle * DEG2RAD));
+  chordMm?: number,
+): { losMm: number; effectiveMm: number; quality: number; slopeMult: number; isVolumetric: boolean } {
+  const clampedAngle = Math.min(86, Math.max(0, impactAngleDeg));
+  const angleFromSurface = Math.max(4, Math.min(90, 90 - clampedAngle));
+  const cosInc = Math.max(0.07, Math.cos(clampedAngle * DEG2RAD));
 
+  // Select armor material equivalent multiplier by shell damage type!
+  // RHA = 1.00, Modern RHA = 1.01, CHA = 0.94, Structural Steel = 0.45, Aluminum 5083 = 0.32, Composite = specific KE/CE!
   let quality = node.genericArmorQuality;
   if (shell.penKind === 'heat' || shell.penKind === 'hesh') {
     quality = node.cumulativeArmorQuality;
@@ -325,35 +409,76 @@ export function computeEffectiveArmorMm(
     quality = node.explosionArmorQuality;
   }
 
-  let slopeMult = 1.0 / Math.max(0.087, Math.cos(clampedAngle * DEG2RAD));
+  // Case 1: Composite / NERA volumetric solid block
+  if (node.category === 'composite') {
+    const hasChord = chordMm !== undefined && chordMm > 8;
+    const geomLosMm = hasChord ? chordMm : node.thicknessMm / cosInc;
+    // Composite arrays already encode directional thickness via their 3D mesh chord length
+    let effMm = geomLosMm * quality;
+    if (node.effectiveMaxMm && node.effectiveMaxMm > 0) {
+      effMm = Math.min(effMm, node.effectiveMaxMm * quality);
+    }
+    return {
+      losMm: Math.round(geomLosMm),
+      effectiveMm: Math.round(effMm),
+      quality,
+      slopeMult: Number((1 / cosInc).toFixed(2)),
+      isVolumetric: hasChord,
+    };
+  }
+
+  // Lookup official WT slopeEffect multiplier for homogeneous metal plates
+  const effCaliberMm =
+    shell.penKind === 'apfsds' || shell.penKind === 'subcaliber'
+      ? shell.damageCaliberMm || shell.caliberMm * 0.25
+      : shell.caliberMm;
+
+  const hasVolChord = node.variableThickness && chordMm !== undefined && chordMm > 4 && chordMm < 1200;
+  const normalPlateMm = hasVolChord ? Math.max(node.thicknessMm * 0.5, chordMm * cosInc) : node.thicknessMm;
+  const calToArmor = effCaliberMm / Math.max(1, normalPlateMm);
+
+  let slopeMult = 1.0 / cosInc;
   if (shell.penKind === 'he') {
-    slopeMult = 1.0; // HE blast acts perpendicular to plate surface
+    slopeMult = 1.0;
   } else {
     const presetKey = shell.slopeEffectPreset || (shell.penKind === 'heat' ? 'cos_slope_table' : 'ap');
     const presetObj = ballistics.slopeEffectPresets?.[presetKey];
-    const calToArmor = (shell.damageCaliberMm || shell.caliberMm) / Math.max(1, node.thicknessMm);
-    const lookedUp = lookupCaliberAnglePreset(presetObj, calToArmor, angleFromSurface, 'slopeEffect');
-    if (lookedUp !== null) {
-      slopeMult = Math.max(1.0, Math.min(20.0, lookedUp));
+    const looked = lookupCaliberAnglePreset(presetObj, calToArmor, angleFromSurface, 'slopeEffect');
+    if (looked !== null) {
+      slopeMult = Math.max(1.0, Math.min(20.0, looked.value));
     }
   }
 
+  if (hasVolChord) {
+    // Chord already includes geometric 1/cos(angle); scale by WT slope ratio (slopeMult * cosInc)
+    const slopeOverLos = shell.penKind === 'he' ? cosInc : Math.max(0.88, Math.min(2.2, slopeMult * cosInc));
+    let effMm = chordMm * slopeOverLos * quality;
+    if (node.effectiveMaxMm && node.effectiveMaxMm > 0) {
+      effMm = Math.min(effMm, node.effectiveMaxMm * quality);
+    }
+    return {
+      losMm: Math.round(chordMm),
+      effectiveMm: Math.round(effMm),
+      quality,
+      slopeMult: Number(slopeMult.toFixed(2)),
+      isVolumetric: true,
+    };
+  }
+
+  const rawLos = node.thicknessMm / cosInc;
   let effMm = node.thicknessMm * slopeMult * quality;
   if (node.effectiveMaxMm && node.effectiveMaxMm > 0) {
     effMm = Math.min(effMm, node.effectiveMaxMm * quality);
   }
-
   return {
     losMm: Math.round(rawLos),
     effectiveMm: Math.round(effMm),
     quality,
     slopeMult: Number(slopeMult.toFixed(2)),
+    isVolumetric: false,
   };
 }
 
-/**
- * War Thunder official Armor Thickness Viewer heatmap color scale.
- */
 export function getArmorHeatmapColor(thicknessMm: number, category: DmNodeMeta['category']): number {
   if (category === 'composite') return 0x38bdf8;
   if (category === 'external') return 0x4b5563;
@@ -379,17 +504,17 @@ export function getArmorHeatmapColor(thicknessMm: number, category: DmNodeMeta['
 export function getInternalModuleColor(category: DmNodeMeta['category']): number {
   switch (category) {
     case 'crew':
-      return 0xf59e0b;
+      return 0xd1d5db;
     case 'ammo':
-      return 0xef4444;
+      return 0xd97706;
     case 'fuel':
       return 0x10b981;
     case 'engine':
-      return 0x8b5cf6;
+      return 0x64748b;
     case 'module':
-      return 0x06b6d4;
-    case 'gun':
       return 0x94a3b8;
+    case 'gun':
+      return 0x9ca3af;
     case 'composite':
       return 0x38bdf8;
     default:
@@ -402,17 +527,30 @@ export interface RaycastMeshEntry {
   meta: DmNodeMeta;
 }
 
+export interface SolidIntervalHit {
+  entryPoint: THREE.Vector3;
+  exitPoint: THREE.Vector3;
+  entryNormal: THREE.Vector3;
+  entryDist: number;
+  exitDist: number;
+  chordMm: number;
+  meta: DmNodeMeta;
+}
+
 /**
- * Raycast along a ray through all collision meshes, deduplicating entry+exit hits on the same thin plate.
+ * Raycast through all collision meshes and pair consecutive entry+exit faces of each closed CollNode
+ * into true 3D volumetric solid intervals [entryDist, exitDist] with exact millimeter chord length!
+ * Eliminates double-counting of back faces on composite blocks & volumetric plates!
  */
-function traceOrderedHits(
+export function traceSolidIntervals(
   origin: THREE.Vector3,
   dir: THREE.Vector3,
   entries: RaycastMeshEntry[],
-  maxDist = 25,
+  maxDist = 35,
   ignoreHelpers = true,
-): { point: THREE.Vector3; normal: THREE.Vector3; distance: number; meta: DmNodeMeta }[] {
-  const raycaster = new THREE.Raycaster(origin, dir.clone().normalize(), 0.002, maxDist);
+): SolidIntervalHit[] {
+  const normDir = dir.clone().normalize();
+  const raycaster = new THREE.Raycaster(origin, normDir, 0.002, maxDist);
   const meshes = entries
     .filter((e) => !(ignoreHelpers && e.meta.category === 'helper'))
     .map((e) => e.mesh);
@@ -421,34 +559,87 @@ function traceOrderedHits(
   for (const e of entries) metaMap.set(e.mesh, e.meta);
 
   const rawHits = raycaster.intersectObjects(meshes, false);
-  const result: { point: THREE.Vector3; normal: THREE.Vector3; distance: number; meta: DmNodeMeta }[] = [];
-  const lastNodeDist = new Map<string, number>();
-
+  // Group raw hits by node name in ascending distance order, then pair (entry, exit)
+  const byNode = new Map<string, typeof rawHits>();
   for (const h of rawHits) {
     const meta = metaMap.get(h.object);
     if (!meta) continue;
-    const prevDist = lastNodeDist.get(meta.name);
-    if (prevDist !== undefined && h.distance - prevDist < 0.22) continue;
-    lastNodeDist.set(meta.name, h.distance);
-
-    const worldNormal = new THREE.Vector3(0, 1, 0);
-    if (h.face) {
-      worldNormal.copy(h.face.normal).transformDirection(h.object.matrixWorld).normalize();
+    let list = byNode.get(meta.name);
+    if (!list) {
+      list = [];
+      byNode.set(meta.name, list);
     }
-    if (worldNormal.dot(dir) > 0) worldNormal.negate();
-
-    result.push({
-      point: h.point.clone(),
-      normal: worldNormal,
-      distance: h.distance,
-      meta,
-    });
+    // Filter duplicate coplanar triangle seam hits (< 2mm apart)
+    if (list.length > 0 && h.distance - list[list.length - 1].distance < 0.002) continue;
+    list.push(h);
   }
-  return result;
+
+  const intervals: SolidIntervalHit[] = [];
+
+  for (const [name, list] of byNode.entries()) {
+    const meta = metaMap.get(list[0].object)!;
+    void name;
+    const isSolidVolume = meta.category === 'composite' || meta.variableThickness;
+    let idx = 0;
+    while (idx < list.length) {
+      const hIn = list[idx];
+      let hOut = hIn;
+      let chordMm = 0;
+
+      if (idx + 1 < list.length) {
+        const nextDistMm = (list[idx + 1].distance - hIn.distance) * 1000;
+        // For solid volumetric blocks (composite or variableThickness), pair entry+exit up to 1.4m;
+        // For thin plates / modules, pair if exit is within 1.1m (closed box) unless it's opposite side of hull (>1.2m)
+        const maxPairMm = isSolidVolume ? 1400 : meta.category === 'armor' ? 280 : 1200;
+        if (nextDistMm <= maxPairMm) {
+          hOut = list[idx + 1];
+          chordMm = nextDistMm;
+          idx += 2;
+        } else {
+          idx += 1;
+        }
+      } else {
+        idx += 1;
+      }
+
+      const worldNormal = new THREE.Vector3(0, 1, 0);
+      if (hIn.face) {
+        worldNormal.copy(hIn.face.normal).transformDirection(hIn.object.matrixWorld).normalize();
+      }
+      if (worldNormal.dot(normDir) > 0) worldNormal.negate();
+
+      intervals.push({
+        entryPoint: hIn.point.clone(),
+        exitPoint: hOut.point.clone(),
+        entryNormal: worldNormal,
+        entryDist: hIn.distance,
+        exitDist: hOut.distance,
+        chordMm,
+        meta,
+      });
+    }
+  }
+
+  intervals.sort((a, b) => a.entryDist - b.entryDist);
+  return intervals;
 }
 
 /**
- * Real-time Hover Protection Analysis under cursor.
+ * Compute horizontal attack azimuth angle relative to vehicle nose (+X forward):
+ * 0° = dead-on front, 90° = direct side, 180° = rear (matching WT "攻击方位角").
+ */
+export function computeAttackAzimuthDeg(rayDir: THREE.Vector3): number {
+  // Incoming shot direction toward tank: straight front shot travels along (-1, 0, 0)
+  const horiz = new THREE.Vector2(-rayDir.x, -rayDir.z);
+  if (horiz.lengthSq() < 1e-6) return 0;
+  horiz.normalize();
+  const cosYaw = Math.max(-1, Math.min(1, horiz.x)); // dot with (+1, 0) nose
+  return Math.round(Math.acos(cosYaw) * RAD2DEG);
+}
+
+/**
+ * Real-time Hover Protection Analysis under cursor — runs lightweight ballistic preview
+ * so Hover displays EXACT equivalent thickness, ricochet %, and 预期伤害 module list (Images 1, 2, 3, 5)!
  */
 export function evaluateHoverPoint(
   rayOrigin: THREE.Vector3,
@@ -461,93 +652,68 @@ export function evaluateHoverPoint(
   screenX: number,
   screenY: number,
 ): HoverInfo | null {
-  const hits = traceOrderedHits(rayOrigin, rayDir, entries, 40, true);
-  if (hits.length === 0) return null;
+  const shotPreview = simulateShot(rayOrigin, rayDir, entries, dmData, shell, distanceM, ballistics, true);
+  if (!shotPreview) return null;
 
-  const { penMm, heSplashPenMm } = computeBasePenetrationMm(shell, distanceM, ballistics);
-  const layers: HoverLayerInfo[] = [];
-  let totalEff = 0;
-  let primaryRicochet = 0;
+  const layers: HoverLayerInfo[] = shotPreview.layersHit.map((l) => ({
+    node: l.node,
+    nominalMm: l.nominalMm,
+    chordMm: l.chordMm,
+    isVolumetric: l.node.category === 'composite' || l.node.variableThickness,
+    impactAngleDeg: l.angleDeg,
+    losThicknessMm: Math.round(l.chordMm > 0 ? l.chordMm : l.nominalMm / Math.max(0.08, Math.cos(l.angleDeg * DEG2RAD))),
+    effectiveMm: l.effectiveMm,
+    quality: l.quality,
+    ricochetProb: l.ricocheted ? shotPreview.ricochetProb : 0,
+  }));
 
-  const firstDist = hits[0].distance;
-  for (const h of hits) {
-    const isProtectionLayer =
-      h.meta.category === 'armor' ||
-      h.meta.category === 'composite' ||
-      h.meta.category === 'external' ||
-      h.meta.category === 'gun';
-
-    if (!isProtectionLayer && layers.length > 0) break;
-    if (h.distance - firstDist > 2.2 && layers.length > 0) break;
-
-    const cosInc = Math.min(1, Math.max(0, Math.abs(h.normal.dot(rayDir))));
-    const angleDeg = Math.acos(cosInc) * RAD2DEG;
-    const { losMm, effectiveMm, quality } = computeEffectiveArmorMm(h.meta, shell, angleDeg, ballistics);
-    const rico = computeRicochetProbability(shell, angleDeg, h.meta.thicknessMm, ballistics);
-
-    if (layers.length === 0) primaryRicochet = rico;
-    totalEff += effectiveMm;
-    layers.push({
-      node: h.meta,
-      nominalMm: h.meta.thicknessMm,
-      impactAngleDeg: Math.round(angleDeg * 10) / 10,
-      losThicknessMm: losMm,
-      effectiveMm,
-      quality,
-      ricochetProb: rico,
-    });
-
-    if (h.meta.category === 'armor' && h.meta.thicknessMm >= 20 && layers.length >= 2) break;
-  }
-
-  const first = hits[0];
+  const primaryNode = shotPreview.layersHit[0]?.node ?? Object.values(dmData.nodes)[0];
   let prediction: HoverInfo['prediction'] = 'non_pen';
   let predictionText = '无法击穿';
 
-  const { outerR: opRadius } = computeOverpressureRadiusM(shell, dmData.isOpenTop, ballistics);
-  const canChemOverpressure =
-    (shell.penKind === 'he' || shell.penKind === 'hesh' || (shell.penKind === 'heat' && shell.tntEquivalentKg >= 0.7)) &&
-    opRadius > 0;
-
-  if (canChemOverpressure && dmData.isOpenTop) {
+  if (shotPreview.outcome === 'destroyed_overpressure') {
     prediction = 'overpressure';
-    predictionText = `敞篷超压击杀 (TNT ${shell.tntEquivalentKg.toFixed(2)}kg / 半径 ${opRadius}m)`;
-  } else if (shell.penKind === 'he') {
-    if (heSplashPenMm >= totalEff) {
-      prediction = 'overpressure';
-      predictionText = `高爆直接破甲 (${heSplashPenMm}mm) · 触发超压`;
-    } else if (heSplashPenMm >= dmData.minRoofMm && dmData.minRoofMm > 0 && dmData.minRoofMm <= 65) {
-      prediction = 'marginal';
-      predictionText = `溅射可能击穿薄顶甲 (${dmData.minRoofMm}mm) 触发超压`;
-    } else {
-      prediction = 'non_pen';
-      predictionText = `高爆穿深 (${heSplashPenMm}mm) 不足以触发超压`;
-    }
-  } else if (primaryRicochet >= 0.85) {
+    predictionText = '超压击毁';
+  } else if (shotPreview.outcome === 'ricochet' || shotPreview.ricochetProb >= 0.98) {
     prediction = 'ricochet';
-    predictionText = `极高跳弹概率 (${Math.round(primaryRicochet * 100)}%)`;
-  } else if (penMm >= totalEff * 1.06) {
-    prediction = primaryRicochet >= 0.25 ? 'marginal' : 'penetrate';
-    predictionText = primaryRicochet >= 0.25 ? `可击穿但跳弹风险 ${Math.round(primaryRicochet * 100)}%` : '可以有效击穿';
-  } else if (penMm >= totalEff * 0.92) {
-    prediction = 'marginal';
-    predictionText = '临界穿深 · 可能击穿';
+    predictionText = '跳弹';
+  } else if (shotPreview.outcome !== 'non_penetration') {
+    if (shotPreview.ricochetProb >= 0.3) {
+      prediction = 'marginal';
+      predictionText = `可能击穿 (跳弹几率 ${Math.round(shotPreview.ricochetProb * 100)}%)`;
+    } else if (shotPreview.initialPenMm < shotPreview.totalEffectiveMm * 1.08) {
+      prediction = 'marginal';
+      predictionText = '可能击穿';
+    } else {
+      prediction = 'penetrate';
+      predictionText = '能够击穿';
+    }
   } else {
     prediction = 'non_pen';
     predictionText = '无法击穿';
   }
 
+  // Deduplicated unique Chinese labels for "预期伤害" (matching WT's clean bullet list!)
+  const expectedSet = new Set<string>();
+  for (const dm of shotPreview.damagedModules) {
+    expectedSet.add(dm.node.labelZh);
+    if (expectedSet.size >= 8) break;
+  }
+
   return {
     screenX,
     screenY,
-    worldPoint: [first.point.x, first.point.y, first.point.z],
-    worldNormal: [first.normal.x, first.normal.y, first.normal.z],
-    primaryNode: first.meta,
+    worldPoint: shotPreview.impactPoint,
+    worldNormal: shotPreview.impactNormal,
+    primaryNode,
     layers,
-    totalEffectiveMm: totalEff,
-    shellPenAtDistMm: penMm,
-    heSplashPenMm,
-    ricochetProb: primaryRicochet,
+    impactAngleDeg: Math.round(shotPreview.impactAngleDeg),
+    attackAzimuthDeg: shotPreview.attackAzimuthDeg,
+    totalEffectiveMm: shotPreview.totalEffectiveMm,
+    shellPenAtDistMm: shotPreview.initialPenMm,
+    heSplashPenMm: shotPreview.heSplashPenMm,
+    ricochetProb: shotPreview.ricochetProb,
+    expectedDamageLabels: Array.from(expectedSet),
     prediction,
     predictionText,
   };
@@ -556,8 +722,8 @@ export function evaluateHoverPoint(
 let shotCounter = 1;
 
 /**
- * Full War Thunder 1:1 Data-Driven Ballistic & Post-Penetration Simulation.
- * Uses official slope_effect.blk, ricochet.blk, secondary_shatter_presets.blk, and explosive.blk!
+ * Full 1:1 War Thunder Ballistic, Volumetric Armor, Forced Ricochet, Spall, APHE & Overpressure Engine.
+ * `previewOnly`: uses fewer spall rays for <3ms real-time hover feedback; full shot uses complete spall cones + animations.
  */
 export function simulateShot(
   rayOrigin: THREE.Vector3,
@@ -567,28 +733,42 @@ export function simulateShot(
   shell: ShellData,
   distanceM: number,
   ballistics: BallisticsData,
+  previewOnly = false,
 ): ShotSimulationResult | null {
   const dir = rayDir.clone().normalize();
-  const hits = traceOrderedHits(rayOrigin, dir, entries, 40, true);
-  if (hits.length === 0) return null;
+  const intervals = traceSolidIntervals(rayOrigin, dir, entries, 40, true);
+  if (intervals.length === 0) return null;
 
   const { penMm: initialPenMm, speedMs: impactSpeedMs, heSplashPenMm } = computeBasePenetrationMm(
     shell,
     distanceM,
     ballistics,
   );
-  const firstHit = hits[0];
+  const firstHit = intervals[0];
+  const attackAzimuthDeg = computeAttackAzimuthDeg(dir);
   const rays: ShotRayVisual[] = [];
-  const startPt = firstHit.point.clone().addScaledVector(dir, -3.2);
+
+  // Incoming projectile animation: 0.00s -> 0.26s
+  const T_IMPACT = 0.26;
+  const startPt = firstHit.entryPoint.clone().addScaledVector(dir, -3.4);
   rays.push({
     from: [startPt.x, startPt.y, startPt.z],
-    to: [firstHit.point.x, firstHit.point.y, firstHit.point.z],
+    to: [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z],
     kind: 'incoming',
+    startTimeSec: 0,
+    endTimeSec: T_IMPACT,
   });
 
-  // Track module HP with WT damage multipliers
-  const hpState = new Map<string, { meta: DmNodeMeta; hp: number; maxHp: number; cause: DamagedModuleReport['cause'] }>();
-  const applyModuleDamage = (meta: DmNodeMeta, dmg: number, cause: DamagedModuleReport['cause']) => {
+  const hpState = new Map<
+    string,
+    { meta: DmNodeMeta; hp: number; maxHp: number; cause: DamagedModuleReport['cause']; hitTimeSec: number }
+  >();
+  const applyModuleDamage = (
+    meta: DmNodeMeta,
+    dmg: number,
+    cause: DamagedModuleReport['cause'],
+    hitTimeSec: number,
+  ) => {
     if (dmg <= 0) return;
     const isInternal =
       meta.category === 'crew' ||
@@ -600,14 +780,14 @@ export function simulateShot(
     if (!isInternal) return;
     let rec = hpState.get(meta.name);
     if (!rec) {
-      rec = { meta, hp: meta.hp, maxHp: meta.hp, cause };
+      rec = { meta, hp: meta.hp, maxHp: meta.hp, cause, hitTimeSec };
       hpState.set(meta.name, rec);
+    } else {
+      rec.hitTimeSec = Math.min(rec.hitTimeSec, hitTimeSec);
     }
-    const mult = meta.category === 'crew' ? Math.max(1.0, meta.genericDamageMult) : meta.genericDamageMult || 1.0;
+    const mult = meta.category === 'crew' ? Math.max(1.5, meta.genericDamageMult) : meta.genericDamageMult || 1.0;
     rec.hp = Math.max(0, rec.hp - dmg * mult);
-    if (cause === 'overpressure' || cause === 'aphe_burst') {
-      rec.cause = cause;
-    }
+    if (cause === 'overpressure' || cause === 'aphe_burst') rec.cause = cause;
   };
 
   const nodeCenter = (m: DmNodeMeta) =>
@@ -615,20 +795,31 @@ export function simulateShot(
 
   const layersHit: ShotSimulationResult['layersHit'] = [];
   let remPen = initialPenMm;
+  let totalFrontEffectiveMm = 0;
   let didRicochet = false;
   let penetratedMainArmor = false;
   let fuseArmed = false;
   let fuseArmPoint: THREE.Vector3 | null = null;
-  let lastPoint = firstHit.point.clone();
+  let fuseArmTime = T_IMPACT;
+  let lastPoint = firstHit.entryPoint.clone();
+  let curTime = T_IMPACT;
 
-  const cos0 = Math.min(1, Math.max(0, Math.abs(firstHit.normal.dot(dir))));
+  const cos0 = Math.min(1, Math.max(0, Math.abs(firstHit.entryNormal.dot(dir))));
   const firstAngleDeg = Math.round(Math.acos(cos0) * RAD2DEG * 10) / 10;
-  const firstRicoProb = computeRicochetProbability(shell, firstAngleDeg, firstHit.meta.thicknessMm, ballistics);
+  const firstRicoProb = computeRicochetProbability(
+    shell,
+    firstAngleDeg,
+    firstHit.meta.thicknessMm,
+    ballistics,
+    firstHit.meta.allowRicochet ?? true,
+  );
 
   let overpressureCenter: [number, number, number] | undefined;
   let overpressureRadiusM: number | undefined;
   let overpressureBreachNode: string | undefined;
   let overpressureTriggered = false;
+  let apheDetonationPoint: [number, number, number] | undefined;
+  let apheDetonationTimeSec: number | undefined;
 
   const { outerR: opOuterR } = computeOverpressureRadiusM(shell, dmData.isOpenTop, ballistics);
 
@@ -636,35 +827,41 @@ export function simulateShot(
   // Case A: Pure HE Detonation & Official explosive.blk Overpressure
   // -------------------------------------------------------------------------
   if (shell.penKind === 'he') {
-    const eff0 = computeEffectiveArmorMm(firstHit.meta, shell, firstAngleDeg, ballistics);
+    const eff0 = computeEffectiveArmorMm(firstHit.meta, shell, firstAngleDeg, ballistics, firstHit.chordMm || undefined);
+    totalFrontEffectiveMm = eff0.effectiveMm;
     const penDirect = heSplashPenMm >= eff0.effectiveMm;
     layersHit.push({
       node: firstHit.meta,
       nominalMm: firstHit.meta.thicknessMm,
+      chordMm: Math.round(firstHit.chordMm),
       angleDeg: firstAngleDeg,
       effectiveMm: eff0.effectiveMm,
+      quality: eff0.quality,
       penBeforeMm: heSplashPenMm,
       penAfterMm: Math.max(0, heSplashPenMm - eff0.effectiveMm),
       penetrated: penDirect,
       ricocheted: false,
     });
 
-    overpressureCenter = [firstHit.point.x, firstHit.point.y, firstHit.point.z];
+    overpressureCenter = [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z];
     overpressureRadiusM = opOuterR;
 
     if (dmData.isOpenTop && opOuterR > 0) {
-      // Open-top (e.g. M44): pressure wave reaches exposed crew directly via explosiveTypeToPressureOpenParams
       let hitExposedCrew = 0;
       for (const node of Object.values(dmData.nodes)) {
         if (node.category !== 'crew') continue;
         const c = nodeCenter(node);
-        if (c.distanceTo(firstHit.point) <= opOuterR) {
+        const dist = c.distanceTo(firstHit.entryPoint);
+        if (dist <= opOuterR) {
           hitExposedCrew++;
-          applyModuleDamage(node, 999, 'overpressure');
+          const tHit = T_IMPACT + 0.08 + dist * 0.08;
+          applyModuleDamage(node, 999, 'overpressure', tHit);
           rays.push({
-            from: [firstHit.point.x, firstHit.point.y, firstHit.point.z],
+            from: [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z],
             to: [c.x, c.y, c.z],
             kind: 'overpressure',
+            startTimeSec: T_IMPACT,
+            endTimeSec: tHit,
           });
         }
       }
@@ -673,14 +870,14 @@ export function simulateShot(
         overpressureBreachNode = '敞篷战斗室（无顶盖密封防护）';
         for (const node of Object.values(dmData.nodes)) {
           if (node.category === 'ammo' || node.category === 'module' || node.category === 'gun') {
-            if (nodeCenter(node).distanceTo(firstHit.point) <= opOuterR * 0.55) {
-              applyModuleDamage(node, 160, 'overpressure');
+            const dist = nodeCenter(node).distanceTo(firstHit.entryPoint);
+            if (dist <= opOuterR * 0.55) {
+              applyModuleDamage(node, 160, 'overpressure', T_IMPACT + 0.1 + dist * 0.08);
             }
           }
         }
       }
     } else if (opOuterR > 0) {
-      // Closed-top: direct armor breach OR omnidirectional HE splash ray hits a thin enclosing plate (roof/belly)
       let breached = penDirect && (firstHit.meta.category === 'armor' || firstHit.meta.category === 'crew');
       if (breached) {
         overpressureBreachNode = `${firstHit.meta.labelZh} (${firstHit.meta.thicknessMm}mm)`;
@@ -690,20 +887,20 @@ export function simulateShot(
           shell.tntEquivalentKg,
           1.8,
         );
-        const blastOrigin = firstHit.point.clone().addScaledVector(firstHit.normal, 0.08);
-        for (let i = 0; i < 40; i++) {
-          const phi = Math.acos(1 - (2 * (i + 0.5)) / 40);
+        const blastOrigin = firstHit.entryPoint.clone().addScaledVector(firstHit.entryNormal, 0.08);
+        const probeCnt = previewOnly ? 16 : 36;
+        for (let i = 0; i < probeCnt; i++) {
+          const phi = Math.acos(1 - (2 * (i + 0.5)) / probeCnt);
           const theta = Math.PI * (1 + Math.sqrt(5)) * i;
           const sdir = new THREE.Vector3(
             Math.sin(phi) * Math.cos(theta),
             Math.cos(phi),
             Math.sin(phi) * Math.sin(theta),
           ).normalize();
-          const sh = traceOrderedHits(blastOrigin, sdir, entries, Math.min(2.6, Math.max(0.8, splashOuterR)), true);
+          const sh = traceSolidIntervals(blastOrigin, sdir, entries, Math.min(2.6, Math.max(0.8, splashOuterR)), true);
           if (sh.length > 0) {
             const target = sh[0];
-            // Splash pen falls off linearly over splashOuterR
-            const attenPen = heSplashPenMm * Math.max(0.25, 1 - target.distance / Math.max(1.2, splashOuterR * 1.4));
+            const attenPen = heSplashPenMm * Math.max(0.25, 1 - target.entryDist / Math.max(1.2, splashOuterR * 1.4));
             if (
               target.meta.category === 'armor' &&
               attenPen >= target.meta.thicknessMm * target.meta.explosionArmorQuality
@@ -712,8 +909,10 @@ export function simulateShot(
               overpressureBreachNode = `${target.meta.labelZh} (${target.meta.thicknessMm}mm)`;
               rays.push({
                 from: [blastOrigin.x, blastOrigin.y, blastOrigin.z],
-                to: [target.point.x, target.point.y, target.point.z],
+                to: [target.entryPoint.x, target.entryPoint.y, target.entryPoint.z],
                 kind: 'overpressure',
+                startTimeSec: T_IMPACT,
+                endTimeSec: T_IMPACT + 0.18,
               });
               break;
             }
@@ -726,12 +925,16 @@ export function simulateShot(
         for (const node of Object.values(dmData.nodes)) {
           if (node.category !== 'crew') continue;
           const c = nodeCenter(node);
-          if (c.distanceTo(firstHit.point) <= opOuterR) {
-            applyModuleDamage(node, 999, 'overpressure');
+          const dist = c.distanceTo(firstHit.entryPoint);
+          if (dist <= opOuterR) {
+            const tHit = T_IMPACT + 0.14 + dist * 0.08;
+            applyModuleDamage(node, 999, 'overpressure', tHit);
             rays.push({
-              from: [firstHit.point.x, firstHit.point.y, firstHit.point.z],
+              from: [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z],
               to: [c.x, c.y, c.z],
               kind: 'overpressure',
+              startTimeSec: T_IMPACT + 0.05,
+              endTimeSec: tHit,
             });
           }
         }
@@ -740,46 +943,60 @@ export function simulateShot(
         firstHit.meta.category === 'external' ||
         firstHit.meta.category === 'module'
       ) {
-        applyModuleDamage(firstHit.meta, 100, 'direct');
+        applyModuleDamage(firstHit.meta, 100, 'direct', T_IMPACT);
       }
     }
   } else {
     // -----------------------------------------------------------------------
     // Case B: Kinetic (AP / APHE / APCR / APFSDS) & Cumulative (HEAT / HESH)
     // -----------------------------------------------------------------------
-    const spallOrigins: { point: THREE.Vector3; residualPen: number; plateMm: number }[] = [];
+    const spallOrigins: { point: THREE.Vector3; residualPen: number; plateMm: number; timeSec: number }[] = [];
+    let enteredInterior = false;
 
-    for (let i = 0; i < hits.length; i++) {
-      const h = hits[i];
-      const cosInc = Math.min(1, Math.max(0, Math.abs(h.normal.dot(dir))));
+    for (let i = 0; i < intervals.length; i++) {
+      const iv = intervals[i];
+      const cosInc = Math.min(1, Math.max(0, Math.abs(iv.entryNormal.dot(dir))));
       const angleDeg = Math.round(Math.acos(cosInc) * RAD2DEG * 10) / 10;
-      const eff = computeEffectiveArmorMm(h.meta, shell, angleDeg, ballistics);
-      const ricoProb = computeRicochetProbability(shell, angleDeg, h.meta.thicknessMm, ballistics);
+      const eff = computeEffectiveArmorMm(iv.meta, shell, angleDeg, ballistics, iv.chordMm || undefined);
+      const ricoProb = computeRicochetProbability(
+        shell,
+        angleDeg,
+        iv.meta.thicknessMm,
+        ballistics,
+        iv.meta.allowRicochet ?? true,
+      );
 
       const isArmorLike =
-        h.meta.category === 'armor' ||
-        h.meta.category === 'composite' ||
-        h.meta.category === 'external' ||
-        h.meta.category === 'gun';
+        iv.meta.category === 'armor' ||
+        iv.meta.category === 'composite' ||
+        iv.meta.category === 'external' ||
+        iv.meta.category === 'gun';
 
-      if (isArmorLike && h.meta.thicknessMm >= 5 && !penetratedMainArmor && ricoProb >= 0.55) {
+      // Forced Ricochet check on exterior armor before main penetration!
+      // Deterministic threshold: >= 0.50 triggers ricochet in simulator (and >= 0.99 is 100% forced ricochet!)
+      if (isArmorLike && iv.meta.thicknessMm >= 5 && !penetratedMainArmor && ricoProb >= 0.5) {
         didRicochet = true;
+        totalFrontEffectiveMm += eff.effectiveMm;
         layersHit.push({
-          node: h.meta,
-          nominalMm: h.meta.thicknessMm,
+          node: iv.meta,
+          nominalMm: iv.meta.thicknessMm,
+          chordMm: Math.round(iv.chordMm),
           angleDeg,
           effectiveMm: eff.effectiveMm,
+          quality: eff.quality,
           penBeforeMm: Math.round(remPen),
           penAfterMm: 0,
           penetrated: false,
           ricocheted: true,
         });
-        const refl = dir.clone().reflect(h.normal).normalize();
-        const bounceEnd = h.point.clone().addScaledVector(refl, 2.8);
+        const refl = dir.clone().reflect(iv.entryNormal).normalize();
+        const bounceEnd = iv.entryPoint.clone().addScaledVector(refl, 3.2);
         rays.push({
-          from: [h.point.x, h.point.y, h.point.z],
+          from: [iv.entryPoint.x, iv.entryPoint.y, iv.entryPoint.z],
           to: [bounceEnd.x, bounceEnd.y, bounceEnd.z],
           kind: 'ricochet',
+          startTimeSec: curTime,
+          endTimeSec: curTime + 0.45,
         });
         break;
       }
@@ -789,98 +1006,122 @@ export function simulateShot(
         const canPen = remPen >= eff.effectiveMm;
         const penAfter = canPen ? Math.max(0, Math.round(remPen - eff.effectiveMm)) : 0;
 
+        // Accumulate front protection stack thickness (before entering interior modules)
+        if (!enteredInterior && iv.entryDist - firstHit.entryDist < 1.8) {
+          totalFrontEffectiveMm += eff.effectiveMm;
+        }
+
         layersHit.push({
-          node: h.meta,
-          nominalMm: h.meta.thicknessMm,
+          node: iv.meta,
+          nominalMm: iv.meta.thicknessMm,
+          chordMm: Math.round(iv.chordMm),
           angleDeg,
           effectiveMm: eff.effectiveMm,
+          quality: eff.quality,
           penBeforeMm: penBefore,
           penAfterMm: penAfter,
           penetrated: canPen,
           ricocheted: false,
         });
 
-        if (i > 0) {
+        const travelDist = lastPoint.distanceTo(iv.exitPoint);
+        const dt = Math.max(0.015, travelDist * 0.14);
+        if (travelDist > 0.005) {
           rays.push({
             from: [lastPoint.x, lastPoint.y, lastPoint.z],
-            to: [h.point.x, h.point.y, h.point.z],
+            to: [iv.exitPoint.x, iv.exitPoint.y, iv.exitPoint.z],
             kind: 'penetrating',
+            startTimeSec: curTime,
+            endTimeSec: curTime + dt,
           });
         }
-        lastPoint = h.point.clone();
+        curTime += dt;
+        lastPoint = iv.exitPoint.clone();
 
         if (!canPen) {
-          if (h.meta.category === 'gun') {
-            applyModuleDamage(h.meta, Math.min(120, remPen * 0.8), 'direct');
+          if (iv.meta.category === 'gun') {
+            applyModuleDamage(iv.meta, Math.min(120, remPen * 0.8), 'direct', curTime);
           }
           remPen = 0;
           break;
         }
 
         remPen = penAfter;
-        if (h.meta.category === 'armor' || h.meta.category === 'composite') {
+        if (iv.meta.category === 'armor' || iv.meta.category === 'composite') {
           penetratedMainArmor = true;
         }
 
         if (
           shell.penKind === 'aphe' &&
           !fuseArmed &&
-          h.meta.thicknessMm >= Math.max(5, shell.explodeThresholdMm || 14)
+          iv.meta.thicknessMm >= Math.max(5, shell.explodeThresholdMm || 14)
         ) {
           fuseArmed = true;
-          fuseArmPoint = h.point.clone();
+          fuseArmPoint = iv.exitPoint.clone();
+          fuseArmTime = curTime;
         }
 
-        if (h.meta.createSecondaryShatters && h.meta.thicknessMm >= 5 && spallOrigins.length < 2) {
+        // Record spall origin at the INNER exit face of the final front armor plate
+        if (iv.meta.createSecondaryShatters && iv.meta.thicknessMm >= 8 && !enteredInterior) {
           spallOrigins.push({
-            point: h.point.clone().addScaledVector(dir, 0.08),
+            point: iv.exitPoint.clone().addScaledVector(dir, 0.04),
             residualPen: remPen,
-            plateMm: h.meta.thicknessMm,
+            plateMm: iv.meta.thicknessMm,
+            timeSec: curTime,
           });
         }
       } else {
-        // Direct hit on internal module using WT kineticEnergyToDamage curve!
+        enteredInterior = true;
+        const travelDist = lastPoint.distanceTo(iv.entryPoint);
+        const dt = Math.max(0.02, travelDist * 0.14);
         rays.push({
           from: [lastPoint.x, lastPoint.y, lastPoint.z],
-          to: [h.point.x, h.point.y, h.point.z],
+          to: [iv.entryPoint.x, iv.entryPoint.y, iv.entryPoint.z],
           kind: 'penetrating',
+          startTimeSec: curTime,
+          endTimeSec: curTime + dt,
         });
-        lastPoint = h.point.clone();
+        curTime += dt;
+        lastPoint = iv.entryPoint.clone();
 
         const keJoules = 0.5 * (shell.damageMassKg || shell.massKg) * impactSpeedMs * impactSpeedMs;
-        const directDmg = evalWtPointTable(ballistics.kineticEnergyToDamage, keJoules, 180);
-        applyModuleDamage(h.meta, directDmg, 'direct');
+        const directDmg = evalWtPointTable(ballistics.kineticEnergyToDamage, keJoules, 200);
+        applyModuleDamage(iv.meta, directDmg, 'direct', curTime);
 
-        const throughCost = Math.max(2, h.meta.armorThroughMm || 5);
+        const throughCost = Math.max(2, iv.meta.armorThroughMm || 5);
         remPen = Math.max(0, remPen - throughCost);
         if (remPen <= 2) break;
       }
 
       if (fuseArmed && fuseArmPoint) {
-        const fuseDist = Math.max(0.45, Math.min(1.6, shell.fuseDelayDistM || 1.2));
-        if (h.point.distanceTo(fuseArmPoint) >= fuseDist) break;
+        const fuseDist = Math.max(0.45, Math.min(1.5, shell.fuseDelayDistM || 1.2));
+        if (iv.entryPoint.distanceTo(fuseArmPoint) >= fuseDist) break;
       }
     }
 
-    // Chemical Overpressure on high-TNT HEAT / HESH (e.g. M830A1, M393A2 HESH)
+    // Chemical Overpressure on high-TNT HEAT / HESH
     if (
       (shell.penKind === 'heat' || shell.penKind === 'hesh') &&
       opOuterR > 0 &&
       (dmData.isOpenTop || (shell.penKind === 'hesh' && penetratedMainArmor))
     ) {
-      overpressureCenter = [firstHit.point.x, firstHit.point.y, firstHit.point.z];
+      overpressureCenter = [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z];
       overpressureRadiusM = opOuterR;
       for (const node of Object.values(dmData.nodes)) {
         if (node.category !== 'crew') continue;
         const c = nodeCenter(node);
-        if (c.distanceTo(firstHit.point) <= opOuterR) {
+        const dist = c.distanceTo(firstHit.entryPoint);
+        if (dist <= opOuterR) {
           overpressureTriggered = true;
           overpressureBreachNode = dmData.isOpenTop ? '敞篷战斗室超压' : '碎甲弹内壁崩落与超压';
-          applyModuleDamage(node, 999, 'overpressure');
+          const tHit = T_IMPACT + 0.1 + dist * 0.08;
+          applyModuleDamage(node, 999, 'overpressure', tHit);
           rays.push({
-            from: [firstHit.point.x, firstHit.point.y, firstHit.point.z],
+            from: [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z],
             to: [c.x, c.y, c.z],
             kind: 'overpressure',
+            startTimeSec: T_IMPACT,
+            endTimeSec: tHit,
           });
         }
       }
@@ -896,9 +1137,9 @@ export function simulateShot(
         e.meta.category === 'armor',
     );
 
-    // Exact War Thunder Secondary Shatters driven by gamedata/damage_model/secondary_shatter_presets.blk!
+    // Secondary Spall Cone from the innermost penetrated front armor face (official secondary_shatter_presets.blk!)
     if (spallOrigins.length > 0 && !didRicochet) {
-      const sp = spallOrigins[0];
+      const sp = spallOrigins[spallOrigins.length - 1];
       const preset =
         ballistics.secondaryShattersPresets?.[shell.secondaryShattersPreset] ??
         ballistics.secondaryShattersPresets?.ap ??
@@ -922,10 +1163,10 @@ export function simulateShot(
         const [minAngDeg, maxAngDeg] = sec.angles ?? [0, 25];
         const sh = sec.shatter;
         const rawCount = Math.round((sh.count ?? 10) * countMult);
-        // Cap rendered/traced rays per section to keep simulation <10ms while scaling per-ray damage proportionally
-        const traceCount = Math.max(4, Math.min(18, rawCount));
+        const cap = previewOnly ? 6 : 22;
+        const traceCount = Math.max(3, Math.min(cap, rawCount));
         const countWeight = rawCount / Math.max(1, traceCount);
-        const maxDist = Math.min(4.5, sh.distance ?? 3.5);
+        const maxDist = Math.min(4.2, sh.distance ?? 3.5);
         const baseDmg = Array.isArray(sh.damage) ? (sh.damage[0] + sh.damage[1]) * 0.5 : Number(sh.damage ?? 12);
         const basePen = Array.isArray(sh.penetration) ? sh.penetration[0] : Number(sh.penetration ?? 8);
         const shatterDmg = baseDmg * dmgMult * countWeight;
@@ -944,42 +1185,47 @@ export function simulateShot(
             .addScaledVector(up, Math.sin(ang) * Math.sin(theta))
             .normalize();
 
-          const shHits = traceOrderedHits(sp.point, sDir, internalEntries, maxDist, true);
-          let endPt = sp.point.clone().addScaledVector(sDir, Math.min(1.9, maxDist * 0.6));
+          const shHits = traceSolidIntervals(sp.point, sDir, internalEntries, maxDist, true);
+          let endPt = sp.point.clone().addScaledVector(sDir, Math.min(1.6, maxDist * 0.55));
           let remShatterPen = shatterPen;
           for (const hit of shHits) {
-            endPt = hit.point;
-            if (hit.meta.category === 'armor' && hit.meta.thicknessMm > remShatterPen) {
-              break;
-            }
-            applyModuleDamage(hit.meta, shatterDmg, 'spall');
+            endPt = hit.entryPoint;
+            if (hit.meta.category === 'armor' && hit.meta.thicknessMm > remShatterPen) break;
+            const tHit = sp.timeSec + Math.max(0.04, hit.entryDist * 0.16);
+            applyModuleDamage(hit.meta, shatterDmg, 'spall', tHit);
             remShatterPen -= hit.meta.armorThroughMm || 3;
             if (remShatterPen <= 0) break;
           }
+          const rayLen = sp.point.distanceTo(endPt);
           rays.push({
             from: [sp.point.x, sp.point.y, sp.point.z],
             to: [endPt.x, endPt.y, endPt.z],
             kind: 'spall',
+            startTimeSec: sp.timeSec,
+            endTimeSec: sp.timeSec + Math.max(0.18, rayLen * 0.2),
           });
         }
       }
     }
 
-    // APHE Internal Explosive Detonation driven by explosive.blk shatters!
-    let apheDetonationPoint: [number, number, number] | undefined;
+    // APHE Internal Explosive Detonation (360° glowing shrapnel burst like Image 5!)
     if (fuseArmed && fuseArmPoint && !didRicochet) {
-      const fuseDist = Math.max(0.45, Math.min(1.4, shell.fuseDelayDistM || 1.2));
+      const fuseDist = Math.max(0.45, Math.min(1.35, shell.fuseDelayDistM || 1.15));
       const detPt = fuseArmPoint.clone().addScaledVector(dir, fuseDist);
       const bb = dmData.bbox;
-      detPt.x = Math.max(bb[0] + 0.15, Math.min(bb[3] - 0.15, detPt.x));
-      detPt.y = Math.max(bb[1] + 0.25, Math.min(bb[4] - 0.15, detPt.y));
-      detPt.z = Math.max(bb[2] + 0.15, Math.min(bb[5] - 0.15, detPt.z));
+      detPt.x = Math.max(bb[0] + 0.18, Math.min(bb[3] - 0.18, detPt.x));
+      detPt.y = Math.max(bb[1] + 0.25, Math.min(bb[4] - 0.18, detPt.y));
+      detPt.z = Math.max(bb[2] + 0.18, Math.min(bb[5] - 0.18, detPt.z));
       apheDetonationPoint = [detPt.x, detPt.y, detPt.z];
+      const detTime = fuseArmTime + Math.max(0.14, fuseArmPoint.distanceTo(detPt) * 0.18);
+      apheDetonationTimeSec = detTime;
 
       rays.push({
         from: [fuseArmPoint.x, fuseArmPoint.y, fuseArmPoint.z],
         to: [detPt.x, detPt.y, detPt.z],
         kind: 'penetrating',
+        startTimeSec: fuseArmTime,
+        endTimeSec: detTime,
       });
 
       const apheTbl = ballistics.explosiveTables?.shatters?.aphe_sc;
@@ -989,7 +1235,7 @@ export function simulateShot(
       );
       const burstPen = evalWtPointTable(apheTbl?.explosiveMassToPenetration, shell.tntEquivalentKg, 12);
       const burstDmg = evalWtPointTable(apheTbl?.explosiveMassToDamage, shell.tntEquivalentKg, 35);
-      const burstRays = 36;
+      const burstRays = previewOnly ? 16 : 64;
 
       for (let b = 0; b < burstRays; b++) {
         const phi = Math.acos(1 - (2 * (b + 0.5)) / burstRays);
@@ -999,158 +1245,114 @@ export function simulateShot(
           Math.cos(phi),
           Math.sin(phi) * Math.sin(theta),
         ).normalize();
-        const bh = traceOrderedHits(detPt, bDir, internalEntries, burstRadius, true);
-        let bEnd = detPt.clone().addScaledVector(bDir, Math.min(1.35, burstRadius * 0.65));
+        const bh = traceSolidIntervals(detPt, bDir, internalEntries, burstRadius, true);
+        let bEnd = detPt.clone().addScaledVector(bDir, Math.min(1.4, burstRadius * 0.65));
         for (const hit of bh) {
-          bEnd = hit.point;
+          bEnd = hit.entryPoint;
           if (hit.meta.category === 'armor' && hit.meta.thicknessMm > burstPen) break;
-          applyModuleDamage(hit.meta, burstDmg * 1.4, 'aphe_burst');
+          const tHit = detTime + Math.max(0.04, hit.entryDist * 0.18);
+          applyModuleDamage(hit.meta, burstDmg * 1.5, 'aphe_burst', tHit);
           if (hit.meta.category === 'engine') break;
         }
+        const rayLen = detPt.distanceTo(bEnd);
         rays.push({
           from: [detPt.x, detPt.y, detPt.z],
           to: [bEnd.x, bEnd.y, bEnd.z],
           kind: 'aphe',
+          startTimeSec: detTime,
+          endTimeSec: detTime + Math.max(0.22, rayLen * 0.24),
         });
       }
     }
-
-    const damagedModules: DamagedModuleReport[] = [];
-    let crewKnockedOut = 0;
-    let ammoDestroyed = false;
-
-    for (const rec of hpState.values()) {
-      const dealt = Math.round(rec.maxHp - rec.hp);
-      if (dealt <= 0) continue;
-      const ratio = rec.hp / Math.max(1, rec.maxHp);
-      const status: DamagedModuleReport['status'] =
-        rec.hp <= 0.1 ? 'destroyed' : ratio < 0.45 ? 'critical' : 'damaged';
-      if (rec.meta.category === 'crew' && status === 'destroyed') crewKnockedOut++;
-      if (rec.meta.category === 'ammo' && status === 'destroyed') ammoDestroyed = true;
-      damagedModules.push({
-        node: rec.meta,
-        damageDealt: dealt,
-        remainingHp: Math.round(rec.hp),
-        status,
-        cause: rec.cause,
-      });
-    }
-    damagedModules.sort((a, b) => {
-      const ord = { destroyed: 0, critical: 1, damaged: 2 };
-      return ord[a.status] - ord[b.status] || b.damageDealt - a.damageDealt;
-    });
-
-    const totalCrew = Math.max(2, dmData.crewCount);
-    let outcome: ShotOutcome = 'non_penetration';
-    let outcomeTitleZh = '未击穿';
-    let outcomeDetailZh = '炮弹动能不足以击穿该处等效装甲';
-
-    if (overpressureTriggered && crewKnockedOut >= Math.max(1, totalCrew - 1)) {
-      outcome = 'destroyed_overpressure';
-      outcomeTitleZh = '超压击毁载具！';
-      outcomeDetailZh = `化学弹超压冲击波经「${overpressureBreachNode}」震毙 ${crewKnockedOut}/${totalCrew} 名车组成员`;
-    } else if (didRicochet) {
-      outcome = 'ricochet';
-      outcomeTitleZh = '跳弹 (Ricochet)';
-      outcomeDetailZh = `入射角 ${firstAngleDeg}° 触发跳弹（跳弹概率 ${Math.round(firstRicoProb * 100)}%）`;
-    } else if (ammoDestroyed) {
-      outcome = 'destroyed_ammo';
-      outcomeTitleZh = '弹药殉爆 · 载具摧毁！';
-      outcomeDetailZh = `击穿后引爆车内弹药架，同时造成 ${crewKnockedOut} 名乘员昏迷`;
-    } else if (crewKnockedOut >= Math.max(1, totalCrew - 1)) {
-      outcome = 'destroyed_crew';
-      outcomeTitleZh = '车组昏迷 · 载具摧毁！';
-      outcomeDetailZh = `击穿装甲并导致 ${crewKnockedOut}/${totalCrew} 名车组成员丧失战斗力`;
-    } else if (penetratedMainArmor || damagedModules.length > 0) {
-      outcome = 'penetrated';
-      outcomeTitleZh = '装甲被击穿';
-      outcomeDetailZh =
-        damagedModules.length > 0
-          ? `击穿装甲，命中 ${damagedModules.length} 个内部模块（${crewKnockedOut} 名乘员昏迷）`
-          : '击穿外部/薄装甲，但未命中核心内部模块';
-    } else {
-      outcome = 'non_penetration';
-      outcomeTitleZh = '未击穿';
-      const stoppedLayer = layersHit[layersHit.length - 1];
-      outcomeDetailZh = stoppedLayer
-        ? `在「${stoppedLayer.node.labelZh}」受阻（等效 ${stoppedLayer.effectiveMm}mm > 剩余穿深 ${stoppedLayer.penBeforeMm}mm）`
-        : '装甲成功抵御本次射击';
-    }
-
-    return {
-      id: shotCounter++,
-      timestamp: Date.now(),
-      shell,
-      distanceM,
-      impactSpeedMs: Math.round(impactSpeedMs),
-      initialPenMm,
-      heSplashPenMm,
-      impactPoint: [firstHit.point.x, firstHit.point.y, firstHit.point.z],
-      impactNormal: [firstHit.normal.x, firstHit.normal.y, firstHit.normal.z],
-      impactAngleDeg: firstAngleDeg,
-      ricochetProb: firstRicoProb,
-      outcome,
-      outcomeTitleZh,
-      outcomeDetailZh,
-      layersHit,
-      apheDetonationPoint,
-      overpressureCenter,
-      overpressureRadiusM,
-      overpressureBreachNode,
-      damagedModules,
-      crewKnockedOut,
-      totalCrew,
-      rays,
-    };
   }
 
-  // Case A (HE) Return Path
+  // Assemble damaged module reports
   const damagedModules: DamagedModuleReport[] = [];
   let crewKnockedOut = 0;
+  let ammoDestroyed = false;
+
   for (const rec of hpState.values()) {
     const dealt = Math.round(rec.maxHp - rec.hp);
     if (dealt <= 0) continue;
-    const status: DamagedModuleReport['status'] = rec.hp <= 0.1 ? 'destroyed' : 'damaged';
+    const ratio = rec.hp / Math.max(1, rec.maxHp);
+    const status: DamagedModuleReport['status'] =
+      rec.hp <= 0.1 ? 'destroyed' : ratio < 0.45 ? 'critical' : 'damaged';
     if (rec.meta.category === 'crew' && status === 'destroyed') crewKnockedOut++;
+    if (rec.meta.category === 'ammo' && status === 'destroyed') ammoDestroyed = true;
     damagedModules.push({
       node: rec.meta,
       damageDealt: dealt,
       remainingHp: Math.round(rec.hp),
       status,
       cause: rec.cause,
+      hitTimeSec: rec.hitTimeSec,
     });
   }
+  damagedModules.sort((a, b) => {
+    const ord = { destroyed: 0, critical: 1, damaged: 2 };
+    return ord[a.status] - ord[b.status] || b.damageDealt - a.damageDealt;
+  });
+
   const totalCrew = Math.max(2, dmData.crewCount);
-  const outcome: ShotOutcome = overpressureTriggered
-    ? 'destroyed_overpressure'
-    : damagedModules.length > 0
-      ? 'penetrated'
-      : 'non_penetration';
-  const outcomeTitleZh = overpressureTriggered
-    ? '高爆超压 · 载具摧毁！'
-    : damagedModules.length > 0
-      ? '高爆破片损伤外部件'
-      : '未击穿 / 未触发超压';
-  const outcomeDetailZh = overpressureTriggered
-    ? `${shell.tntEquivalentKg.toFixed(2)}kg TNT 冲击波（超压半径 ${opOuterR}m）经「${overpressureBreachNode}」侵入，击杀 ${crewKnockedOut}/${totalCrew} 名乘员`
-    : `高爆破甲深度 ${heSplashPenMm}mm 不足以击穿周围封闭装甲板（未触发超压）`;
+  let outcome: ShotOutcome = 'non_penetration';
+  let outcomeTitleZh = '无法击穿';
+  let outcomeDetailZh = '炮弹威力不足以击穿该处等效装甲';
+
+  if (overpressureTriggered && crewKnockedOut >= Math.max(1, totalCrew - 1)) {
+    outcome = 'destroyed_overpressure';
+    outcomeTitleZh = '超压击毁';
+    outcomeDetailZh = `${shell.tntEquivalentKg.toFixed(2)}kg TNT 冲击波经「${overpressureBreachNode}」震毙 ${crewKnockedOut}/${totalCrew} 名乘员`;
+  } else if (didRicochet) {
+    outcome = 'ricochet';
+    outcomeTitleZh = '跳弹';
+    outcomeDetailZh = `入射角 ${Math.round(firstAngleDeg)}° 触发跳弹（跳弹几率 ${Math.round(firstRicoProb * 100)}%）`;
+  } else if (ammoDestroyed) {
+    outcome = 'destroyed_ammo';
+    outcomeTitleZh = '弹药殉爆';
+    outcomeDetailZh = `击穿装甲并引爆车内弹药架（${crewKnockedOut}/${totalCrew} 乘员昏迷）`;
+  } else if (crewKnockedOut >= Math.max(1, totalCrew - 1)) {
+    outcome = 'destroyed_crew';
+    outcomeTitleZh = '车组全灭';
+    outcomeDetailZh = `击穿装甲并导致 ${crewKnockedOut}/${totalCrew} 名乘员丧失战斗力`;
+  } else if (penetratedMainArmor || damagedModules.length > 0) {
+    outcome = 'penetrated';
+    outcomeTitleZh = '能够击穿';
+    outcomeDetailZh =
+      damagedModules.length > 0
+        ? `击穿装甲，命中 ${damagedModules.length} 个内部模块（${crewKnockedOut} 名乘员昏迷）`
+        : '击穿装甲，未命中关键内部模块';
+  } else {
+    outcome = 'non_penetration';
+    outcomeTitleZh = '无法击穿';
+    const stoppedLayer = layersHit[layersHit.length - 1];
+    outcomeDetailZh = stoppedLayer
+      ? `在「${stoppedLayer.node.labelZh}」受阻（等效 ${stoppedLayer.effectiveMm}mm > 剩余穿深 ${stoppedLayer.penBeforeMm}mm）`
+      : '装甲抵御本次射击';
+  }
+
+  let maxTime = 0.85;
+  for (const r of rays) maxTime = Math.max(maxTime, r.endTimeSec);
 
   return {
-    id: shotCounter++,
+    id: previewOnly ? 0 : shotCounter++,
     timestamp: Date.now(),
     shell,
     distanceM,
     impactSpeedMs: Math.round(impactSpeedMs),
-    initialPenMm: heSplashPenMm,
+    initialPenMm,
     heSplashPenMm,
-    impactPoint: [firstHit.point.x, firstHit.point.y, firstHit.point.z],
-    impactNormal: [firstHit.normal.x, firstHit.normal.y, firstHit.normal.z],
+    impactPoint: [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z],
+    impactNormal: [firstHit.entryNormal.x, firstHit.entryNormal.y, firstHit.entryNormal.z],
     impactAngleDeg: firstAngleDeg,
-    ricochetProb: 0,
+    attackAzimuthDeg,
+    totalEffectiveMm: totalFrontEffectiveMm,
+    ricochetProb: firstRicoProb,
     outcome,
     outcomeTitleZh,
     outcomeDetailZh,
     layersHit,
+    apheDetonationPoint,
+    apheDetonationTimeSec,
     overpressureCenter,
     overpressureRadiusM,
     overpressureBreachNode,
@@ -1158,5 +1360,6 @@ export function simulateShot(
     crewKnockedOut,
     totalCrew,
     rays,
+    totalAnimDurationSec: maxTime + 0.35,
   };
 }

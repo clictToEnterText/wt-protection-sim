@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type {
   BallisticsData,
+  DamagedModuleReport,
   DmNodeMeta,
   HoverInfo,
   ShellData,
@@ -23,6 +24,95 @@ export interface SceneCallbacks {
   onShot: (result: ShotSimulationResult) => void;
 }
 
+/**
+ * War Thunder Destroyed Module / Crew Shader:
+ * Pitch-black interior core with intense glowing red Fresnel rim outline (黑底红边, matching Image 5!).
+ */
+function createDestroyedBlackRedRimMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uCoreColor: { value: new THREE.Color(0x050608) },
+      uRimColor: { value: new THREE.Color(0xff2626) },
+      uRimPower: { value: 1.75 },
+      uRimIntensity: { value: 2.4 },
+    },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+      void main() {
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDir = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uCoreColor;
+      uniform vec3 uRimColor;
+      uniform float uRimPower;
+      uniform float uRimIntensity;
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+      void main() {
+        float ndotv = abs(dot(normalize(vNormalW), normalize(vViewDir)));
+        float rim = pow(clamp(1.0 - ndotv, 0.0, 1.0), uRimPower);
+        vec3 col = mix(uCoreColor, uRimColor * uRimIntensity, clamp(rim * 1.25, 0.0, 1.0));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    side: THREE.DoubleSide,
+  });
+}
+
+/**
+ * War Thunder Ghost X-Ray Hull Shader:
+ * Translucent dark slate hull with crisp light-blue/white Fresnel edge outline (matching Images 2 & 5!).
+ */
+function createGhostHullMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uFillColor: { value: new THREE.Color(0x233447) },
+      uEdgeColor: { value: new THREE.Color(0xaed9ff) },
+    },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+      void main() {
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDir = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uFillColor;
+      uniform vec3 uEdgeColor;
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+      void main() {
+        float ndotv = abs(dot(normalize(vNormalW), normalize(vViewDir)));
+        float edge = pow(clamp(1.0 - ndotv, 0.0, 1.0), 2.1);
+        vec3 col = mix(uFillColor, uEdgeColor, edge);
+        float alpha = mix(0.11, 0.58, edge);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+}
+
+interface AnimatedRayItem {
+  kind: ShotSimulationResult['rays'][number]['kind'];
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+  startTime: number;
+  endTime: number;
+  line: THREE.Line;
+  headMesh?: THREE.Mesh;
+}
+
 export class ProtectionScene {
   private container: HTMLElement;
   private renderer: THREE.WebGLRenderer;
@@ -32,7 +122,6 @@ export class ProtectionScene {
   private loader = new GLTFLoader();
   private callbacks: SceneCallbacks;
 
-  // Groups for the loaded vehicle
   private vehicleRoot = new THREE.Group();
   private visualGroup: THREE.Group | null = null;
   private xrayGroup: THREE.Group | null = null;
@@ -42,25 +131,50 @@ export class ProtectionScene {
 
   private collisionEntries: RaycastMeshEntry[] = [];
   private collisionMeshMap = new Map<string, THREE.Mesh>();
+  private xrayMeshByBaseName = new Map<string, THREE.Mesh[]>();
+
   private dmData: VehicleDmData | null = null;
   private ballistics: BallisticsData | null = null;
   private currentShell: ShellData | null = null;
   private distanceM = 500;
   private viewMode: ViewMode = 'analysis';
   private hideExternalArmor = false;
-  private showInternalXray = true;
+  private includeCameraPitch = false;
+  private showingHitReplay = false;
+
+  // Shared materials
+  private ghostHullMat = createGhostHullMaterial();
+  private destroyedMat = createDestroyedBlackRedRimMaterial();
+  private criticalMat = new THREE.MeshStandardMaterial({
+    color: 0xe52521,
+    emissive: 0x7f1111,
+    emissiveIntensity: 0.45,
+    roughness: 0.42,
+    metalness: 0.2,
+    side: THREE.DoubleSide,
+  });
+  private damagedMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    emissive: 0x854d0e,
+    emissiveIntensity: 0.38,
+    roughness: 0.42,
+    metalness: 0.2,
+    side: THREE.DoubleSide,
+  });
 
   private hoveredMesh: THREE.Mesh | null = null;
-  private damagedHighlightNames = new Map<string, 'destroyed' | 'critical' | 'damaged'>();
 
-  // Animated FX state (overpressure shockwave pulse + impact ring)
+  // Animation playback state
+  private activeShot: ShotSimulationResult | null = null;
+  private animStartMs = 0;
+  private animRays: AnimatedRayItem[] = [];
+  private projectileMesh: THREE.Group | null = null;
+  private impactGlowMesh: THREE.Mesh | null = null;
+  private apheCoreMesh: THREE.Mesh | null = null;
   private shockwaveMesh: THREE.Mesh | null = null;
-  private shockwaveMaxRadius = 0;
-  private shockwaveStart = 0;
+  private appliedDamageKeys = new Set<string>();
 
-  // Pointer tracking to distinguish click vs orbit drag
-  private pointerDownPos = { x: 0, y: 0 };
-  private isPointerDown = false;
+  // Pointer & hover state
   private lastHoverTime = 0;
   private animFrameId = 0;
   private disposed = false;
@@ -74,73 +188,85 @@ export class ProtectionScene {
     this.callbacks = callbacks;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0d1218);
-    this.scene.fog = new THREE.FogExp2(0x0d1218, 0.022);
+    // Bright subtle daylight hangar sky-slate backdrop inspired by WT outdoor hangar
+    this.scene.background = new THREE.Color(0x141b24);
+    this.scene.fog = new THREE.FogExp2(0x141b24, 0.018);
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
-    this.camera.position.set(6.2, 3.1, 5.8);
+    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 160);
+    this.camera.position.set(6.4, 2.2, 4.6);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.18;
     container.appendChild(this.renderer.domElement);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
-    this.controls.minDistance = 2.4;
+    this.controls.minDistance = 2.2;
     this.controls.maxDistance = 24;
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.controls.target.set(0.3, 1.35, 0);
 
-    // Hangar lighting
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95);
+    // EXACT USER-REQUESTED MOUSE MAPPING:
+    // Left-click: fire shell (disabled on OrbitControls)
+    // Right-drag: rotate camera
+    // Middle-drag (hold scroll wheel): pan camera
+    // Scroll wheel: zoom
+    this.controls.mouseButtons = {
+      LEFT: null as unknown as THREE.MOUSE,
+      MIDDLE: THREE.MOUSE.PAN,
+      RIGHT: THREE.MOUSE.ROTATE,
+    };
+
+    // Studio outdoor hangar lighting
+    const hemi = new THREE.HemisphereLight(0xe0ecff, 0x2a333f, 1.05);
     this.scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.65);
-    keyLight.position.set(9, 14, 8);
-    this.scene.add(keyLight);
+    const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.85);
+    sunLight.position.set(10, 15, 9);
+    this.scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.75);
-    fillLight.position.set(-10, 6, -9);
+    const fillLight = new THREE.DirectionalLight(0x8ecae6, 0.72);
+    fillLight.position.set(-10, 6, -8);
     this.scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xfbbf24, 0.45);
+    const rimLight = new THREE.DirectionalLight(0xfbbf24, 0.42);
     rimLight.position.set(-4, 5, 11);
     this.scene.add(rimLight);
 
-    // Hangar floor + tactical grid
-    const grid = new THREE.GridHelper(26, 26, 0x334155, 0x1e293b);
-    grid.position.y = -0.01;
-    this.scene.add(grid);
-
-    const floorGeo = new THREE.CircleGeometry(14, 48);
+    // Concrete hangar pad + subtle tactical grid
+    const floorGeo = new THREE.CircleGeometry(16, 48);
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x111720,
-      roughness: 0.92,
-      metalness: 0.1,
+      color: 0x1a212b,
+      roughness: 0.9,
+      metalness: 0.08,
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.02;
     this.scene.add(floor);
 
+    const grid = new THREE.GridHelper(28, 28, 0x334155, 0x202937);
+    grid.position.y = -0.008;
+    this.scene.add(grid);
+
     this.scene.add(this.vehicleRoot);
     this.scene.add(this.fxGroup);
     this.scene.add(this.hoverMarkerGroup);
 
-    // Hover impact reticle
-    const ringGeo = new THREE.RingGeometry(0.055, 0.095, 24);
+    // Subtle 3D surface impact ring (2D crosshair + is rendered in HUD!)
+    const ringGeo = new THREE.RingGeometry(0.035, 0.06, 20);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0x22c55e,
       side: THREE.DoubleSide,
       depthTest: false,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.85,
     });
     this.impactRing = new THREE.Mesh(ringGeo, ringMat);
     this.impactRing.renderOrder = 999;
@@ -149,9 +275,9 @@ export class ProtectionScene {
 
     const lineGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(0, 0.4, 0),
+      new THREE.Vector3(0, 0.3, 0),
     ]);
-    const lineMat = new THREE.LineBasicMaterial({ color: 0xfef08a, depthTest: false });
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xfef08a, depthTest: false, transparent: true, opacity: 0.65 });
     this.normalLine = new THREE.Line(lineGeo, lineMat);
     this.normalLine.renderOrder = 999;
     this.normalLine.visible = false;
@@ -165,10 +291,14 @@ export class ProtectionScene {
     const dom = this.renderer.domElement;
     dom.addEventListener('pointermove', this.onPointerMove);
     dom.addEventListener('pointerdown', this.onPointerDown);
-    dom.addEventListener('pointerup', this.onPointerUp);
     dom.addEventListener('pointerleave', this.onPointerLeave);
+    dom.addEventListener('contextmenu', this.onContextMenu);
     window.addEventListener('resize', this.onResize);
   }
+
+  private onContextMenu = (ev: MouseEvent) => {
+    ev.preventDefault();
+  };
 
   private onResize = () => {
     const w = this.container.clientWidth || window.innerWidth;
@@ -194,38 +324,57 @@ export class ProtectionScene {
     return this.collisionEntries.filter((e) => !e.meta.hidableInViewer && e.meta.category !== 'external');
   }
 
-  private onPointerDown = (ev: PointerEvent) => {
-    if (ev.button !== 0) return;
-    this.isPointerDown = true;
-    this.pointerDownPos = { x: ev.clientX, y: ev.clientY };
-  };
+  /**
+   * Compute firing ray:
+   * - First raycast from camera through mouse cursor to locate exact target point P on vehicle.
+   * - When `includeCameraPitch` is false (WT default, matching Images 1 & 3!), fire horizontally
+   *   along camera's XZ azimuth toward P (so M1A2 UFP is hit at true horizontal 83° -> 100% ricochet,
+   *   and M1A2 LFP is hit at ~40-42° -> ~382mm equivalent!).
+   * - When `includeCameraPitch` is true, fire along the exact 3D camera ray.
+   */
+  private getShotRayFromEvent(ev: PointerEvent): { origin: THREE.Vector3; dir: THREE.Vector3 } | null {
+    const camRay = this.getRayFromEvent(ev);
+    if (this.includeCameraPitch) return camRay;
 
-  private onPointerUp = (ev: PointerEvent) => {
-    if (ev.button !== 0 || !this.isPointerDown) return;
-    this.isPointerDown = false;
-    const dx = ev.clientX - this.pointerDownPos.x;
-    const dy = ev.clientY - this.pointerDownPos.y;
-    // Only fire on crisp click (drag distance < 5px)
-    if (Math.hypot(dx, dy) < 5 && this.dmData && this.ballistics && this.currentShell) {
-      const { origin, dir } = this.getRayFromEvent(ev);
-      const res = simulateShot(
-        origin,
-        dir,
-        this.getActiveEntries(),
-        this.dmData,
-        this.currentShell,
-        this.distanceM,
-        this.ballistics,
-      );
-      if (res) {
-        this.renderShotFX(res);
-        this.callbacks.onShot(res);
-      }
+    const entries = this.getActiveEntries();
+    const meshes = entries.filter((e) => e.meta.category !== 'helper').map((e) => e.mesh);
+    const rc = new THREE.Raycaster(camRay.origin, camRay.dir, 0.01, 50);
+    const hits = rc.intersectObjects(meshes, false);
+    if (hits.length === 0) return null;
+
+    const hitPt = hits[0].point;
+    const horizDir = new THREE.Vector3(camRay.dir.x, 0, camRay.dir.z);
+    if (horizDir.lengthSq() < 1e-4) {
+      return camRay; // looking straight down from top
+    }
+    horizDir.normalize();
+    const shotOrigin = hitPt.clone().addScaledVector(horizDir, -10.0);
+    return { origin: shotOrigin, dir: horizDir };
+  }
+
+  private onPointerDown = (ev: PointerEvent) => {
+    // Left click = immediate shot simulation & slow-mo penetration replay!
+    if (ev.button !== 0) return;
+    if (!this.dmData || !this.ballistics || !this.currentShell) return;
+    const ray = this.getShotRayFromEvent(ev);
+    if (!ray) return;
+    const res = simulateShot(
+      ray.origin,
+      ray.dir,
+      this.getActiveEntries(),
+      this.dmData,
+      this.currentShell,
+      this.distanceM,
+      this.ballistics,
+      false,
+    );
+    if (res) {
+      this.startShotReplay(res);
+      this.callbacks.onShot(res);
     }
   };
 
   private onPointerLeave = () => {
-    this.isPointerDown = false;
     this.impactRing.visible = false;
     this.normalLine.visible = false;
     this.setHoveredMesh(null);
@@ -233,16 +382,24 @@ export class ProtectionScene {
   };
 
   private onPointerMove = (ev: PointerEvent) => {
-    if (this.isPointerDown) return;
+    // Skip hover raycast while rotating (right button) or panning (middle button)
+    if (ev.buttons & 2 || ev.buttons & 4) return;
     const now = performance.now();
-    if (now - this.lastHoverTime < 22) return;
+    if (now - this.lastHoverTime < 28) return;
     this.lastHoverTime = now;
 
     if (!this.dmData || !this.ballistics || !this.currentShell) return;
-    const { origin, dir } = this.getRayFromEvent(ev);
+    const ray = this.getShotRayFromEvent(ev);
+    if (!ray) {
+      this.impactRing.visible = false;
+      this.normalLine.visible = false;
+      this.setHoveredMesh(null);
+      this.callbacks.onHover(null);
+      return;
+    }
     const info = evaluateHoverPoint(
-      origin,
-      dir,
+      ray.origin,
+      ray.dir,
       this.getActiveEntries(),
       this.dmData,
       this.currentShell,
@@ -260,7 +417,6 @@ export class ProtectionScene {
       return;
     }
 
-    // Update hover reticle color based on penetration prediction
     const p = new THREE.Vector3(...info.worldPoint);
     const n = new THREE.Vector3(...info.worldNormal).normalize();
     this.impactRing.position.copy(p).addScaledVector(n, 0.015);
@@ -268,17 +424,17 @@ export class ProtectionScene {
     const mat = this.impactRing.material as THREE.MeshBasicMaterial;
     const colorMap: Record<HoverInfo['prediction'], number> = {
       penetrate: 0x22c55e,
-      marginal: 0xf59e0b,
-      ricochet: 0x38bdf8,
+      marginal: 0xfacc15,
+      ricochet: 0x94a3b8,
       non_pen: 0xef4444,
       overpressure: 0xf97316,
     };
     mat.color.setHex(colorMap[info.prediction]);
     this.impactRing.visible = true;
 
-    const linePts = [p.clone(), p.clone().addScaledVector(n, 0.35)];
+    const linePts = [p.clone(), p.clone().addScaledVector(n, 0.3)];
     this.normalLine.geometry.setFromPoints(linePts);
-    this.normalLine.visible = true;
+    this.normalLine.visible = this.viewMode === 'armor';
 
     this.setHoveredMesh(this.collisionMeshMap.get(info.primaryNode.name) ?? null);
     this.callbacks.onHover(info);
@@ -291,9 +447,9 @@ export class ProtectionScene {
       if (m.emissive) m.emissive.setHex(0x000000);
     }
     this.hoveredMesh = mesh;
-    if (this.hoveredMesh && (this.viewMode === 'armor' || this.viewMode === 'analysis')) {
+    if (this.hoveredMesh && this.viewMode === 'armor') {
       const m = this.hoveredMesh.material as THREE.MeshStandardMaterial;
-      if (m.emissive) m.emissive.setHex(0x3b2f0b);
+      if (m.emissive) m.emissive.setHex(0x3a2e08);
     }
   }
 
@@ -311,6 +467,9 @@ export class ProtectionScene {
 
   public setViewMode(mode: ViewMode) {
     this.viewMode = mode;
+    if (mode !== 'analysis') {
+      this.showingHitReplay = false;
+    }
     this.applyVisibilityAndMaterials();
   }
 
@@ -319,9 +478,14 @@ export class ProtectionScene {
     this.applyVisibilityAndMaterials();
   }
 
-  public setShowInternalXray(show: boolean) {
-    this.showInternalXray = show;
-    this.applyVisibilityAndMaterials();
+  public setIncludeCameraPitch(include: boolean) {
+    this.includeCameraPitch = include;
+  }
+
+  public replayLastShot() {
+    if (this.activeShot) {
+      this.startShotReplay(this.activeShot);
+    }
   }
 
   public clearShotFX() {
@@ -329,8 +493,15 @@ export class ProtectionScene {
       const c = this.fxGroup.children.pop()!;
       this.fxGroup.remove(c);
     }
+    this.animRays = [];
+    this.projectileMesh = null;
+    this.impactGlowMesh = null;
+    this.apheCoreMesh = null;
     this.shockwaveMesh = null;
-    this.damagedHighlightNames.clear();
+    this.activeShot = null;
+    this.showingHitReplay = false;
+    this.appliedDamageKeys.clear();
+    this.resetXrayModuleColors();
     this.applyVisibilityAndMaterials();
   }
 
@@ -341,7 +512,8 @@ export class ProtectionScene {
     const cy = (bb[1] + bb[4]) * 0.5;
     const cz = (bb[2] + bb[5]) * 0.5;
     this.controls.target.set(cx, cy, cz);
-    this.camera.position.set(cx + 5.8, cy + 1.8, cz + 5.4);
+    // Front 3/4 slightly elevated hangar angle
+    this.camera.position.set(cx + 6.4, cy + 1.15, cz + 4.2);
     this.controls.update();
   }
 
@@ -354,23 +526,76 @@ export class ProtectionScene {
     this.controls.target.set(cx, cy, cz);
     switch (preset) {
       case 'front':
-        this.camera.position.set(cx + 7.4, cy + 0.6, cz);
+        this.camera.position.set(cx + 7.6, cy + 0.15, cz + 0.12);
         break;
       case 'rear':
-        this.camera.position.set(cx - 7.4, cy + 0.8, cz);
+        this.camera.position.set(cx - 7.6, cy + 0.6, cz);
         break;
       case 'side':
-        this.camera.position.set(cx, cy + 0.7, cz + 7.6);
+        this.camera.position.set(cx, cy + 0.6, cz + 7.8);
         break;
       case 'top':
         this.camera.position.set(cx + 1.8, cy + 8.5, cz + 1.8);
         break;
       case 'iso':
       default:
-        this.camera.position.set(cx + 5.8, cy + 1.8, cz + 5.4);
+        this.camera.position.set(cx + 6.4, cy + 1.15, cz + 4.2);
         break;
     }
     this.controls.update();
+  }
+
+  private getBaseName(nodeName: string): string {
+    return nodeName.replace(/_dm$/, '').replace(/_xray$/, '');
+  }
+
+  private resetXrayModuleColors() {
+    if (this.xrayGroup) {
+      this.xrayGroup.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh && o.userData.defaultMat) {
+          (o as THREE.Mesh).material = o.userData.defaultMat;
+        }
+      });
+    }
+    for (const { mesh, meta } of this.collisionEntries) {
+      if (meta.category === 'crew' || meta.category === 'ammo' || meta.category === 'fuel' || meta.category === 'engine' || meta.category === 'module') {
+        if (mesh.userData.defaultColMat) {
+          mesh.material = mesh.userData.defaultColMat;
+        }
+      }
+    }
+  }
+
+  private applyDamageVisualToNode(rep: DamagedModuleReport) {
+    const targetMat =
+      rep.status === 'destroyed'
+        ? this.destroyedMat
+        : rep.status === 'critical'
+          ? this.criticalMat
+          : this.damagedMat;
+
+    const base = this.getBaseName(rep.node.name);
+    // 1. Highlight high-detail X-Ray 3D mesh(es) (crew silhouettes, breech, engine, ammo!)
+    const xrayMeshes = this.xrayMeshByBaseName.get(base);
+    if (xrayMeshes && xrayMeshes.length > 0) {
+      for (const xm of xrayMeshes) {
+        xm.material = targetMat;
+      }
+    } else {
+      // Fallback fuzzy prefix match (e.g. ammo_body_03_dm -> ammo_body_03_xray or fuel_tank_01)
+      for (const [xbase, list] of this.xrayMeshByBaseName.entries()) {
+        if (xbase === base || xbase.startsWith(base + '_') || base.startsWith(xbase + '_')) {
+          for (const xm of list) xm.material = targetMat;
+        }
+      }
+    }
+
+    // 2. Also highlight collision DM mesh if no matching X-Ray mesh exists
+    const colMesh = this.collisionMeshMap.get(rep.node.name);
+    if (colMesh && (!xrayMeshes || xrayMeshes.length === 0)) {
+      colMesh.material = targetMat;
+      colMesh.visible = true;
+    }
   }
 
   public async loadVehicle(dm: VehicleDmData) {
@@ -378,6 +603,7 @@ export class ProtectionScene {
     this.dmData = dm;
     this.collisionEntries = [];
     this.collisionMeshMap.clear();
+    this.xrayMeshByBaseName.clear();
     this.hoveredMesh = null;
 
     while (this.vehicleRoot.children.length > 0) {
@@ -394,23 +620,14 @@ export class ProtectionScene {
       this.loader.loadAsync(`${base}/xray.glb`),
     ]);
 
-    // 1. Visual Outer Model (clean metallic olive/feldgrau/tan hangar paint per nation)
+    // 1. Visual Outer Model (authentic military camo base tone per nation)
     const paintColor =
-      dm.nation === 'germany' ? 0x5c6368 : dm.id.includes('m1a2') ? 0xb59c76 : 0x566347;
+      dm.nation === 'germany' ? 0x5c6469 : dm.id.includes('m1a2') ? 0xb49c73 : 0x5a6849;
     const visMat = new THREE.MeshStandardMaterial({
       color: paintColor,
-      roughness: 0.62,
-      metalness: 0.25,
+      roughness: 0.64,
+      metalness: 0.22,
       side: THREE.DoubleSide,
-    });
-    const visGhostMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      roughness: 0.5,
-      metalness: 0.1,
-      transparent: true,
-      opacity: 0.14,
-      depthWrite: false,
-      side: THREE.FrontSide,
     });
 
     this.visualGroup = visGltf.scene;
@@ -419,46 +636,55 @@ export class ProtectionScene {
         const m = obj as THREE.Mesh;
         m.geometry.computeVertexNormals();
         m.userData.solidMat = visMat;
-        m.userData.ghostMat = visGhostMat;
         m.material = visMat;
       }
     });
     this.vehicleRoot.add(this.visualGroup);
 
-    // 2. X-Ray High-Detail Internal Modules
+    // 2. X-Ray High-Detail Internal Modules (WT muted metallic gray-steel default so damaged Yellow/Red/Black-Red pop!)
     this.xrayGroup = xrGltf.scene;
     this.xrayGroup.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;
         m.geometry.computeVertexNormals();
         const nl = m.name.toLowerCase();
-        let color = 0x64748b;
+        let color = 0x7b8794;
         if (nl.includes('commander') || nl.includes('gunner') || nl.includes('driver') || nl.includes('loader') || nl.includes('machine_gunner')) {
-          color = 0xf59e0b;
+          color = 0x8b95a2; // neutral metallic gray-blue crew until hit (then yellow/red/black-red rim!)
         } else if (nl.includes('ammo')) {
-          color = 0xef4444;
+          color = 0xb8860b; // subtle brass/gold ammo racks
         } else if (nl.includes('engine') || nl.includes('transmission') || nl.includes('radiator')) {
-          color = 0x8b5cf6;
+          color = 0x64748b;
         } else if (nl.includes('fuel')) {
-          color = 0x10b981;
+          color = 0x4b6e5d;
         } else if (nl.includes('composite')) {
-          color = 0x38bdf8;
+          color = 0x3b82f6;
         } else if (nl.includes('breech') || nl.includes('drive_') || nl.includes('optic') || nl.includes('fire_control')) {
-          color = 0x06b6d4;
+          color = 0x7a8694;
         }
-        m.material = new THREE.MeshStandardMaterial({
+        const defMat = new THREE.MeshStandardMaterial({
           color,
-          roughness: 0.4,
-          metalness: 0.3,
-          emissive: color,
-          emissiveIntensity: 0.18,
+          roughness: 0.45,
+          metalness: 0.35,
+          transparent: nl.includes('composite'),
+          opacity: nl.includes('composite') ? 0.35 : 0.96,
           side: THREE.DoubleSide,
         });
+        m.userData.defaultMat = defMat;
+        m.material = defMat;
+
+        const baseKey = this.getBaseName(m.name);
+        let arr = this.xrayMeshByBaseName.get(baseKey);
+        if (!arr) {
+          arr = [];
+          this.xrayMeshByBaseName.set(baseKey, arr);
+        }
+        arr.push(m);
       }
     });
     this.vehicleRoot.add(this.xrayGroup);
 
-    // 3. Collision / DM Meshes (each CollNode retains its exact DM metadata!)
+    // 3. Collision / DM Meshes
     this.collisionGroup = colGltf.scene;
     this.collisionGroup.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
@@ -472,7 +698,7 @@ export class ProtectionScene {
         m.userData.dmMeta = meta;
         this.collisionEntries.push({ mesh: m, meta });
         this.collisionMeshMap.set(meta.name, m);
-        m.material = new THREE.MeshStandardMaterial({
+        const colMat = new THREE.MeshStandardMaterial({
           color: getArmorHeatmapColor(meta.thicknessMm, meta.category),
           roughness: 0.55,
           metalness: 0.15,
@@ -481,6 +707,8 @@ export class ProtectionScene {
           polygonOffsetFactor: 1,
           polygonOffsetUnits: 1,
         });
+        m.userData.defaultColMat = colMat;
+        m.material = colMat;
       }
     });
     this.vehicleRoot.add(this.collisionGroup);
@@ -493,26 +721,30 @@ export class ProtectionScene {
     if (!this.visualGroup || !this.xrayGroup || !this.collisionGroup) return;
 
     const mode = this.viewMode;
+    const isHitXray = mode === 'xray' || (mode === 'analysis' && this.showingHitReplay);
 
-    // Visual outer mesh handling
-    if (mode === 'visual') {
+    // Visual Outer Hull:
+    // - In `visual` or `analysis` BEFORE firing -> clean solid exterior (like Images 1 & 3!)
+    // - In `xray` or `analysis` DURING/AFTER shot replay -> Ghost Hull Fresnel Outline (like Images 2 & 5!)
+    // - In `armor` -> hidden (armor heatmap collision plates shown instead)
+    if (mode === 'visual' || (mode === 'analysis' && !this.showingHitReplay)) {
       this.visualGroup.visible = true;
       this.visualGroup.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = o.userData.solidMat;
       });
-    } else if (mode === 'xray') {
+    } else if (isHitXray) {
       this.visualGroup.visible = true;
       this.visualGroup.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = o.userData.ghostMat;
+        if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = this.ghostHullMat;
       });
     } else {
       this.visualGroup.visible = false;
     }
 
-    // X-Ray high-detail internal modules
-    this.xrayGroup.visible = mode === 'xray' || (mode === 'analysis' && this.showInternalXray);
+    // X-Ray high-detail internal meshes visible in `xray` and Hit-Cam replay!
+    this.xrayGroup.visible = isHitXray;
 
-    // Collision / DM nodes
+    // Collision / DM meshes
     this.collisionGroup.visible = true;
     for (const { mesh, meta } of this.collisionEntries) {
       if (meta.category === 'helper') {
@@ -525,33 +757,9 @@ export class ProtectionScene {
         meta.category === 'composite' ||
         meta.category === 'external' ||
         meta.category === 'gun';
-      const isInternal = !isArmorPlate;
-      const mat = mesh.material as THREE.MeshStandardMaterial;
-
-      if (mode === 'visual') {
-        // Keep collision invisible visually, still raycastable by Three.js Raycaster!
-        mesh.visible = false;
-        continue;
-      }
-
-      if (mode === 'xray') {
-        // Show damaged DM internals brightly; otherwise let xray.glb shine
-        const dmgStatus = this.damagedHighlightNames.get(meta.name);
-        if (dmgStatus) {
-          mesh.visible = true;
-          mat.color.setHex(dmgStatus === 'destroyed' ? 0xef4444 : dmgStatus === 'critical' ? 0xf97316 : 0xfacc15);
-          mat.emissive.setHex(dmgStatus === 'destroyed' ? 0x991b1b : 0x7c2d12);
-          mat.transparent = false;
-          mat.opacity = 1.0;
-          mat.depthWrite = true;
-        } else {
-          mesh.visible = false;
-        }
-        continue;
-      }
 
       if (mode === 'armor') {
-        if (isInternal) {
+        if (!isArmorPlate) {
           mesh.visible = false;
           continue;
         }
@@ -560,145 +768,304 @@ export class ProtectionScene {
           continue;
         }
         mesh.visible = true;
+        const mat = mesh.userData.defaultColMat as THREE.MeshStandardMaterial;
         mat.color.setHex(getArmorHeatmapColor(meta.thicknessMm, meta.category));
-        mat.emissive.setHex(0x000000);
         mat.transparent = false;
         mat.opacity = 1.0;
         mat.depthWrite = true;
+        mesh.material = mat;
         continue;
       }
 
-      // Mode === 'analysis': Translucent armor shell + vivid internal modules & damaged highlights!
-      if (isArmorPlate) {
-        if (this.hideExternalArmor && (meta.hidableInViewer || meta.category === 'external')) {
+      if (isHitXray) {
+        // Keep armor plates hidden visually (Ghost Visual Hull + X-Ray internals shine cleanly!),
+        // except damaged internal DM modules that lack an xray.glb counterpart.
+        if (isArmorPlate) {
           mesh.visible = false;
-          continue;
-        }
-        mesh.visible = true;
-        mat.color.setHex(getArmorHeatmapColor(meta.thicknessMm, meta.category));
-        mat.emissive.setHex(0x000000);
-        mat.transparent = true;
-        mat.opacity = this.showInternalXray ? 0.36 : 0.85;
-        mat.depthWrite = !this.showInternalXray;
-      } else {
-        const dmgStatus = this.damagedHighlightNames.get(meta.name);
-        if (dmgStatus) {
-          mesh.visible = true;
-          mat.color.setHex(dmgStatus === 'destroyed' ? 0xef4444 : dmgStatus === 'critical' ? 0xf97316 : 0xfacc15);
-          mat.emissive.setHex(dmgStatus === 'destroyed' ? 0xb91c1c : 0x9a3412);
-          mat.transparent = false;
-          mat.opacity = 1.0;
-          mat.depthWrite = true;
         } else {
-          mesh.visible = !this.showInternalXray;
-          mat.color.setHex(getInternalModuleColor(meta.category));
-          mat.emissive.setHex(0x000000);
-          mat.transparent = false;
-          mat.opacity = 0.9;
-          mat.depthWrite = true;
+          const base = this.getBaseName(meta.name);
+          const hasXray = this.xrayMeshByBaseName.has(base);
+          mesh.visible = !hasXray && this.appliedDamageKeys.has(meta.name);
         }
+        continue;
       }
+
+      // `visual` or `analysis` (pre-shot): collision meshes are invisible visually, 100% raycastable!
+      mesh.visible = false;
     }
   }
 
-  private renderShotFX(res: ShotSimulationResult) {
-    this.clearShotFX();
-
-    // Highlight damaged DM modules directly inside the 3D tank!
-    for (const dm of res.damagedModules) {
-      this.damagedHighlightNames.set(dm.node.name, dm.status);
+  /**
+   * Build a 3D projectile mesh (fin-stabilized APFSDS dart or full-caliber AP/HE warhead)
+   * that flies in and penetrates/bounces during slow-motion replay!
+   */
+  private createProjectileModel(shell: ShellData): THREE.Group {
+    const g = new THREE.Group();
+    if (shell.penKind === 'apfsds') {
+      const rod = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.018, 0.58, 10),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0xfef08a, emissiveIntensity: 0.65, metalness: 0.85, roughness: 0.2 }),
+      );
+      rod.rotation.x = Math.PI / 2;
+      g.add(rod);
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.016, 0.1, 10),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfde047, emissiveIntensity: 0.9 }),
+      );
+      tip.rotation.x = Math.PI / 2;
+      tip.position.z = 0.34;
+      g.add(tip);
+    } else {
+      const r = Math.max(0.028, Math.min(0.068, shell.caliberMm * 0.00045));
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r, r * 4.2, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xea580c, emissiveIntensity: 0.65, metalness: 0.6, roughness: 0.3 }),
+      );
+      body.rotation.x = Math.PI / 2;
+      g.add(body);
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(r, r * 2.1, 12),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.85 }),
+      );
+      nose.rotation.x = Math.PI / 2;
+      nose.position.z = r * 3.15;
+      g.add(nose);
     }
+    return g;
+  }
+
+  private startShotReplay(res: ShotSimulationResult) {
+    // Clear previous FX objects cleanly
+    while (this.fxGroup.children.length > 0) {
+      const c = this.fxGroup.children.pop()!;
+      this.fxGroup.remove(c);
+    }
+    this.animRays = [];
+    this.appliedDamageKeys.clear();
+    this.resetXrayModuleColors();
+
+    this.activeShot = res;
+    this.showingHitReplay = true;
+    this.animStartMs = performance.now();
     this.applyVisibilityAndMaterials();
 
+    // 1. 3D Projectile Model
+    this.projectileMesh = this.createProjectileModel(res.shell);
+    this.projectileMesh.renderOrder = 995;
+    this.fxGroup.add(this.projectileMesh);
+
+    // 2. Impact Penetration / Ricochet Flash on Armor Face (glowing cyan-green/orange ring like Image 5!)
+    const impColor =
+      res.outcome === 'ricochet'
+        ? 0x7dd3fc
+        : res.outcome === 'non_penetration'
+          ? 0xf87171
+          : 0x22d3ee;
+    this.impactGlowMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.02, 0.14, 24),
+      new THREE.MeshBasicMaterial({
+        color: impColor,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.95,
+        depthTest: false,
+      }),
+    );
+    const impP = new THREE.Vector3(...res.impactPoint);
+    const impN = new THREE.Vector3(...res.impactNormal).normalize();
+    this.impactGlowMesh.position.copy(impP).addScaledVector(impN, 0.02);
+    this.impactGlowMesh.lookAt(impP.clone().add(impN));
+    this.impactGlowMesh.visible = false;
+    this.impactGlowMesh.renderOrder = 985;
+    this.fxGroup.add(this.impactGlowMesh);
+
+    // 3. Animated Rays (incoming tracer, penetrating core, ricochet bounce, flying glowing spall & APHE needles!)
     const colorByKind: Record<ShotSimulationResult['rays'][number]['kind'], number> = {
       incoming: 0xfef08a,
-      penetrating: 0x22c55e,
-      ricochet: 0x38bdf8,
-      spall: 0xf97316,
-      aphe: 0xef4444,
-      overpressure: 0xff5500,
+      penetrating: 0x38bdf8,
+      ricochet: 0x7dd3fc,
+      spall: 0xff8c1a,
+      aphe: 0xffb703,
+      overpressure: 0xff4d00,
     };
 
-    for (const r of res.rays) {
-      const p0 = new THREE.Vector3(...r.from);
-      const p1 = new THREE.Vector3(...r.to);
+    const sparkHeadGeo = new THREE.SphereGeometry(0.016, 6, 6);
+    const sparkHeadMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, depthTest: false });
+    const apheHeadMat = new THREE.MeshBasicMaterial({ color: 0xff5400, depthTest: false });
 
-      if (r.kind === 'incoming' || r.kind === 'penetrating' || r.kind === 'ricochet') {
-        // Thick glowing cylinder beam for primary shell trajectory
-        const dist = p0.distanceTo(p1);
-        if (dist > 0.01) {
-          const cylGeo = new THREE.CylinderGeometry(0.018, 0.018, dist, 8);
-          const cylMat = new THREE.MeshBasicMaterial({
-            color: colorByKind[r.kind],
-            transparent: true,
-            opacity: 0.92,
-            depthTest: false,
-          });
-          const cyl = new THREE.Mesh(cylGeo, cylMat);
-          cyl.position.copy(p0).add(p1).multiplyScalar(0.5);
-          cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
-          cyl.renderOrder = 950;
-          this.fxGroup.add(cyl);
-        }
-      } else {
-        const geo = new THREE.BufferGeometry().setFromPoints([p0, p1]);
-        const mat = new THREE.LineBasicMaterial({
-          color: colorByKind[r.kind],
-          transparent: true,
-          opacity: r.kind === 'overpressure' ? 0.95 : 0.78,
-          depthTest: false,
-        });
-        const line = new THREE.Line(geo, mat);
-        line.renderOrder = 940;
-        this.fxGroup.add(line);
+    for (const r of res.rays) {
+      const from = new THREE.Vector3(...r.from);
+      const to = new THREE.Vector3(...r.to);
+      const geo = new THREE.BufferGeometry().setFromPoints([from.clone(), from.clone()]);
+      const mat = new THREE.LineBasicMaterial({
+        color: colorByKind[r.kind],
+        transparent: true,
+        opacity: r.kind === 'spall' || r.kind === 'aphe' ? 0.92 : 0.95,
+        depthTest: false,
+      });
+      const line = new THREE.Line(geo, mat);
+      line.visible = false;
+      line.renderOrder = r.kind === 'spall' || r.kind === 'aphe' ? 960 : 970;
+      this.fxGroup.add(line);
+
+      let headMesh: THREE.Mesh | undefined;
+      if (r.kind === 'spall' || r.kind === 'aphe') {
+        headMesh = new THREE.Mesh(sparkHeadGeo, r.kind === 'aphe' ? apheHeadMat : sparkHeadMat);
+        headMesh.visible = false;
+        headMesh.renderOrder = 975;
+        this.fxGroup.add(headMesh);
       }
+
+      this.animRays.push({
+        kind: r.kind,
+        from,
+        to,
+        startTime: r.startTimeSec,
+        endTime: r.endTimeSec,
+        line,
+        headMesh,
+      });
     }
 
-    // Impact flash sphere
-    const impMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.085, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a, depthTest: false }),
-    );
-    impMesh.position.set(...res.impactPoint);
-    impMesh.renderOrder = 980;
-    this.fxGroup.add(impMesh);
-
-    // APHE internal explosion core
+    // 4. APHE Internal Detonation Core
     if (res.apheDetonationPoint) {
-      const core = new THREE.Mesh(
-        new THREE.SphereGeometry(0.22, 18, 18),
+      this.apheCoreMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 18, 18),
         new THREE.MeshBasicMaterial({
-          color: 0xff3b00,
+          color: 0xff5a00,
           transparent: true,
-          opacity: 0.8,
+          opacity: 0.85,
           depthTest: false,
         }),
       );
-      core.position.set(...res.apheDetonationPoint);
-      core.renderOrder = 970;
-      this.fxGroup.add(core);
+      this.apheCoreMesh.position.set(...res.apheDetonationPoint);
+      this.apheCoreMesh.visible = false;
+      this.apheCoreMesh.renderOrder = 980;
+      this.fxGroup.add(this.apheCoreMesh);
+    } else {
+      this.apheCoreMesh = null;
     }
 
-    // Chemical Overpressure expanding shockwave sphere!
+    // 5. Overpressure Shockwave Sphere
     if (res.overpressureCenter && res.overpressureRadiusM && res.overpressureRadiusM > 0) {
-      const sw = new THREE.Mesh(
+      this.shockwaveMesh = new THREE.Mesh(
         new THREE.SphereGeometry(1, 28, 20),
         new THREE.MeshBasicMaterial({
           color: 0xff5a1f,
           transparent: true,
-          opacity: 0.24,
-          wireframe: false,
+          opacity: 0.28,
           side: THREE.DoubleSide,
           depthWrite: false,
         }),
       );
-      sw.position.set(...res.overpressureCenter);
-      sw.scale.setScalar(0.2);
-      sw.renderOrder = 920;
-      this.fxGroup.add(sw);
-      this.shockwaveMesh = sw;
-      this.shockwaveMaxRadius = Math.min(4.8, res.overpressureRadiusM);
-      this.shockwaveStart = performance.now();
+      this.shockwaveMesh.position.set(...res.overpressureCenter);
+      this.shockwaveMesh.scale.setScalar(0.05);
+      this.shockwaveMesh.visible = false;
+      this.shockwaveMesh.renderOrder = 920;
+      this.fxGroup.add(this.shockwaveMesh);
+    } else {
+      this.shockwaveMesh = null;
+    }
+  }
+
+  private updateShotAnimation() {
+    if (!this.activeShot) return;
+    const elapsedSec = (performance.now() - this.animStartMs) / 1000;
+    const shot = this.activeShot;
+    const T_IMPACT = 0.26;
+
+    // 1. Update animated rays (spall streaks shoot outward cleanly in slow motion!)
+    let projPos: THREE.Vector3 | null = null;
+    let projDir: THREE.Vector3 | null = null;
+
+    for (const item of this.animRays) {
+      if (elapsedSec < item.startTime) {
+        item.line.visible = false;
+        if (item.headMesh) item.headMesh.visible = false;
+        continue;
+      }
+      const dur = Math.max(0.02, item.endTime - item.startTime);
+      const u = Math.min(1, (elapsedSec - item.startTime) / dur);
+      const curTip = new THREE.Vector3().lerpVectors(item.from, item.to, u);
+
+      // For spall/APHE streaks: show a glowing streak tail that stretches out and stays visible like Image 2 & 5!
+      let tailStart = item.from;
+      if ((item.kind === 'spall' || item.kind === 'aphe') && u < 1) {
+        tailStart = new THREE.Vector3().lerpVectors(item.from, item.to, Math.max(0, u - 0.55));
+      }
+      item.line.geometry.setFromPoints([tailStart, curTip]);
+      item.line.visible = true;
+
+      if (item.headMesh) {
+        item.headMesh.position.copy(curTip);
+        item.headMesh.visible = true;
+      }
+
+      // Drive 3D projectile position along incoming -> penetrating or ricochet rays
+      if (item.kind === 'incoming' || item.kind === 'penetrating' || item.kind === 'ricochet') {
+        if (elapsedSec >= item.startTime && (elapsedSec <= item.endTime || !projPos)) {
+          projPos = curTip;
+          projDir = item.to.clone().sub(item.from).normalize();
+        }
+      }
+    }
+
+    // Position 3D projectile
+    if (this.projectileMesh) {
+      if (projPos && projDir && (!shot.apheDetonationTimeSec || elapsedSec < shot.apheDetonationTimeSec)) {
+        this.projectileMesh.visible = true;
+        this.projectileMesh.position.copy(projPos);
+        this.projectileMesh.lookAt(projPos.clone().add(projDir));
+      } else {
+        this.projectileMesh.visible = false;
+      }
+    }
+
+    // Impact glow ring on armor face
+    if (this.impactGlowMesh) {
+      this.impactGlowMesh.visible = elapsedSec >= T_IMPACT;
+      if (this.impactGlowMesh.visible) {
+        const pulse = 1 + 0.15 * Math.sin((elapsedSec - T_IMPACT) * 8);
+        this.impactGlowMesh.scale.setScalar(pulse);
+      }
+    }
+
+    // APHE detonation core flash
+    if (this.apheCoreMesh && shot.apheDetonationTimeSec !== undefined) {
+      if (elapsedSec >= shot.apheDetonationTimeSec) {
+        const dt = elapsedSec - shot.apheDetonationTimeSec;
+        this.apheCoreMesh.visible = dt < 0.7;
+        const s = 0.2 + Math.min(1.6, dt * 4.5);
+        this.apheCoreMesh.scale.setScalar(s);
+        const mat = this.apheCoreMesh.material as THREE.MeshBasicMaterial;
+        mat.opacity = Math.max(0, 0.85 * (1 - dt / 0.7));
+      } else {
+        this.apheCoreMesh.visible = false;
+      }
+    }
+
+    // Overpressure shockwave expansion pulse
+    if (this.shockwaveMesh && shot.overpressureRadiusM) {
+      if (elapsedSec >= T_IMPACT) {
+        this.shockwaveMesh.visible = true;
+        const dt = elapsedSec - T_IMPACT;
+        const cycle = (dt % 2.2) / 2.2;
+        const eased = 1 - Math.pow(1 - Math.min(1, cycle * 1.4), 3);
+        const maxR = Math.min(4.8, shot.overpressureRadiusM);
+        this.shockwaveMesh.scale.setScalar(Math.max(0.15, eased * maxR));
+        const mat = this.shockwaveMesh.material as THREE.MeshBasicMaterial;
+        mat.opacity = Math.max(0.05, 0.28 * (1 - cycle * 0.82));
+      } else {
+        this.shockwaveMesh.visible = false;
+      }
+    }
+
+    // Dynamically trigger Yellow / Red / Black-Red-Rim damage on each X-Ray module at its exact hitTimeSec!
+    for (const dm of shot.damagedModules) {
+      if (elapsedSec >= dm.hitTimeSec && !this.appliedDamageKeys.has(dm.node.name)) {
+        this.appliedDamageKeys.add(dm.node.name);
+        this.applyDamageVisualToNode(dm);
+      }
     }
   }
 
@@ -706,18 +1073,7 @@ export class ProtectionScene {
     if (this.disposed) return;
     this.animFrameId = requestAnimationFrame(this.animate);
     this.controls.update();
-
-    // Animate Overpressure shockwave expansion pulse
-    if (this.shockwaveMesh && this.shockwaveMaxRadius > 0) {
-      const elapsed = (performance.now() - this.shockwaveStart) / 1000;
-      const cycle = (elapsed % 2.4) / 2.4; // smooth repeating pulse
-      const eased = 1 - Math.pow(1 - Math.min(1, cycle * 1.4), 3);
-      const r = Math.max(0.15, eased * this.shockwaveMaxRadius);
-      this.shockwaveMesh.scale.setScalar(r);
-      const mat = this.shockwaveMesh.material as THREE.MeshBasicMaterial;
-      mat.opacity = Math.max(0.05, 0.28 * (1 - cycle * 0.8));
-    }
-
+    this.updateShotAnimation();
     this.renderer.render(this.scene, this.camera);
   };
 
@@ -727,8 +1083,8 @@ export class ProtectionScene {
     const dom = this.renderer.domElement;
     dom.removeEventListener('pointermove', this.onPointerMove);
     dom.removeEventListener('pointerdown', this.onPointerDown);
-    dom.removeEventListener('pointerup', this.onPointerUp);
     dom.removeEventListener('pointerleave', this.onPointerLeave);
+    dom.removeEventListener('contextmenu', this.onContextMenu);
     window.removeEventListener('resize', this.onResize);
     this.controls.dispose();
     this.renderer.dispose();
