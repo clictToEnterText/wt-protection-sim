@@ -230,7 +230,7 @@ body,
 /* Vehicle selector pills inside left panel */
 .wt-vehicle-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 4px;
   margin-bottom: 7px;
 }
@@ -1433,6 +1433,35 @@ body,
   border-left: 3px solid #ef4444;
 }
 
+/* 燃油爆炸击毁：醒目火橙红高亮样式 */
+.wt-hit-verdict.destroyed_fuel {
+  background: linear-gradient(135deg, rgba(234, 88, 12, 0.34), rgba(220, 38, 38, 0.28));
+  border: 1px solid rgba(249, 115, 22, 0.68);
+  border-left: 3px solid #fb923c;
+  box-shadow: inset 0 0 14px rgba(249, 115, 22, 0.16);
+}
+
+.wt-hit-verdict-title.destroyed_fuel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #fed7aa;
+}
+
+.wt-fuel-verdict-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(234, 88, 12, 0.42);
+  color: #ffedd5;
+  border: 1px solid rgba(251, 146, 60, 0.85);
+}
+
 /* 防护弹药隔舱泄压起火：醒目琥珀橙色（非击毁级警告） */
 .wt-hit-verdict.ammo_blowout {
   background: rgba(245, 158, 11, 0.22);
@@ -1588,4 +1617,312 @@ body,
 ::-webkit-scrollbar-thumb {
   background: rgba(142, 168, 196, 0.35);
   border-radius: 2px;
+}
+
+/* 串联破甲弹提示条 */
+.wt-shell-tandem-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -1px 0 6px;
+  padding: 4px 7px;
+  background: rgba(234, 88, 12, 0.16);
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.wt-tandem-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(249, 115, 22, 0.28);
+  color: #fed7aa;
+  border: 1px solid rgba(251, 146, 60, 0.72);
+  flex-shrink: 0;
+}
+
+.wt-tandem-desc {
+  color: #fde68a;
+  font-size: 10.5px;
+}
+
+.wt-protmap-elapsed {
+  color: #86efac;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 炮塔与火炮姿态控制卡 */
+.wt-turret-pose-card .wt-angle-body {
+  gap: 7px;
+}
+
+.wt-turret-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.wt-turret-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(51, 65, 85, 0.8);
+  color: #e2e8f0;
+  border: 1px solid rgba(142, 168, 196, 0.34);
+  border-radius: 2px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.wt-turret-reset-btn:hover {
+  background: rgba(71, 95, 122, 0.94);
+  border-color: var(--wt-gold);
+  color: #fff;
+}
+
+.wt-turret-limit-hint {
+  font-size: 10.5px;
+  color: #fdba74;
+  background: rgba(234, 88, 12, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.36);
+  border-radius: 2px;
+  padding: 2px 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-chip-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+/* 爆反击穿消耗保留控制卡 */
+.wt-era-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wt-era-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wt-era-count-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fdba74;
+  background: rgba(234, 88, 12, 0.16);
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.wt-era-reset-btn {
+  margin-bottom: 0;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+/* Hit-Cam 防崩落内衬拦截徽章 */
+.wt-spall-liner-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+  background: rgba(245, 245, 220, 0.12);
+  border: 1px solid rgba(245, 245, 220, 0.42);
+  border-left: 3px solid #f5f5dc;
+  border-radius: 2px;
+  font-size: 11.5px;
+  color: #fefce8;
+}
+
+/* Hit-Cam 爆反作用明细 */
+.wt-era-impacts-wrap {
+  margin-bottom: 8px;
+}
+
+.wt-era-impacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wt-era-impact-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 7px;
+  background: rgba(15, 23, 34, 0.72);
+  border: 1px solid rgba(142, 168, 196, 0.22);
+  border-radius: 2px;
+  font-size: 11.5px;
+}
+
+.wt-era-status-tag {
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.wt-era-status-tag.tandem {
+  background: rgba(234, 88, 12, 0.26);
+  color: #fed7aa;
+  border: 1px solid rgba(251, 146, 60, 0.65);
+}
+
+.wt-era-status-tag.consumed {
+  background: rgba(100, 116, 139, 0.28);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.wt-era-status-tag.fresh {
+  background: rgba(239, 68, 68, 0.24);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+}
+
+.wt-era-status-tag.intact {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.48);
+}
+
+/* Hit-Cam 起火与燃油爆炸分析卡片 */
+.wt-fire-analysis-card {
+  margin-bottom: 8px;
+  padding: 7px 9px;
+  background: rgba(18, 24, 34, 0.85);
+  border: 1px solid rgba(249, 115, 22, 0.42);
+  border-left: 3px solid #fb923c;
+  border-radius: 2px;
+}
+
+.wt-fire-analysis-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fed7aa;
+  margin-bottom: 6px;
+}
+
+.wt-fire-summary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(142, 168, 196, 0.16);
+}
+
+.wt-fire-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-fire-status-badge {
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.wt-fire-status-badge.triggered {
+  background: rgba(249, 115, 22, 0.28);
+  color: #fed7aa;
+  border: 1px solid rgba(251, 146, 60, 0.72);
+}
+
+.wt-fire-status-badge.expl {
+  background: rgba(239, 68, 68, 0.34);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.82);
+}
+
+.wt-fire-status-badge.safe {
+  background: rgba(51, 65, 85, 0.65);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.wt-fire-risk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.wt-fire-risk-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  background: rgba(10, 15, 22, 0.62);
+  border: 1px solid rgba(142, 168, 196, 0.16);
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.wt-fire-risk-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wt-fire-risk-tag {
+  font-size: 10px;
+  color: var(--wt-muted);
+}
+
+.wt-fire-risk-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-fire-risk-pct {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.wt-fire-risk-pct.hot {
+  color: #fdba74;
+}
+
+.wt-fire-risk-pct.expl {
+  color: #fca5a5;
+  font-weight: 700;
 }

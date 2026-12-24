@@ -3,6 +3,7 @@ export type ViewMode = 'visual' | 'armor' | 'xray' | 'analysis';
 export type NodeCategory =
   | 'armor'
   | 'composite'
+  | 'spall_liner'
   | 'external'
   | 'crew'
   | 'ammo'
@@ -11,6 +12,8 @@ export type NodeCategory =
   | 'module'
   | 'gun'
   | 'helper';
+
+export type MountPart = 'hull' | 'turret' | 'gun';
 
 export interface DmNodeMeta {
   name: string;
@@ -25,7 +28,19 @@ export interface DmNodeMeta {
   armorThroughMm: number;
   variableThickness: boolean;
   effectiveMaxMm: number | null;
+  genericEffectiveThicknessMax?: number | null;
+  cumulativeEffectiveThicknessMax?: number | null;
   secondaryShatterEffectiveThicknessMax?: number | null;
+  mountPart?: MountPart;
+  isEra?: boolean;
+  kineticProtectionEquivalent?: number | null;
+  cumulativeProtectionEquivalent?: number | null;
+  tandemPrechargeArmorQuality?: number | null;
+  isSpallLiner?: boolean;
+  isExternalFuel?: boolean;
+  fuelInHullInterior?: boolean;
+  fireParamsPreset?: string | null;
+  fireProtectionHp?: number | null;
   hp: number;
   armorQuality: number;
   genericArmorQuality: number;
@@ -107,12 +122,18 @@ export interface CustomShotAngleConfig {
   elevationDeg: number; // -45..85 (正值=俯射, 负值=仰射)
 }
 
+export interface TurretPoseConfig {
+  yawDeg: number;
+  pitchDeg: number;
+}
+
 export interface SimulationOptions {
   crewVitality?: CrewVitalityConfig;
   emptyAmmoNodes?: Set<string>;
   /** 当前弹药配置中携带的高爆战斗部炮弹（HE/HEAT/HESH）数量与总TNT当量(kg)，用于防护弹药隔舱判定 */
   loadedExplosiveShellCount?: number;
   loadedExplosiveTntKg?: number;
+  consumedEraNodes?: Set<string>;
 }
 
 export interface ProtectionMapStatus {
@@ -121,6 +142,38 @@ export interface ProtectionMapStatus {
   progress: number; // 0..1
   greenRatio: number;
   yellowRatio: number;
+  elapsedMs?: number;
+}
+
+export interface TurretLimits {
+  yawMin: number;
+  yawMax: number;
+  pitchMin: number;
+  pitchMax: number;
+  limitsTable?: [number, number, number, number][];
+}
+
+export interface VehicleArticulationMeta {
+  turretPivot: [number, number, number];
+  gunPivot: [number, number, number];
+  turretLimits: TurretLimits;
+  visualMounts: Record<string, MountPart>;
+  xrayMounts: Record<string, MountPart>;
+}
+
+export interface DamageEffectRule {
+  damageType: string[];
+  damageMin: number;
+  fire: number;
+  expl: number;
+  fullExpl?: number;
+  notDamageType?: string;
+}
+
+export interface PartDamageEffects {
+  partNames: string[];
+  onHit: DamageEffectRule[];
+  onKill: DamageEffectRule[];
 }
 
 export interface VehicleDmData {
@@ -138,6 +191,8 @@ export interface VehicleDmData {
   defaultShellId: string;
   closedCompartmentParts?: string[];
   ammoConfig?: VehicleAmmoConfigMeta;
+  articulation?: VehicleArticulationMeta;
+  damageEffects?: PartDamageEffects[];
   bbox: [number, number, number, number, number, number];
   stats: {
     collision: { nodes: number; verts: number; tris: number; bytes: number };
@@ -227,6 +282,18 @@ export interface ShellData {
   shatterSegments?: ShellShatterSegment[];
   breachConeAngleDeg?: number;
   modelName?: string;
+  isTandem?: boolean;
+  onHitChanceMultFire?: number;
+  onHitChanceMultExplFuel?: number;
+}
+
+export interface FirePresetConfig {
+  damage: number;
+  isDamageRelative: boolean;
+  maxFireTime: [number, number];
+  extinguishChance?: number;
+  extinguisherEffective?: boolean;
+  radiusScale?: number;
 }
 
 export interface BallisticsData {
@@ -238,6 +305,14 @@ export interface BallisticsData {
   ricochetProbabilityModifier?: Record<string, [number, number]>;
   penetrationByExplosiveMassModifier: { mod?: [number, number][] };
   kineticEnergyToDamage: Record<string, [number, number]>;
+  firePresets?: Record<string, FirePresetConfig>;
+  defaultFuelDamageEffects?: PartDamageEffects;
+  fuelExplosionParams?: {
+    rangeK: [number, number];
+    hitPowerK: number;
+    armorPowerK: number;
+    selfSealingTreshold: [number, number];
+  };
   damageModelParams?: {
     armorFragmentsThicknessThreshold: number;
     armorFragmentsPierceThreshold: number;
@@ -286,9 +361,34 @@ export interface HoverInfo {
   predictionText: string;
 }
 
+export interface FireRiskReport {
+  nodeName: string;
+  labelZh: string;
+  category: NodeCategory;
+  isExternalFuel: boolean;
+  fuelInHullInterior?: boolean;
+  fireParamsPreset: string | null;
+  fireProb: number;
+  fuelExplProb: number;
+  triggeredFire: boolean;
+  triggeredFuelExpl: boolean;
+  worldCenter: [number, number, number];
+  hitTimeSec: number;
+}
+
+export interface EraImpactReport {
+  nodeName: string;
+  labelZh: string;
+  effectiveReductionMm: number;
+  consumedBeforeHit: boolean;
+  consumedAfterHit: boolean;
+  isTandemBypass: boolean;
+}
+
 export type ShotOutcome =
   | 'destroyed_crew'
   | 'destroyed_ammo'
+  | 'destroyed_fuel'
   | 'destroyed_overpressure'
   | 'ammo_blowout'
   | 'penetrated'
@@ -362,4 +462,14 @@ export interface ShotSimulationResult {
   totalCrew: number;
   rays: ShotRayVisual[];
   totalAnimDurationSec: number;
+  fireProbability: number;
+  fuelExplosionProbability: number;
+  fireTriggered: boolean;
+  fuelExplosionTriggered: boolean;
+  fuelExplosionPoint?: [number, number, number];
+  fuelExplosionTimeSec?: number;
+  fireRisks: FireRiskReport[];
+  eraImpacts?: EraImpactReport[];
+  spallLinerAbsorbedCount?: number;
+  spallLinerHitNodes?: string[];
 }

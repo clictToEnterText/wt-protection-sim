@@ -12,6 +12,7 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
 import sys
 import types
@@ -361,6 +362,9 @@ DM_PROP_KEYS = {
     "fireProtectionHp",
     "fireParamsPreset",
     "isComposite",
+    "kineticProtectionEquivalent",
+    "cumulativeProtectionEquivalent",
+    "tandemPrechargeArmorQuality",
 }
 
 
@@ -399,8 +403,10 @@ def classify_dm_node(name: str, group: str, armor_class: str, props: dict[str, A
       - 'crew'
       - 'ammo'
       - 'fuel'
-      - 'engine' (engine / transmission / radiator)
-      - 'gun' (cannon_breech / gun_barrel / autoloader / turret drives / optics / electronics)
+      - 'engine' (engine / transmission / radiator / APU)
+      - 'spall_liner' (aramid / NBC spall liner)
+      - 'module' (cannon_breech / autoloader / turret drives / optics / electronics)
+      - 'gun' (gun_barrel*)
       - 'composite' (composite armor blocks / NERA / ERA)
       - 'external' (tracks / wheels / shields / decor / hidable skirts)
       - 'armor' (main hull / turret / mantlet armor plates)
@@ -415,10 +421,12 @@ def classify_dm_node(name: str, group: str, armor_class: str, props: dict[str, A
         return "ammo"
     if "fuel_tank" in nl or gl.startswith("fuel_tanks"):
         return "fuel"
-    if nl in ("engine_dm", "transmission_dm") or nl.startswith("radiator") or "auxiliary_power_unit" in nl or gl == "power_block":
+    if nl in ("engine_dm", "transmission_dm") or nl.startswith("radiator") or "auxiliary_power_unit" in nl or gl in ("power_block", "apu_power_bock"):
         return "engine"
+    if "spall_liner" in nl or gl == "hull_spall_liner" or ac in ("armour_aramide_fabric", "nbc_liner_tank"):
+        return "spall_liner"
     if (
-        gl in ("cannon_breech", "equipment_body_turret", "optics")
+        gl in ("cannon_breech", "equipment_body_turret", "optics", "commander_panoramic_sight")
         or "cannon_breech" in nl
         or "autoloader" in nl
         or "drive_turret" in nl
@@ -435,12 +443,21 @@ def classify_dm_node(name: str, group: str, armor_class: str, props: dict[str, A
         return "module"
     if nl.startswith("gun_barrel") and "armor" not in nl:
         return "gun"
-    if "composite" in nl or "composite" in ac or "ner" in ac or "era" in ac or "chobham" in ac or "textolite" in ac:
+    if (
+        "composite" in nl
+        or "composite" in ac
+        or "ner" in ac
+        or ac.startswith("era_")
+        or "_era_" in ac
+        or nl.startswith("ex_era")
+        or "chobham" in ac
+        or "textolite" in ac
+    ):
         return "composite"
     if (
         nl.startswith("wheel_")
         or nl.startswith("track_")
-        or gl in ("chassis", "tracks", "body_shields")
+        or gl in ("chassis", "tracks", "body_shields", "body_side_screens", "body_screens", "hull_grille", "turret_grille", "net", "turret_net")
         or nl.startswith("ex_decor")
         or nl.startswith("ex_lantern")
         or nl.startswith("ex_mortar")
@@ -491,12 +508,18 @@ PART_LABELS_ZH = {
     "radio_station_dm": ("无线电台", "Radio"),
     "turret_hydraulics_dm": ("炮塔液压系统", "Turret Hydraulics"),
     "optic_gun_dm": ("炮手瞄准镜", "Gunner Optics"),
+    "autoloader_dm": ("自动装弹机", "Autoloader"),
+    "autoloader_01_dm": ("自动装弹机组件", "Autoloader Component"),
+    "auxiliary_power_unit_dm": ("辅助动力单元 (APU)", "Auxiliary Power Unit"),
+    "commander_panoramic_sight_dm": ("车长周视瞄准镜", "Commander Panoramic Sight"),
+    "gun_trunnion_dm": ("火炮耳轴", "Gun Trunnion"),
 }
 
 ARMOR_CLASS_LABELS = {
     "RHA_tank": ("轧制均质装甲", "Rolled Homogeneous Armor (RHA)"),
     "RHA_tank_modern": ("现代轧制均质装甲", "Modern RHA"),
     "CHA_tank": ("铸造均质装甲", "Cast Homogeneous Armor (CHA)"),
+    "CHA_tank_modern": ("现代铸造均质装甲", "Modern CHA"),
     "tank_structural_steel": ("结构钢", "Structural Steel"),
     "tank_steel_wheels": ("负重轮结构钢", "Wheel Structural Steel"),
     "tank_traks": ("履带", "Tracks"),
@@ -507,14 +530,23 @@ ARMOR_CLASS_LABELS = {
     "armored_glass": ("防弹玻璃", "Bulletproof Glass"),
     "tank_rubber_screens": ("橡胶侧裙", "Rubber-Fabric Screen"),
     "tank_rubber_fabric_screens": ("橡胶侧裙", "Rubber-Fabric Screen"),
+    "t_90_rubber_fabric_screens": ("橡胶织物侧裙", "Rubber-Fabric Screen"),
     "aluminum_armor_5083": ("5083 铝合金装甲", "5083 Aluminum Alloy"),
     "aluminium": ("铝合金", "Aluminum"),
     "composite_armor_hull": ("车体复合装甲", "Composite Hull Armor"),
     "composite_armor_turret": ("炮塔复合装甲", "Composite Turret Armor"),
     "composite_armor_hull_us_m1a2": ("M1A2 车体复合装甲", "M1A2 Composite Hull Armor"),
     "composite_armor_turret_us_m1a2": ("M1A2 贫铀复合炮塔装甲", "M1A2 DU Composite Turret Armor"),
+    "t_72b_turrert_composite_armor": ("炮塔复合装甲 (T-72B/T-90)", "Turret Composite Armor"),
     "nera_us_m1a2": ("非爆炸反应复合层 (NERA)", "NERA Composite Array"),
+    "ERA_Relict": ("爆炸反应装甲 (化石/Relict)", "Relict ERA"),
+    "armour_aramide_fabric": ("芳纶防崩落内衬", "Aramid Spall Liner"),
+    "nbc_liner_tank": ("三防防崩落内衬", "NBC Spall Liner"),
+    "spaced_armor_air": ("间隔装甲空气层", "Spaced Armor Air Gap"),
+    "grille_structural_steel": ("格栅装甲", "Slat / Grille Armor"),
+    "grille_air": ("格栅空气间隙", "Grille Air Gap"),
     "RHAHH_tank": ("高硬度轧制装甲 (HHS)", "High Hardness Rolled Armor"),
+    "RHAHH_tank_modern": ("现代高硬度轧制装甲 (HHS)", "Modern High Hardness Armor"),
 }
 
 
@@ -558,6 +590,24 @@ def humanize_dm_name(name: str) -> tuple[str, str]:
         return ("炮塔顶部装甲", "Turret Roof")
     if nl.startswith("turret_") and "bottom" in nl:
         return ("炮塔底部装甲", "Turret Floor")
+    if nl.startswith("spall_liner"):
+        return ("防崩落内衬", "Spall Liner")
+    if nl.startswith("ex_era_hull"):
+        return ("车体爆炸反应装甲 (化石)", "Hull ERA (Relict)")
+    if nl.startswith("ex_era_turret"):
+        return ("炮塔爆炸反应装甲 (化石)", "Turret ERA (Relict)")
+    if nl.startswith("ex_era"):
+        return ("爆炸反应装甲模块", "ERA Module")
+    if nl.startswith("autoloader"):
+        return ("自动装弹机", "Autoloader")
+    if nl.startswith("auxiliary_power_unit"):
+        return ("辅助动力单元 (APU)", "Auxiliary Power Unit")
+    if nl.startswith("commander_panoramic_sight"):
+        return ("车长周视瞄准镜", "Commander Panoramic Sight")
+    if nl.startswith("turret_hydraulics"):
+        return ("炮塔液压系统", "Turret Hydraulics")
+    if nl.startswith("ex_composite_armor"):
+        return ("炮塔防RPG格栅网", "Turret Slat Net")
     if nl.startswith("ex_armor_body"):
         return ("车体附加装甲/裙板", "Hull Add-on Armor / Skirt")
     if nl.startswith("ex_armor_turret"):
@@ -610,14 +660,15 @@ def parse_bullet_entry(
     explosives: dict[str, Any],
     lang_weapons: dict[str, dict[str, str]],
 ) -> dict[str, Any]:
-    bname = bullet.get("bulletName", "unknown")
-    btype = bullet.get("bulletType", "ap_tank")
-    caliber_m = float(bullet.get("caliber", 0.075))
-    speed = float(bullet.get("speed", 800.0))
-    mass = float(bullet.get("mass", 5.0))
-    cx = float(bullet.get("Cx", 0.35))
-    expl_type = bullet.get("explosiveType", "")
-    expl_mass = float(bullet.get("explosiveMass", 0.0))
+    merged = {**bullet, **bullet["rocket"]} if isinstance(bullet.get("rocket"), dict) else bullet
+    bname = bullet.get("bulletName") or merged.get("bulletName") or "unknown"
+    btype = str(merged.get("bulletType", "ap_tank"))
+    caliber_m = float(merged.get("caliber") or bullet.get("caliber") or 0.075)
+    speed = float(merged.get("speed") or merged.get("startSpeed") or merged.get("endSpeed") or 800.0)
+    mass = float(merged.get("mass") or 5.0)
+    cx = float(merged.get("Cx") or merged.get("dragCx") or 0.35)
+    expl_type = str(merged.get("explosiveType", "") or "")
+    expl_mass = float(merged.get("explosiveMass", 0.0) or 0.0)
     expl_types_map = explosives.get("explosiveTypes", explosives)
     tnt_mult = 1.0
     if expl_type and expl_type in expl_types_map and isinstance(expl_types_map[expl_type], dict):
@@ -625,10 +676,10 @@ def parse_bullet_entry(
     tnt_kg = expl_mass * tnt_mult
 
     # Extract penetration parameters: either DeMarre / Lanz-Odermatt or explicit armorpower table or cumulativeDamage
-    dmg = bullet.get("damage", {})
+    dmg = merged.get("damage", {})
     kin = dmg.get("kinetic", {}) if isinstance(dmg, dict) else {}
-    cum = bullet.get("cumulativeDamage", {}) if isinstance(bullet.get("cumulativeDamage"), dict) else {}
-    armorpower = bullet.get("armorpower", {}) if isinstance(bullet.get("armorpower"), dict) else {}
+    cum = merged.get("cumulativeDamage", {}) if isinstance(merged.get("cumulativeDamage"), dict) else {}
+    armorpower = merged.get("armorpower", {}) if isinstance(merged.get("armorpower"), dict) else {}
 
     # Compute base 0m / 0deg penetration (mm RHA) using WT's exact formulas when kinetic block uses DeMarre or Lanz-Odermatt
     ap_table: list[list[float]] = []
@@ -662,16 +713,16 @@ def parse_bullet_entry(
     label_zh = loc.get("zh") or label_en
 
     # Pressure / Overpressure parameters for HE / HEAT / HESH
-    explode_armor_power = float(bullet.get("explodeArmorPower", 0.0))
-    explode_radius = bullet.get("explodeRadius", [0.0, 0.0])
+    explode_armor_power = float(merged.get("explodeArmorPower", 0.0))
+    explode_radius = merged.get("explodeRadius", [0.0, 0.0])
     shatter_dmg = dmg.get("shatter", {}) if isinstance(dmg, dict) else {}
-    fuse_delay = float(bullet.get("fuseDelayDist", 0.0))
-    explode_thresh = float(bullet.get("explodeTreshold", 0.0))
+    fuse_delay = float(merged.get("fuseDelayDist", 0.0))
+    explode_thresh = float(merged.get("explodeTreshold", 0.0))
 
     cum_pen = float(cum.get("armorPower", 0.0)) if cum else 0.0
 
     pen_kind = "kinetic"
-    if btype in ("he_frag_tank", "he_frag_dist_fuse", "he_frag_radio_fuse", "he_frag_i_t", "smoke_tank"):
+    if "he_frag" in btype or btype in ("smoke_tank",):
         pen_kind = "he"
     elif btype in ("hesh_tank",):
         pen_kind = "hesh"
@@ -684,15 +735,15 @@ def parse_bullet_entry(
     elif tnt_kg > 0.005:
         pen_kind = "aphe"
 
-    penetrator_mass = float(bullet.get("damageMass", mass))
-    penetrator_caliber = float(bullet.get("damageCaliber", caliber_m))
-    ballistic_caliber = float(bullet.get("ballisticCaliber", penetrator_caliber))
-    has_pressure_damage = bool(bullet.get("pressureDamage"))
+    penetrator_mass = float(merged.get("damageMass", mass))
+    penetrator_caliber = float(merged.get("damageCaliber", caliber_m))
+    ballistic_caliber = float(merged.get("ballisticCaliber", penetrator_caliber))
+    has_pressure_damage = bool(merged.get("pressureDamage") or bullet.get("pressureDamage"))
     cum_dmg = float(cum.get("damage", 0.0)) if cum else 0.0
 
-    # Resolve official secondary shatters preset (HEAT/HESH use cumulativeSecondaryShattersPreset)
-    sec_preset = bullet.get("secondaryShattersPreset", "ap")
-    cum_sec_preset = bullet.get("cumulativeSecondaryShattersPreset") or (cum.get("secondaryShattersPreset") if cum else None)
+    # Resolve official secondary shatters preset (HEAT/HESH/ATGM use cumulativeSecondaryShattersPreset)
+    sec_preset = merged.get("secondaryShattersPreset", "ap")
+    cum_sec_preset = merged.get("cumulativeSecondaryShattersPreset") or (cum.get("secondaryShattersPreset") if cum else None)
     if pen_kind == "hesh":
         sec_preset = cum_sec_preset or "hesh"
     elif pen_kind == "heat":
@@ -716,11 +767,24 @@ def parse_bullet_entry(
                 "damageScale": float(seg.get("damageScale", 1.0)),
             })
 
-    shatter_cfg = bullet.get("shatterDamage", {}) if isinstance(bullet.get("shatterDamage"), dict) else {}
+    shatter_cfg = merged.get("shatterDamage", {}) if isinstance(merged.get("shatterDamage"), dict) else {}
     breach_cone = float(shatter_cfg.get("breachConeAngle", 45.0))
-    model_name_str = str(bullet.get("gbufferModelName") or bullet.get("modelName") or "")
+    model_name_str = str(merged.get("gbufferModelName") or merged.get("modelName") or "")
 
-    return {
+    is_tandem = "tandem" in btype.lower()
+    on_hit_fire_mult = cum.get("onHitChanceMultFire")
+    if on_hit_fire_mult is None:
+        on_hit_fire_mult = merged.get("onHitChanceMultFire")
+    if on_hit_fire_mult is None:
+        on_hit_fire_mult = bullet.get("onHitChanceMultFire")
+
+    on_hit_expl_fuel_mult = cum.get("onHitChanceMultExplFuel")
+    if on_hit_expl_fuel_mult is None:
+        on_hit_expl_fuel_mult = merged.get("onHitChanceMultExplFuel")
+    if on_hit_expl_fuel_mult is None:
+        on_hit_expl_fuel_mult = bullet.get("onHitChanceMultExplFuel")
+
+    entry: dict[str, Any] = {
         "id": f"{weapon_id}__{bname}",
         "bulletName": bname,
         "labelZh": label_zh,
@@ -751,9 +815,9 @@ def parse_bullet_entry(
         "armorPowerTable": ap_table,
         "demarre": demarre,
         "lanzOdermatt": lanz,
-        "ricochetPreset": bullet.get("ricochetPreset", "default"),
-        "slopeEffectPreset": bullet.get("slopeEffectPreset", "ap"),
-        "normalizationPreset": bullet.get("normalizationPreset", "default"),
+        "ricochetPreset": merged.get("ricochetPreset", "default"),
+        "slopeEffectPreset": merged.get("slopeEffectPreset", "ap"),
+        "normalizationPreset": merged.get("normalizationPreset", "default"),
         "secondaryShattersPreset": sec_preset,
         "hasShatter": bool(shatter_dmg),
         "useRealShatters": bool(shatter_dmg.get("useRealShatters", False)) if isinstance(shatter_dmg, dict) else False,
@@ -762,6 +826,13 @@ def parse_bullet_entry(
         "breachConeAngleDeg": breach_cone,
         "modelName": model_name_str,
     }
+    if is_tandem:
+        entry["isTandem"] = True
+    if on_hit_fire_mult is not None:
+        entry["onHitChanceMultFire"] = float(on_hit_fire_mult)
+    if on_hit_expl_fuel_mult is not None:
+        entry["onHitChanceMultExplFuel"] = float(on_hit_expl_fuel_mult)
+    return entry
 
 
 def load_weapon_shells(
@@ -860,6 +931,21 @@ TANKS_CONFIG = [
         "recommendedAmmo": 24,
         "defaultShellId": "155mm_m45_user_cannon__155mm_m107",
     },
+    {
+        "id": "ussr_t_90m",
+        "grp": "game_backup/content/base/res/tanks/ussr_t_90m.grp",
+        "blk": "data/vromfs/aces/aces.vromfs.bin_u/gamedata/units/tankmodels/ussr_t_90m_2020.blk",
+        "modelName": "t_90m",
+        "nameZh": "T-90M 突破-3 主战坦克",
+        "nameEn": "T-90M Proryv-3",
+        "nation": "ussr",
+        "era": "Modern MBT (BR 12.0)",
+        "isOpenTop": False,
+        "visualLod": 1,
+        "mainWeaponId": "125mm_2a46_m5_t_90m_user_cannon",
+        "recommendedAmmo": 23,
+        "defaultShellId": "125mm_2a46_m5_t_90m_user_cannon__125mm_3bm60",
+    },
 ]
 
 CURATED_WEAPONS = [
@@ -869,7 +955,7 @@ CURATED_WEAPONS = [
     ("122mm_d25t_user_cannon.blk", "122mm D-25T (IS-2)", "122mm D-25T (IS-2)", ["122mm_br_471", "122mm_br_471b", "122mm_of_471"]),
     ("155mm_m45_user_cannon.blk", "155mm M45 (M44 榴弹炮)", "155mm M45 (M44 SPH)", ["155mm_m107", "155mm_m110"]),
     ("120mm_m256_m1a2_user_cannon.blk", "120mm M256 (M1A2)", "120mm M256 (M1A2)", ["120mm_m829a2", "120mm_m829", "120mm_m830a1", "120mm_m830", "120mm_m908"]),
-    ("125mm_2a46m_5_user_cannon.blk", "125mm 2A46M-5 (T-90M/T-72B3)", "125mm 2A46M-5 (T-90M)", ["125mm_3bm60", "125mm_3bm42", "125mm_3bk18m", "125mm_3of26"]),
+    ("125mm_2a46_m5_t_90m_user_cannon.blk", "125mm 2A46M-5 (T-90M)", "125mm 2A46M-5 (T-90M)", ["125mm_3bm60", "125mm_3bm42_2", "125mm_3bk_18m", "125mm_3of_26", "125mm_9m_119m1", "125mm_3of_82"]),
     ("105mm_m68_user_cannon.blk", "105mm M68 (M60/豹1)", "105mm M68 (L7/M68)", ["105mm_m735", "105mm_m456", "105mm_m393a2", "105mm_m728"]),
 ]
 
@@ -950,6 +1036,315 @@ def parse_ammo_stowages(blk: dict[str, Any], weapon_id: str, recommended_ammo: i
     }
 
 
+HULL_ONLY_GROUPS = {
+    "hull_front_composite_armor",
+    "hull",
+    "hull_spall_liner",
+    "fuel_tanks",
+    "fuel_tanks_exterior",
+    "power_block",
+    "apu_power_bock",
+    "chassis",
+    "tracks",
+    "hull_grille",
+    "hull_grille_armor",
+    "era_hull_front_main",
+    "era_hull_front_driver",
+    "relict_era_hull_inner",
+    "relict_era_hull_side_bag",
+    "body_side_screens",
+    "body_screens",
+    "side_skirts",
+    "ex_armor_era_side_addition",
+    "ex_armor_era_hull_driver",
+    "decor",
+}
+
+TURRET_ONLY_GROUPS = {
+    "turret_net",
+    "turret_grille",
+    "turret_grille_armor",
+    "era_turret_front",
+    "hull_turret_spaced_armor",
+    "commander_panoramic_sight",
+    "net",
+}
+
+
+def get_skeleton_world_pivot(ske: Any, bone_name: str, fallback: tuple[float, float, float]) -> list[float]:
+    if ske is not None:
+        nd = ske.getNodeByName(bone_name)
+        if nd is not None and hasattr(nd, "wtm"):
+            wtm = nd.wtm
+            return [round(float(wtm[0][3]), 4), round(float(wtm[1][3]), 4), round(float(-wtm[2][3]), 4)]
+    return [round(fallback[0], 4), round(fallback[1], 4), round(fallback[2], 4)]
+
+
+def resolve_bone_mount(ske: Any, obj_name: str, is_xray: bool = False) -> str | None:
+    if ske is None:
+        return None
+    base = obj_name[:-3] if obj_name.endswith("_dm") else obj_name
+    candidates = [obj_name, base]
+    if is_xray:
+        candidates.append(base + "_xray")
+    for cand in candidates:
+        nd = ske.getNodeByName(cand)
+        if nd is not None:
+            cur = nd
+            while cur is not None:
+                bn = getattr(cur, "name", "")
+                if bn == "bone_gun":
+                    return "gun"
+                if bn == "bone_turret":
+                    return "turret"
+                cur = getattr(cur, "parent", None)
+            return "hull"
+    return None
+
+
+def extract_turret_limits(blk: dict[str, Any]) -> dict[str, Any]:
+    cw = blk.get("commonWeapons", {})
+    weapons = cw.get("Weapon", []) if isinstance(cw, dict) else []
+    if isinstance(weapons, dict):
+        weapons = [weapons]
+    for w in weapons:
+        if isinstance(w, dict) and w.get("trigger") == "gunner0":
+            lim = w.get("limits", {}) if isinstance(w.get("limits"), dict) else {}
+            yaw = lim.get("yaw", [-180.0, 180.0])
+            pitch = lim.get("pitch", [-5.0, 20.0])
+            res: dict[str, Any] = {
+                "yawMin": float(yaw[0]) if isinstance(yaw, list) and len(yaw) >= 2 else -180.0,
+                "yawMax": float(yaw[1]) if isinstance(yaw, list) and len(yaw) >= 2 else 180.0,
+                "pitchMin": float(pitch[0]) if isinstance(pitch, list) and len(pitch) >= 2 else -5.0,
+                "pitchMax": float(pitch[1]) if isinstance(pitch, list) and len(pitch) >= 2 else 20.0,
+            }
+            raw_table = w.get("limitsTable")
+            table_rows: list[list[float]] = []
+            if isinstance(raw_table, dict):
+                for _, row in raw_table.items():
+                    if isinstance(row, list) and len(row) >= 4:
+                        table_rows.append([float(row[0]), float(row[1]), float(row[2]), float(row[3])])
+            elif isinstance(raw_table, list):
+                for row in raw_table:
+                    if isinstance(row, list) and len(row) >= 4:
+                        table_rows.append([float(row[0]), float(row[1]), float(row[2]), float(row[3])])
+            if table_rows:
+                res["limitsTable"] = table_rows
+            return res
+    return {"yawMin": -180.0, "yawMax": 180.0, "pitchMin": -5.0, "pitchMax": 20.0}
+
+
+def classify_dm_mount_part(
+    name: str,
+    dm: dict[str, Any],
+    ske: Any,
+    xske: Any,
+    turret_pivot: list[float],
+    node_bbox: list[float],
+    model_name: str,
+) -> str:
+    # Tier 1: Deterministic skeleton ancestor chain (visual & xray skeletons)
+    m1 = resolve_bone_mount(ske, name, is_xray=False)
+    if m1 is not None:
+        return m1
+    m2 = resolve_bone_mount(xske, name, is_xray=True)
+    if m2 is not None:
+        return m2
+
+    # Tier 2: Deterministic DamageParts group & explicit DM node rules
+    nl = name.lower()
+    grp = str(dm.get("group", "other"))
+
+    if nl.startswith("cls_gun"):
+        return "gun"
+    if nl.startswith("cls_turret"):
+        return "turret"
+    if nl.startswith("cls_body"):
+        return "hull"
+
+    if nl.startswith("gun_mask") or nl.startswith("gun_barrel_armor") or nl.startswith("cannon_breech") or nl.startswith("gun_barrel"):
+        return "gun"
+
+    if (
+        nl.startswith("autoloader")
+        or nl.startswith("commander_panoramic_sight")
+        or nl.startswith("turret_commander")
+        or nl.startswith("drive_turret_h")
+        or nl.startswith("drive_turret_v")
+        or nl.startswith("fire_control_system")
+        or nl.startswith("radio_station")
+        or nl.startswith("optic_turret_")
+        or nl.startswith("optic_gun")
+    ):
+        return "turret"
+
+    if grp == "ex_armor_era_hull_turret":
+        return "turret" if nl.startswith("ex_armor_turret") else "hull"
+
+    if grp in TURRET_ONLY_GROUPS:
+        return "turret"
+
+    if grp in HULL_ONLY_GROUPS:
+        return "hull"
+
+    if grp == "ammo":
+        if nl.startswith("ammo_turret") and model_name != "m44":
+            return "turret"
+        return "hull"
+
+    if grp == "optics":
+        if nl.startswith("optic_body") and node_bbox[1] > turret_pivot[1] + 0.25:
+            return "turret"
+        if "turret" in nl:
+            return "turret"
+        return "hull"
+
+    if grp == "turret":
+        # Legacy hull bulkheads / tubs in Tiger & Abrams sometimes live in 'turret' group
+        if node_bbox[4] <= turret_pivot[1] or ((node_bbox[3] - node_bbox[0]) > 4.5 and node_bbox[1] < turret_pivot[1] - 0.3):
+            return "hull"
+        return "turret"
+
+    if grp in ("hull_RHA", "hull_CHA", "rha_plates"):
+        if nl.startswith("turret_") and node_bbox[1] >= turret_pivot[1]:
+            return "turret"
+        return "hull"
+
+    if grp == "mask":
+        if nl.startswith("ex_armor_body"):
+            return "hull"
+        if nl.startswith("turret_") and node_bbox[1] >= turret_pivot[1]:
+            return "turret"
+        return "hull"
+
+    if nl.startswith("turret_hydraulics"):
+        return "turret" if node_bbox[1] >= turret_pivot[1] else "hull"
+
+    if nl.startswith("turret_") and node_bbox[1] >= turret_pivot[1]:
+        return "turret"
+
+    return "hull"
+
+
+def parse_damage_effects_rules(raw_rules: Any) -> list[dict[str, Any]]:
+    if isinstance(raw_rules, dict):
+        raw_rules = [raw_rules]
+    if not isinstance(raw_rules, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for r in raw_rules:
+        if not isinstance(r, dict):
+            continue
+        fire_v = float(r.get("fire", 0.0) or 0.0)
+        expl_v = float(r.get("expl", 0.0) or 0.0)
+        full_expl_v = r.get("full_expl")
+        if fire_v <= 0.0 and expl_v <= 0.0 and (full_expl_v is None or float(full_expl_v) <= 0.0):
+            continue
+        dt_raw = r.get("damageType", [])
+        if isinstance(dt_raw, str):
+            dt_list = [dt_raw]
+        elif isinstance(dt_raw, list):
+            dt_list = [str(x) for x in dt_raw]
+        else:
+            dt_list = []
+        rule: dict[str, Any] = {
+            "damageType": dt_list,
+            "damageMin": float(r.get("damage", 0.0) or 0.0),
+            "fire": fire_v,
+            "expl": expl_v,
+        }
+        if full_expl_v is not None:
+            rule["fullExpl"] = float(full_expl_v)
+        if "notDamageType" in r and r["notDamageType"] is not None:
+            rule["notDamageType"] = str(r["notDamageType"])
+        out.append(rule)
+    return out
+
+
+def parse_damage_effects(blk: dict[str, Any]) -> list[dict[str, Any]]:
+    de_root = blk.get("DamageEffects", {})
+    if not isinstance(de_root, dict):
+        return []
+    parts = de_root.get("part", [])
+    if isinstance(parts, dict):
+        parts = [parts]
+    if not isinstance(parts, list):
+        return []
+    result: list[dict[str, Any]] = []
+    for p in parts:
+        if not isinstance(p, dict):
+            continue
+        raw_names = p.get("name", [])
+        if isinstance(raw_names, str):
+            part_names = [raw_names]
+        elif isinstance(raw_names, list):
+            part_names = [str(x) for x in raw_names]
+        else:
+            continue
+        on_hit = parse_damage_effects_rules(p.get("onHit"))
+        on_kill = parse_damage_effects_rules(p.get("onKill"))
+        if not on_hit and not on_kill:
+            continue
+        result.append({
+            "partNames": part_names,
+            "onHit": on_hit,
+            "onKill": on_kill,
+        })
+    return result
+
+
+def extract_fire_presets(aces_dir: Path) -> dict[str, Any]:
+    fp_path = aces_dir / "config" / "fireparams.blk"
+    if not fp_path.exists():
+        return {}
+    data = json.loads(fp_path.read_text(encoding="utf-8"))
+    presets = data.get("presets", {})
+    if not isinstance(presets, dict):
+        return {}
+    out: dict[str, Any] = {}
+    for k, v in presets.items():
+        if not isinstance(v, dict) or k.startswith("ship_"):
+            continue
+        mft = v.get("maxFireTime", [20.0, 30.0])
+        if not isinstance(mft, list) or len(mft) < 2:
+            mft = [20.0, 30.0]
+        item: dict[str, Any] = {
+            "damage": float(v.get("damage", 0.05)),
+            "isDamageRelative": bool(v.get("isDamageRelative", True)),
+            "maxFireTime": [float(mft[0]), float(mft[1])],
+        }
+        if "extinguishChance" in v:
+            item["extinguishChance"] = float(v["extinguishChance"])
+        if "extinguisherEffective" in v:
+            item["extinguisherEffective"] = bool(v["extinguisherEffective"])
+        if "radiusScale" in v:
+            item["radiusScale"] = float(v["radiusScale"])
+        elif isinstance(v.get("radiusScales"), list) and v["radiusScales"]:
+            rs = [float(x) for x in v["radiusScales"]]
+            item["radiusScale"] = round(sum(rs) / len(rs), 4)
+        out[k] = item
+    return out
+
+
+def extract_default_fuel_damage_effects(aces_dir: Path) -> dict[str, Any] | None:
+    models_dir = aces_dir / "gamedata" / "units" / "tankmodels"
+    for fname in ("ussr_t_90a.blk", "us_m1a2_abrams.blk"):
+        p = models_dir / fname
+        if not p.exists():
+            continue
+        blk = json.loads(p.read_text(encoding="utf-8"))
+        for pe in parse_damage_effects(blk):
+            if any("fuel_tank" in pn for pn in pe["partNames"]):
+                return pe
+    return None
+
+
+def sync_extracted_to_public(src_root: Path, dst_root: Path) -> None:
+    if dst_root.exists():
+        shutil.rmtree(dst_root)
+    shutil.copytree(src_root, dst_root)
+
+
 def extract_tank(
     cfg: dict[str, Any],
     armor_classes: dict[str, Any],
@@ -965,6 +1360,29 @@ def extract_tank(
     print(f"\n>>> Extracting [{tid}] ({cfg['nameZh']}) ...")
     grp = GameResourcePack(str(grp_path))
     blk = json.loads(blk_path.read_text(encoding="utf-8"))
+
+    ske = None
+    xske = None
+    try:
+        ske = grp.getResourceByName(model_name + "_skeleton")
+    except Exception:
+        ske = None
+    try:
+        xske = grp.getResourceByName(model_name + "_xray_skeleton")
+    except Exception:
+        xske = None
+
+    turret_pivot = get_skeleton_world_pivot(ske, "bone_turret", (0.0, 1.5, 0.0))
+    gun_pivot = get_skeleton_world_pivot(ske, "bone_gun", (1.0, 1.8, 0.0))
+    turret_limits = extract_turret_limits(blk)
+
+    # Parse external fuel declaration from blk.fuelTanks
+    fuel_tanks_ext_set: set[str] = set()
+    raw_fuel_tanks = blk.get("fuelTanks", {})
+    if isinstance(raw_fuel_tanks, dict):
+        for _, fv in raw_fuel_tanks.items():
+            if isinstance(fv, dict) and fv.get("external") is True and fv.get("part"):
+                fuel_tanks_ext_set.add(str(fv["part"]))
 
     # 1. Parse CollisionResource v3
     col_res = grp.getResourceByName(model_name + "_collision")
@@ -1040,19 +1458,44 @@ def extract_tank(
             )
         )
 
-        nodes_meta[name] = {
+        generic_eff_max = dm.get("genericEffectiveThicknessMax")
+        if generic_eff_max is None:
+            generic_eff_max = dm.get("armorEffectiveThicknessMax")
+        if generic_eff_max is None:
+            generic_eff_max = ac_def.get("genericEffectiveThicknessMax") or ac_def.get("armorEffectiveThicknessMax")
+
+        cum_eff_max = dm.get("cumulativeEffectiveThicknessMax")
+        if cum_eff_max is None:
+            cum_eff_max = ac_def.get("cumulativeEffectiveThicknessMax")
+        if cum_eff_max is None:
+            cum_eff_max = dm.get("armorEffectiveThicknessMax") or ac_def.get("armorEffectiveThicknessMax")
+
+        mount_part = classify_dm_mount_part(name, dm, ske, xske, turret_pivot, node_bbox, model_name)
+
+        is_era = ac_name.lower().startswith("era_") or name.lower().startswith("ex_era")
+        is_spall_liner = cat == "spall_liner"
+        kin_eq = dm.get("kineticProtectionEquivalent", ac_def.get("kineticProtectionEquivalent"))
+        cum_eq = dm.get("cumulativeProtectionEquivalent", ac_def.get("cumulativeProtectionEquivalent"))
+        tandem_q = dm.get("tandemPrechargeArmorQuality", ac_def.get("tandemPrechargeArmorQuality"))
+        fire_preset = dm.get("fireParamsPreset")
+        fire_prot_hp = dm.get("fireProtectionHp")
+
+        node_entry: dict[str, Any] = {
             "name": name,
             "labelZh": lbl_zh,
             "labelEn": lbl_en,
             "group": group,
             "category": cat,
+            "mountPart": mount_part,
             "armorClass": ac_name,
             "armorClassZh": ac_zh,
             "armorClassEn": ac_en,
             "thicknessMm": thickness,
             "armorThroughMm": armor_through,
             "variableThickness": bool(dm.get("variableThickness", False)),
-            "effectiveMaxMm": dm.get("armorEffectiveThicknessMax") or dm.get("genericEffectiveThicknessMax") or ac_def.get("genericEffectiveThicknessMax"),
+            "effectiveMaxMm": float(generic_eff_max) if generic_eff_max is not None else None,
+            "genericEffectiveThicknessMax": float(generic_eff_max) if generic_eff_max is not None else None,
+            "cumulativeEffectiveThicknessMax": float(cum_eff_max) if cum_eff_max is not None else None,
             "secondaryShatterEffectiveThicknessMax": float(sec_shatter_max) if sec_shatter_max is not None else None,
             "hp": hp,
             "armorQuality": quality,
@@ -1075,6 +1518,66 @@ def extract_tank(
             "triCount": len(nd["tris"]),
             "bbox": [round(v, 4) for v in node_bbox],
         }
+        if is_era:
+            node_entry["isEra"] = True
+        if kin_eq is not None:
+            node_entry["kineticProtectionEquivalent"] = float(kin_eq)
+        if cum_eq is not None:
+            node_entry["cumulativeProtectionEquivalent"] = float(cum_eq)
+        if tandem_q is not None:
+            node_entry["tandemPrechargeArmorQuality"] = float(tandem_q)
+        if is_spall_liner:
+            node_entry["isSpallLiner"] = True
+        if fire_preset is not None:
+            node_entry["fireParamsPreset"] = str(fire_preset)
+        if fire_prot_hp is not None:
+            node_entry["fireProtectionHp"] = float(fire_prot_hp)
+        if cat == "fuel":
+            node_entry["isExternalFuel"] = bool(
+                name in fuel_tanks_ext_set or group == "fuel_tanks_exterior" or fire_preset == "fuel_exterior"
+            )
+
+        nodes_meta[name] = node_entry
+
+    # Compute geometric hull armor envelope to classify fuelInHullInterior
+    main_hull_names = {
+        "body_side_dm",
+        "body_front_dm",
+        "body_back_dm",
+        "body_bottom_dm",
+        "body_top_dm",
+        "superstructure_front_dm",
+        "superstructure_back_dm",
+        "superstructure_side_dm",
+    }
+    hull_env_nodes = [
+        n for n in nodes_meta.values()
+        if n["name"] in main_hull_names and n["mountPart"] == "hull" and n["category"] == "armor" and not n["hidableInViewer"]
+    ]
+    if not any(n["name"] == "body_side_dm" for n in hull_env_nodes):
+        hull_env_nodes = [
+            n for n in nodes_meta.values()
+            if n["mountPart"] == "hull" and n["category"] == "armor" and not n["hidableInViewer"] and not n["name"].startswith("ex_armor")
+        ]
+    if hull_env_nodes:
+        hx0 = min(n["bbox"][0] for n in hull_env_nodes)
+        hy0 = min(n["bbox"][1] for n in hull_env_nodes)
+        hz0 = min(n["bbox"][2] for n in hull_env_nodes)
+        hx1 = max(n["bbox"][3] for n in hull_env_nodes)
+        hy1 = max(n["bbox"][4] for n in hull_env_nodes)
+        hz1 = max(n["bbox"][5] for n in hull_env_nodes)
+        for n in nodes_meta.values():
+            if n["category"] == "fuel":
+                fx0, fy0, fz0, fx1, fy1, fz1 = n["bbox"]
+                inside = (
+                    fx0 >= hx0 - 0.05
+                    and fx1 <= hx1 + 0.05
+                    and fz0 >= hz0 - 0.05
+                    and fz1 <= hz1 + 0.05
+                    and fy0 >= hy0 - 0.15
+                    and fy1 <= hy1 + 0.15
+                )
+                n["fuelInHullInterior"] = bool(inside)
 
     col_stats = write_glb(out_dir / "collision.glb", coll_meshes)
     print(f"  [collision.glb] {col_stats['nodes']} nodes ({matched_dm} matched DM), {col_stats['tris']} tris, {col_stats['bytes']/1024:.1f} KB")
@@ -1093,6 +1596,9 @@ def extract_tank(
     )
     xray_stats = write_glb(out_dir / "xray.glb", xray_meshes)
     print(f"  [xray.glb]      {xray_stats['nodes']} nodes, {xray_stats['tris']} tris, {xray_stats['bytes']/1024:.1f} KB")
+
+    visual_mounts = {m["name"]: (resolve_bone_mount(ske, m["name"], is_xray=False) or "hull") for m in vis_meshes}
+    xray_mounts = {m["name"]: (resolve_bone_mount(xske, m["name"], is_xray=True) or "hull") for m in xray_meshes}
 
     # Convert root bbox to glTF coords
     bx0, by0, bz0, bx1, by1, bz1 = col["bbox"]
@@ -1119,6 +1625,7 @@ def extract_tank(
         closed_compartment_parts = []
 
     ammo_config = parse_ammo_stowages(blk, cfg["mainWeaponId"], cfg.get("recommendedAmmo", 20))
+    damage_effects = parse_damage_effects(blk)
 
     dm_payload = {
         "id": tid,
@@ -1135,6 +1642,14 @@ def extract_tank(
         "defaultShellId": cfg["defaultShellId"],
         "closedCompartmentParts": closed_compartment_parts,
         "ammoConfig": ammo_config,
+        "articulation": {
+            "turretPivot": turret_pivot,
+            "gunPivot": gun_pivot,
+            "turretLimits": turret_limits,
+            "visualMounts": visual_mounts,
+            "xrayMounts": xray_mounts,
+        },
+        "damageEffects": damage_effects,
         "bbox": gltf_bbox,
         "stats": {
             "collision": col_stats,
@@ -1164,9 +1679,10 @@ def main():
     aces = ROOT / "data" / "vromfs" / "aces" / "aces.vromfs.bin_u"
     lang_dir = ROOT / "data" / "vromfs" / "lang" / "lang.vromfs.bin_u" / "lang"
     out_root = ROOT / "data" / "extracted"
+    public_root = ROOT / "web" / "public" / "data"
     out_root.mkdir(parents=True, exist_ok=True)
 
-    print("Loading armor_classes.blk, damagemodel.blk, explosive.blk, slope_effect.blk, ricochet.blk, secondary_shatter_presets.blk ...")
+    print("Loading armor_classes.blk, damagemodel.blk, fireparams.blk, explosive.blk, slope_effect.blk, ricochet.blk, secondary_shatter_presets.blk ...")
     dm_dir = aces / "gamedata" / "damage_model"
     armor_classes = json.loads((dm_dir / "armor_classes.blk").read_text(encoding="utf-8"))
     damagemodel = json.loads((aces / "config" / "damagemodel.blk").read_text(encoding="utf-8"))
@@ -1174,6 +1690,8 @@ def main():
     slope_effect = json.loads((dm_dir / "slope_effect.blk").read_text(encoding="utf-8"))
     ricochet_presets = json.loads((dm_dir / "ricochet.blk").read_text(encoding="utf-8"))
     secondary_shatters = json.loads((dm_dir / "secondary_shatter_presets.blk").read_text(encoding="utf-8"))
+    fire_presets = extract_fire_presets(aces)
+    default_fuel_de = extract_default_fuel_damage_effects(aces)
     lang_weapons = load_lang_csv(lang_dir / "units_weaponry.csv")
 
     # Extract all configured vehicles
@@ -1187,7 +1705,7 @@ def main():
     print(f"\n>>> Extracted {len(shells)} test shells across {len(CURATED_WEAPONS)} cannons.")
 
     # Export exact War Thunder damage model tables verbatim
-    ballistics = {
+    ballistics: dict[str, Any] = {
         "shells": shells,
         "ricochetPresets": ricochet_presets or damagemodel.get("ricochetPresets", {}),
         "slopeEffectPresets": slope_effect,
@@ -1196,6 +1714,13 @@ def main():
         "ricochetProbabilityModifier": damagemodel.get("ricochetProbabilityModifier", {}),
         "penetrationByExplosiveMassModifier": damagemodel.get("penetrationByExplosiveMassModifier", {}),
         "kineticEnergyToDamage": damagemodel.get("kineticEnergyToDamage", {}),
+        "firePresets": fire_presets,
+        "fuelExplosionParams": {
+            "rangeK": [float(x) for x in damagemodel.get("fuelExplosionRangeK", [0.15, 0.3])[:2]],
+            "hitPowerK": float(damagemodel.get("fuelExplosionHitPowerK", 0.55)),
+            "armorPowerK": float(damagemodel.get("fuelExplosionArmorPowerK", 0.015)),
+            "selfSealingTreshold": [float(x) for x in damagemodel.get("selfSealingTanksTreshold", [5.0, 0.3])[:2]],
+        },
         "damageModelParams": {
             "armorFragmentsThicknessThreshold": float(damagemodel.get("armorFragmentsThicknessThreshold", 3.3)),
             "armorFragmentsPierceThreshold": float(damagemodel.get("armorFragmentsPierceThreshold", 90.0)),
@@ -1213,6 +1738,8 @@ def main():
             "shatters": explosives.get("explosiveTypeToShattersParams", {}),
         },
     }
+    if default_fuel_de is not None:
+        ballistics["defaultFuelDamageEffects"] = default_fuel_de
     (out_root / "ballistics.json").write_text(json.dumps(ballistics, ensure_ascii=False, indent=2), encoding="utf-8")
 
     manifest = {
@@ -1221,7 +1748,9 @@ def main():
         "shellCount": len(shells),
     }
     (out_root / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\nALL DONE! Output directory: {out_root}")
+
+    sync_extracted_to_public(out_root, public_root)
+    print(f"\nALL DONE! Output directory: {out_root} (synced to {public_root})")
 
 
 if __name__ == "__main__":

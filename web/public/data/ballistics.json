@@ -244,7 +244,9 @@
       "shatterCountPortion": 1.0,
       "shatterSegments": [],
       "breachConeAngleDeg": 45.0,
-      "modelName": ""
+      "modelName": "",
+      "onHitChanceMultFire": 15.0,
+      "onHitChanceMultExplFuel": 0.3
     },
     {
       "id": "88mm_kwk36_user_cannon__88mm_pzrg_40",
@@ -1248,7 +1250,9 @@
         }
       ],
       "breachConeAngleDeg": 45.0,
-      "modelName": "tank_shell_heat_fs_w"
+      "modelName": "tank_shell_heat_fs_w",
+      "onHitChanceMultFire": 35.0,
+      "onHitChanceMultExplFuel": 0.3
     },
     {
       "id": "120mm_m256_m1a2_user_cannon__120mm_m829",
@@ -1298,7 +1302,8 @@
       "shatterCountPortion": 1.0,
       "shatterSegments": [],
       "breachConeAngleDeg": 45.0,
-      "modelName": ""
+      "modelName": "",
+      "onHitChanceMultExplFuel": 0.1
     },
     {
       "id": "120mm_m256_m1a2_user_cannon__120mm_m830a1",
@@ -1403,7 +1408,9 @@
         }
       ],
       "breachConeAngleDeg": 45.0,
-      "modelName": ""
+      "modelName": "",
+      "onHitChanceMultFire": 35.0,
+      "onHitChanceMultExplFuel": 0.3
     },
     {
       "id": "120mm_m256_m1a2_user_cannon__120mm_m829a2",
@@ -1453,7 +1460,8 @@
       "shatterCountPortion": 1.0,
       "shatterSegments": [],
       "breachConeAngleDeg": 45.0,
-      "modelName": ""
+      "modelName": "",
+      "onHitChanceMultExplFuel": 0.1
     },
     {
       "id": "120mm_m256_m1a2_user_cannon__120mm_m908",
@@ -1586,15 +1594,225 @@
         }
       ],
       "breachConeAngleDeg": 45.0,
+      "modelName": "",
+      "onHitChanceMultFire": 35.0,
+      "onHitChanceMultExplFuel": 0.3
+    },
+    {
+      "id": "125mm_2a46_m5_t_90m_user_cannon__125mm_3bk_18m",
+      "bulletName": "125mm_3bk_18m",
+      "labelZh": "3BK18M",
+      "labelEn": "3BK18M",
+      "weaponId": "125mm_2a46_m5_t_90m_user_cannon",
+      "weaponLabelZh": "125mm 2A46M-5 (T-90M)",
+      "weaponLabelEn": "125mm 2A46M-5 (T-90M)",
+      "bulletType": "heat_fs_tank",
+      "penKind": "heat",
+      "caliberMm": 125.0,
+      "damageCaliberMm": 125.0,
+      "ballisticCaliberMm": 125.0,
+      "massKg": 19.0,
+      "damageMassKg": 19.0,
+      "speedMs": 905.0,
+      "cx": 0.66,
+      "explosiveType": "ocfol",
+      "explosiveMassKg": 1.754,
+      "tntEquivalentKg": 2.8415,
+      "hasPressureDamage": true,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.05,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 550.0,
+      "cumulativeDistM": 10.0,
+      "cumulativeDamage": 500.0,
+      "armorPowerTable": [
+        [
+          10.0,
+          5.0
+        ],
+        [
+          10000.0,
+          4.0
+        ]
+      ],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "heat_fs",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "heat_fs",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 1.475,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            45.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 2.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            45.0,
+            90.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 2.15,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            90.0,
+            160.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.2,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            160.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.2,
+          "penetrationScale": 1.8,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "",
+      "onHitChanceMultFire": 35.0,
+      "onHitChanceMultExplFuel": 0.3
+    },
+    {
+      "id": "125mm_2a46_m5_t_90m_user_cannon__125mm_3of_26",
+      "bulletName": "125mm_3of_26",
+      "labelZh": "3OF26",
+      "labelEn": "3OF26",
+      "weaponId": "125mm_2a46_m5_t_90m_user_cannon",
+      "weaponLabelZh": "125mm 2A46M-5 (T-90M)",
+      "weaponLabelEn": "125mm 2A46M-5 (T-90M)",
+      "bulletType": "he_frag_fs_tank",
+      "penKind": "he",
+      "caliberMm": 125.0,
+      "damageCaliberMm": 125.0,
+      "ballisticCaliberMm": 125.0,
+      "massKg": 23.0,
+      "damageMassKg": 23.0,
+      "speedMs": 850.0,
+      "cx": 0.431,
+      "explosiveType": "a_ix_2",
+      "explosiveMassKg": 3.402,
+      "tntEquivalentKg": 5.2391,
+      "hasPressureDamage": true,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.3,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.15,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 2.4,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            10.0
+          ],
+          "countPortion": 0.02,
+          "radiusScale": 0.7,
+          "penetrationScale": 3.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            10.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 3.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.68,
+          "radiusScale": 0.7,
+          "penetrationScale": 3.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            165.0
+          ],
+          "countPortion": 0.2,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            165.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
       "modelName": ""
     },
     {
-      "id": "125mm_2a46m_5_user_cannon__125mm_3bm60",
+      "id": "125mm_2a46_m5_t_90m_user_cannon__125mm_3bm60",
       "bulletName": "125mm_3bm60",
       "labelZh": "3BM60",
       "labelEn": "3BM60",
-      "weaponId": "125mm_2a46m_5_user_cannon",
-      "weaponLabelZh": "125mm 2A46M-5 (T-90M/T-72B3)",
+      "weaponId": "125mm_2a46_m5_t_90m_user_cannon",
+      "weaponLabelZh": "125mm 2A46M-5 (T-90M)",
       "weaponLabelEn": "125mm 2A46M-5 (T-90M)",
       "bulletType": "apds_fs_long_l30_tank",
       "penKind": "apfsds",
@@ -1636,7 +1854,327 @@
       "shatterCountPortion": 1.0,
       "shatterSegments": [],
       "breachConeAngleDeg": 45.0,
-      "modelName": "tank_shell_apdsfs_ld_30_su"
+      "modelName": "tank_shell_apdsfs_ld_30_su",
+      "onHitChanceMultExplFuel": 0.1
+    },
+    {
+      "id": "125mm_2a46_m5_t_90m_user_cannon__125mm_9m_119m1",
+      "bulletName": "125mm_9m_119m1",
+      "labelZh": "9M119M1 殷钢-M",
+      "labelEn": "9M119M1",
+      "weaponId": "125mm_2a46_m5_t_90m_user_cannon",
+      "weaponLabelZh": "125mm 2A46M-5 (T-90M)",
+      "weaponLabelEn": "125mm 2A46M-5 (T-90M)",
+      "bulletType": "atgm_tandem_tank",
+      "penKind": "heat",
+      "caliberMm": 125.0,
+      "damageCaliberMm": 125.0,
+      "ballisticCaliberMm": 125.0,
+      "massKg": 17.2,
+      "damageMassKg": 17.2,
+      "speedMs": 470.0,
+      "cx": 0.027,
+      "explosiveType": "ocfol",
+      "explosiveMassKg": 3.6,
+      "tntEquivalentKg": 5.832,
+      "hasPressureDamage": true,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.4,
+      "explodeThresholdMm": 0.01,
+      "cumulativePenMm": 850.0,
+      "cumulativeDistM": 7.5,
+      "cumulativeDamage": 600.0,
+      "armorPowerTable": [
+        [
+          10.0,
+          50.0
+        ],
+        [
+          10000.0,
+          50.0
+        ]
+      ],
+      "demarre": null,
+      "lanzOdermatt": null,
+      "ricochetPreset": "atgm",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "atgm",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 0.15,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            9.0
+          ],
+          "countPortion": 0.1,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.5,
+          "damageScale": 1.5
+        },
+        {
+          "angles": [
+            10.0,
+            29.0
+          ],
+          "countPortion": 0.0,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            30.0,
+            124.0
+          ],
+          "countPortion": 0.35,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            45.0,
+            70.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.5,
+          "damageScale": 1.5
+        },
+        {
+          "angles": [
+            125.0,
+            169.0
+          ],
+          "countPortion": 0.0,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            170.0,
+            189.0
+          ],
+          "countPortion": 0.1,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            190.0,
+            234.0
+          ],
+          "countPortion": 0.0,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            235.0,
+            329.0
+          ],
+          "countPortion": 0.35,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            290.0,
+            315.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.5,
+          "damageScale": 1.5
+        },
+        {
+          "angles": [
+            330.0,
+            349.0
+          ],
+          "countPortion": 0.0,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            350.0,
+            359.0
+          ],
+          "countPortion": 0.1,
+          "radiusScale": 1.0,
+          "penetrationScale": 1.5,
+          "damageScale": 1.5
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "",
+      "isTandem": true,
+      "onHitChanceMultFire": 25.0
+    },
+    {
+      "id": "125mm_2a46_m5_t_90m_user_cannon__125mm_3bm42_2",
+      "bulletName": "125mm_3bm42_2",
+      "labelZh": "3BM42-2",
+      "labelEn": "3BM42-2",
+      "weaponId": "125mm_2a46_m5_t_90m_user_cannon",
+      "weaponLabelZh": "125mm 2A46M-5 (T-90M)",
+      "weaponLabelEn": "125mm 2A46M-5 (T-90M)",
+      "bulletType": "apds_fs_long_l30_tank",
+      "penKind": "apfsds",
+      "caliberMm": 125.0,
+      "damageCaliberMm": 21.0,
+      "ballisticCaliberMm": 21.0,
+      "massKg": 3.9,
+      "damageMassKg": 3.9,
+      "speedMs": 1750.0,
+      "cx": 0.85,
+      "explosiveType": "",
+      "explosiveMassKg": 0.0,
+      "tntEquivalentKg": 0.0,
+      "hasPressureDamage": false,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.0,
+      "explodeThresholdMm": 0.0,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
+      "armorPowerTable": [],
+      "demarre": null,
+      "lanzOdermatt": {
+        "material": "tungsten",
+        "workingLengthMm": 565.0,
+        "density": 17500.0,
+        "frustumLengthMm": 0.0
+      },
+      "ricochetPreset": "apds_fs_long",
+      "slopeEffectPreset": "apds_fs_long",
+      "normalizationPreset": "default",
+      "secondaryShattersPreset": "apds_fs_long",
+      "hasShatter": false,
+      "useRealShatters": false,
+      "shatterCountPortion": 1.0,
+      "shatterSegments": [],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_shell_apdsfs_ld_30_su",
+      "onHitChanceMultExplFuel": 0.1
+    },
+    {
+      "id": "125mm_2a46_m5_t_90m_user_cannon__125mm_3of_82",
+      "bulletName": "125mm_3of_82",
+      "labelZh": "3OF82",
+      "labelEn": "3OF82",
+      "weaponId": "125mm_2a46_m5_t_90m_user_cannon",
+      "weaponLabelZh": "125mm 2A46M-5 (T-90M)",
+      "weaponLabelEn": "125mm 2A46M-5 (T-90M)",
+      "bulletType": "he_frag_dist_fuse",
+      "penKind": "he",
+      "caliberMm": 125.0,
+      "damageCaliberMm": 125.0,
+      "ballisticCaliberMm": 125.0,
+      "massKg": 23.0,
+      "damageMassKg": 23.0,
+      "speedMs": 850.0,
+      "cx": 0.431,
+      "explosiveType": "a_ix_2",
+      "explosiveMassKg": 3.0,
+      "tntEquivalentKg": 4.62,
+      "hasPressureDamage": true,
+      "explodeArmorPowerMm": 0.0,
+      "explodeRadiusM": [
+        0.0,
+        0.0
+      ],
+      "fuseDelayDistM": 0.3,
+      "explodeThresholdMm": 0.1,
+      "cumulativePenMm": 0.0,
+      "cumulativeDistM": 0.0,
+      "cumulativeDamage": 0.0,
+      "armorPowerTable": [],
+      "demarre": {
+        "k": 0.15,
+        "speedPow": 1.43,
+        "massPow": 0.71,
+        "caliberPow": 1.07
+      },
+      "lanzOdermatt": null,
+      "ricochetPreset": "he",
+      "slopeEffectPreset": "ap",
+      "normalizationPreset": "heat",
+      "secondaryShattersPreset": "ap",
+      "hasShatter": true,
+      "useRealShatters": true,
+      "shatterCountPortion": 3.25,
+      "shatterSegments": [
+        {
+          "angles": [
+            0.0,
+            20.0
+          ],
+          "countPortion": 0.14,
+          "radiusScale": 1.25,
+          "penetrationScale": 4.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            30.0,
+            55.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 3.25,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            55.0,
+            110.0
+          ],
+          "countPortion": 0.61,
+          "radiusScale": 0.7,
+          "penetrationScale": 3.0,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            110.0,
+            165.0
+          ],
+          "countPortion": 0.15,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.5,
+          "damageScale": 1.0
+        },
+        {
+          "angles": [
+            165.0,
+            180.0
+          ],
+          "countPortion": 0.05,
+          "radiusScale": 0.3,
+          "penetrationScale": 2.0,
+          "damageScale": 1.0
+        }
+      ],
+      "breachConeAngleDeg": 45.0,
+      "modelName": "tank_shell_he_fs"
     },
     {
       "id": "105mm_m68_user_cannon__105mm_m393a2",
@@ -1836,7 +2374,9 @@
         }
       ],
       "breachConeAngleDeg": 45.0,
-      "modelName": "tank_shell_heat_fs_w"
+      "modelName": "tank_shell_heat_fs_w",
+      "onHitChanceMultFire": 35.0,
+      "onHitChanceMultExplFuel": 0.3
     }
   ],
   "ricochetPresets": {
@@ -7392,6 +7932,985 @@
       40000.0
     ]
   },
+  "firePresets": {
+    "default_code": {
+      "damage": 0.25,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "default": {
+      "damage": 0.01,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.5
+    },
+    "default_metapart": {
+      "damage": 1.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        30.0,
+        35.0
+      ],
+      "radiusScale": 0.1
+    },
+    "turret_bustle": {
+      "damage": 1.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        20.0
+      ],
+      "extinguishChance": 0.99,
+      "extinguisherEffective": false,
+      "radiusScale": 1.55
+    },
+    "turret_bustle_small": {
+      "damage": 1.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        10.0,
+        10.0
+      ],
+      "extinguishChance": 0.99,
+      "extinguisherEffective": false,
+      "radiusScale": 0.4
+    },
+    "fuel_exterior": {
+      "damage": 1.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        10.0,
+        10.0
+      ],
+      "extinguishChance": 0.99,
+      "extinguisherEffective": false,
+      "radiusScale": 0.5
+    },
+    "fuel_internal": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.5
+    },
+    "fuel_internal_car": {
+      "damage": 0.0017,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        40.0,
+        60.0
+      ],
+      "radiusScale": 1.5
+    },
+    "hydraulic_internal": {
+      "damage": 0.2,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        10.0,
+        30.0
+      ],
+      "radiusScale": 2.0
+    },
+    "powersystem_internal": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        10.0,
+        15.0
+      ],
+      "radiusScale": 1.5
+    },
+    "powersystem_exterior": {
+      "damage": 0.05,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        5.0,
+        7.0
+      ],
+      "extinguishChance": 0.99,
+      "extinguisherEffective": false,
+      "radiusScale": 0.5
+    },
+    "hull_bustle": {
+      "damage": 1.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        10.0,
+        15.0
+      ],
+      "extinguishChance": 0.99,
+      "extinguisherEffective": false,
+      "radiusScale": 1.25
+    },
+    "100kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "100kph_nb": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "200kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "200kph_nb": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "300kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "300kph_nb": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "300kph_nb_3x_engine": {
+      "damage": 2.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.6
+    },
+    "300kph_zeppelin": {
+      "damage": 0.1,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.7
+    },
+    "400kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "400kph_nb": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "400kph_nb_3x_engine": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.6
+    },
+    "500kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "500kph_nb": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "600kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "600kph_nb": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "100kph_na": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "200kph_na": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "300kph_na": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "400kph_na": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "400kph_na_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "400kph_na_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "400kph_na_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "500kph_na": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "600kph_na": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "500kph_nbj": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "600kph_nbj": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "700kph_nbj": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "800kph_nbj": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "900kph_nbj": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "1000kph_nbj": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "700kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "800kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "900kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1000kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1100kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1200kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1300kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1400kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1500kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1600kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1700kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1800kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1900kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1900kph_nbj": {
+      "damage": 3.2,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.9
+    },
+    "2000kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "2100kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "2200kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "2300kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "2400kph": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "uav_micro": {
+      "damage": 0.05,
+      "isDamageRelative": true,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ]
+    },
+    "1000kph_nbj_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "100kph_nb_xl": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 4.0
+    },
+    "200kph_nb_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "300kph_nb_3x_engine_l": {
+      "damage": 2.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "300kph_nb_3x_engine_m": {
+      "damage": 2.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.2
+    },
+    "300kph_nb_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "300kph_nb_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "300kph_nb_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "300kph_nb_pbm": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "400kph_nb_3x_engine_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "400kph_nb_3x_engine_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "400kph_nb_3x_engine_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "400kph_nb_3x_engine_z1007": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.4
+    },
+    "400kph_nb_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "400kph_nb_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "400kph_nb_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "400kph_nb_pe8": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.1
+    },
+    "400kph_nb_stirling": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.1
+    },
+    "400kph_nb_sunderland": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.1
+    },
+    "400kph_nb_fw200": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.75
+    },
+    "400kph_nb_xl": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 4.0
+    },
+    "400kph_nb_g5n": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "400kph_nb_bv238": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "500kph_na_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "500kph_na_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "500kph_na_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "500kph_nb_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "500kph_nb_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "500kph_nb_h8k2": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "500kph_nb_ju_88": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.6
+    },
+    "500kph_nb_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "600kph_na_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "600kph_na_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "600kph_na_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "600kph_nb_l": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 2.5
+    },
+    "600kph_nb_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "600kph_nb_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "300kph_1x_nb_s": {
+      "damage": 2.8,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "400kph_1x_nb_s": {
+      "damage": 2.8,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "500kph_1x_nb_s": {
+      "damage": 2.8,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "600kph_1x_nb_s": {
+      "damage": 2.8,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "700kph_nbj_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "800kph_nbj_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "900kph_nbj_m": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 1.0
+    },
+    "900kph_nbj_s": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "900kph_nbj_s_tu95": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.2
+    },
+    "900kph_nbj_m_tu95": {
+      "damage": 3.0,
+      "isDamageRelative": false,
+      "maxFireTime": [
+        20.0,
+        30.0
+      ],
+      "radiusScale": 0.6
+    }
+  },
+  "fuelExplosionParams": {
+    "rangeK": [
+      0.15,
+      0.3
+    ],
+    "hitPowerK": 0.55,
+    "armorPowerK": 0.015,
+    "selfSealingTreshold": [
+      5.0,
+      0.3
+    ]
+  },
   "damageModelParams": {
     "armorFragmentsThicknessThreshold": 3.3,
     "armorFragmentsPierceThreshold": 90.0,
@@ -9696,5 +11215,155 @@
         }
       }
     }
+  },
+  "defaultFuelDamageEffects": {
+    "partNames": [
+      "fuel_tank_dm",
+      "fuel_tank_01_dm",
+      "fuel_tank_02_dm",
+      "fuel_tank_03_dm",
+      "fuel_tank_04_dm",
+      "fuel_tank_05_dm",
+      "fuel_tank_r_01_dm",
+      "fuel_tank_r_02_dm",
+      "fuel_tank_r_03_dm",
+      "fuel_tank_r_04_dm",
+      "fuel_tank_r_05_dm",
+      "fuel_tank_l_01_dm",
+      "fuel_tank_l_02_dm",
+      "fuel_tank_l_03_dm",
+      "fuel_tank_l_04_dm",
+      "fuel_tank_l_05_dm",
+      "fuel_tank_exterior_r_01_dm",
+      "fuel_tank_exterior_r_02_dm",
+      "fuel_tank_exterior_l_01_dm",
+      "fuel_tank_exterior_l_02_dm",
+      "fuel_tank_exterior_r_03_dm",
+      "fuel_tank_exterior_r_04_dm",
+      "fuel_tank_exterior_l_03_dm",
+      "fuel_tank_exterior_l_04_dm",
+      "fuel_tank_exterior_r_05_dm",
+      "fuel_tank_exterior_l_05_dm"
+    ],
+    "onHit": [
+      {
+        "damageType": [
+          "cumulative"
+        ],
+        "damageMin": 100.0,
+        "fire": 0.1,
+        "expl": 0.08
+      },
+      {
+        "damageType": [
+          "cumulative"
+        ],
+        "damageMin": 250.0,
+        "fire": 0.2,
+        "expl": 0.15
+      },
+      {
+        "damageType": [
+          "cumulative"
+        ],
+        "damageMin": 400.0,
+        "fire": 0.4,
+        "expl": 0.6
+      },
+      {
+        "damageType": [
+          "cumulative"
+        ],
+        "damageMin": 800.0,
+        "fire": 0.0,
+        "expl": 1.0
+      },
+      {
+        "damageType": [
+          "explosion"
+        ],
+        "damageMin": 25.0,
+        "fire": 0.15,
+        "expl": 0.125
+      },
+      {
+        "damageType": [
+          "explosion"
+        ],
+        "damageMin": 50.0,
+        "fire": 0.2,
+        "expl": 0.2
+      },
+      {
+        "damageType": [
+          "generic",
+          "genericLongRod"
+        ],
+        "damageMin": 20.0,
+        "fire": 0.05,
+        "expl": 0.0
+      },
+      {
+        "damageType": [
+          "generic",
+          "genericLongRod"
+        ],
+        "damageMin": 70.0,
+        "fire": 0.1,
+        "expl": 0.0
+      },
+      {
+        "damageType": [
+          "generic",
+          "genericLongRod"
+        ],
+        "damageMin": 200.0,
+        "fire": 0.2,
+        "expl": 0.2
+      },
+      {
+        "damageType": [
+          "generic",
+          "genericLongRod"
+        ],
+        "damageMin": 250.0,
+        "fire": 0.4,
+        "expl": 0.6
+      },
+      {
+        "damageType": [
+          "generic",
+          "genericLongRod"
+        ],
+        "damageMin": 300.0,
+        "fire": 0.3,
+        "expl": 0.7
+      },
+      {
+        "damageType": [
+          "generic",
+          "genericLongRod"
+        ],
+        "damageMin": 600.0,
+        "fire": 0.0,
+        "expl": 1.0
+      },
+      {
+        "damageType": [
+          "fire"
+        ],
+        "damageMin": 0.0,
+        "fire": 0.2,
+        "expl": 0.0
+      }
+    ],
+    "onKill": [
+      {
+        "damageType": [],
+        "damageMin": 0.0,
+        "fire": 1.0,
+        "expl": 0.0
+      }
+    ]
   }
 }

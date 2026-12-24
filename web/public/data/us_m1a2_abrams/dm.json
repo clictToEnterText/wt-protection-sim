@@ -388,6 +388,1083 @@
       }
     ]
   },
+  "articulation": {
+    "turretPivot": [
+      0.0345,
+      1.5296,
+      -0.0031
+    ],
+    "gunPivot": [
+      1.2196,
+      1.8923,
+      0.0199
+    ],
+    "turretLimits": {
+      "yawMin": -180.0,
+      "yawMax": 180.0,
+      "pitchMin": -10.0,
+      "pitchMax": 20.0,
+      "limitsTable": [
+        [
+          -180.0,
+          -132.0,
+          2.0,
+          20.0
+        ],
+        [
+          -132.0,
+          132.0,
+          -10.0,
+          20.0
+        ],
+        [
+          132.0,
+          180.0,
+          2.0,
+          20.0
+        ]
+      ]
+    },
+    "visualMounts": {
+      "root": "hull",
+      "wheel_l_01": "hull",
+      "suspension_l_01": "hull",
+      "wheel_l_02": "hull",
+      "suspension_l_02": "hull",
+      "wheel_l_03": "hull",
+      "suspension_l_03": "hull",
+      "wheel_l_04": "hull",
+      "suspension_l_04": "hull",
+      "wheel_l_05": "hull",
+      "suspension_l_05": "hull",
+      "wheel_r_01": "hull",
+      "suspension_r_01": "hull",
+      "wheel_r_02": "hull",
+      "suspension_r_02": "hull",
+      "wheel_r_03": "hull",
+      "suspension_r_03": "hull",
+      "wheel_r_04": "hull",
+      "suspension_r_04": "hull",
+      "wheel_r_05": "hull",
+      "suspension_r_05": "hull",
+      "bone_turret": "turret",
+      "bone_mg_aa_h": "turret",
+      "bone_mg_aa_v": "turret",
+      "bone_mg_aa_v_01": "turret",
+      "mg_aa_mount_v_01": "turret",
+      "mg_aa_mount_h_01": "turret",
+      "turret_01": "turret",
+      "bone_gun": "gun",
+      "gun_barrel": "gun",
+      "ex_decor_r_02": "turret",
+      "ex_decor_l_02": "turret",
+      "ex_decor_01": "turret",
+      "ex_decor_04": "turret",
+      "ex_decor_03": "turret",
+      "ex_decor_02": "turret",
+      "ex_decor_l_03": "turret",
+      "ex_decor_r_03": "turret",
+      "ex_armor_07": "turret",
+      "ex_armor_01": "turret",
+      "ex_armor_02": "turret",
+      "ex_armor_l_08": "turret",
+      "ex_armor_l_09": "turret",
+      "ex_armor_r_08": "turret",
+      "ex_armor_r_09": "turret",
+      "hatch_03": "turret",
+      "hatch_04": "turret",
+      "optic_commander": "turret",
+      "ex_armor_04": "turret",
+      "wheel_l_06": "hull",
+      "suspension_l_06": "hull",
+      "wheel_l_07": "hull",
+      "suspension_l_07": "hull",
+      "wheel_r_06": "hull",
+      "suspension_r_06": "hull",
+      "wheel_r_07": "hull",
+      "suspension_r_07": "hull",
+      "ex_lantern_01": "hull",
+      "ex_lantern_02": "hull",
+      "ex_lantern_b_01": "hull",
+      "ex_lantern_b_02": "hull",
+      "hatch_01": "hull",
+      "hatch_02": "hull",
+      "wheel_l_top_02": "hull",
+      "wheel_l_top_01": "hull",
+      "wheel_l_front": "hull",
+      "wheel_l_drive": "hull",
+      "wheel_r_top_02": "hull",
+      "wheel_r_top_01": "hull",
+      "wheel_r_front": "hull",
+      "wheel_r_drive": "hull",
+      "hatch_10": "hull",
+      "hatch_12": "hull",
+      "hatch_11": "hull",
+      "hatch_09": "hull",
+      "hatch_13": "hull",
+      "hatch_05": "hull",
+      "hatch_06": "hull",
+      "hatch_07": "hull",
+      "hatch_08": "hull",
+      "hatch_14": "hull",
+      "ex_armor_l_01": "hull",
+      "ex_armor_l_02": "hull",
+      "ex_armor_l_03": "hull",
+      "ex_armor_l_04": "hull",
+      "ex_armor_l_05": "hull",
+      "ex_armor_l_06": "hull",
+      "ex_armor_l_07": "hull",
+      "ex_armor_r_01": "hull",
+      "ex_armor_r_02": "hull",
+      "ex_armor_r_03": "hull",
+      "ex_armor_r_04": "hull",
+      "ex_armor_r_05": "hull",
+      "ex_armor_r_06": "hull",
+      "ex_armor_r_07": "hull",
+      "ex_decor_l_01": "hull",
+      "ex_decor_l_04": "hull",
+      "ex_decor_r_01": "hull",
+      "ex_decor_r_04": "hull",
+      "ex_decor_06": "hull",
+      "track_l": "hull",
+      "track_r": "hull"
+    },
+    "xrayMounts": {
+      "gun_barrel_03_xray": "turret",
+      "gun_barrel_01_xray": "turret",
+      "gun_barrel_02_xray": "gun",
+      "composite_armor_turret_01_xray": "gun",
+      "cannon_breech_xray": "gun",
+      "gun_trunnion_xray": "gun",
+      "fire_control_system_01_xray": "gun",
+      "optic_turret_03_xray": "gun",
+      "commander_panoramic_sight_xray": "turret",
+      "commander_xray": "turret",
+      "loader_xray": "turret",
+      "composite_armor_turret_07_xray": "turret",
+      "composite_armor_turret_02_xray": "turret",
+      "composite_armor_turret_05_xray": "turret",
+      "composite_armor_turret_06_xray": "turret",
+      "composite_armor_turret_04_xray": "turret",
+      "composite_armor_turret_03_xray": "turret",
+      "gunner_xray": "turret",
+      "fire_control_system_xray": "turret",
+      "drive_turret_h_xray": "turret",
+      "optic_gun_xray": "turret",
+      "drive_turret_v_xray": "turret",
+      "turret_hydraulics_01_xray": "turret",
+      "optic_turret_04_xray": "turret",
+      "ammo_rack_turret_xray": "turret",
+      "ammo_turret_18_xray": "turret",
+      "ammo_turret_17_xray": "turret",
+      "ammo_turret_02_xray": "turret",
+      "ammo_turret_16_xray": "turret",
+      "ammo_turret_12_xray": "turret",
+      "ammo_turret_08_xray": "turret",
+      "ammo_turret_15_xray": "turret",
+      "ammo_turret_07_xray": "turret",
+      "ammo_turret_11_xray": "turret",
+      "ammo_turret_03_xray": "turret",
+      "ammo_turret_14_xray": "turret",
+      "ammo_turret_06_xray": "turret",
+      "ammo_turret_10_xray": "turret",
+      "ammo_turret_36_xray": "turret",
+      "ammo_turret_35_xray": "turret",
+      "ammo_turret_01_xray": "turret",
+      "ammo_turret_13_xray": "turret",
+      "ammo_turret_05_xray": "turret",
+      "ammo_turret_09_xray": "turret",
+      "ammo_turret_19_xray": "turret",
+      "ammo_turret_31_xray": "turret",
+      "ammo_turret_23_xray": "turret",
+      "ammo_turret_27_xray": "turret",
+      "ammo_turret_20_xray": "turret",
+      "ammo_turret_32_xray": "turret",
+      "ammo_turret_24_xray": "turret",
+      "ammo_turret_28_xray": "turret",
+      "ammo_turret_21_xray": "turret",
+      "ammo_turret_33_xray": "turret",
+      "ammo_turret_25_xray": "turret",
+      "ammo_turret_29_xray": "turret",
+      "ammo_turret_34_xray": "turret",
+      "ammo_turret_30_xray": "turret",
+      "ammo_turret_26_xray": "turret",
+      "ammo_turret_04_xray": "turret",
+      "ammo_turret_22_xray": "turret",
+      "auxiliary_power_unit_xray": "turret",
+      "ex_skirt_composite_armor_02_xray": "hull",
+      "ex_skirt_composite_armor_04_xray": "hull",
+      "ex_skirt_composite_armor_06_xray": "hull",
+      "ex_skirt_composite_armor_03_xray": "hull",
+      "ex_skirt_composite_armor_01_xray": "hull",
+      "composite_armor_hull_01_xray": "hull",
+      "composite_armor_hull_02_xray": "hull",
+      "driver_xray": "hull",
+      "radiator_r_xray": "hull",
+      "firewall_armor_04_xray": "hull",
+      "firewall_armor_03_xray": "hull",
+      "firewall_armor_02_xray": "hull",
+      "radiator_l_xray": "hull",
+      "power_system_xray": "hull",
+      "driver_controls_xray": "hull",
+      "turret_hydraulics_xray": "hull",
+      "ex_skirt_composite_armor_05_xray": "hull",
+      "ammo_body_01_xray": "hull",
+      "ammo_body_02_xray": "hull",
+      "ammo_body_03_xray": "hull",
+      "ammo_body_04_xray": "hull",
+      "ammo_body_05_xray": "hull",
+      "ammo_body_06_xray": "hull",
+      "ammo_rack_body_xray": "hull",
+      "engine_xray": "hull",
+      "transmission_xray": "hull",
+      "fuel_tank_04_xray": "hull",
+      "fuel_tank_05_xray": "hull",
+      "slip_ring_xray": "hull"
+    }
+  },
+  "damageEffects": [
+    {
+      "partNames": [
+        "drive_turret_h_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 75.0,
+          "fire": 0.2,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 30.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 20.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 300.0,
+          "fire": 0.4,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.01,
+          "expl": 0.0
+        }
+      ],
+      "onKill": [
+        {
+          "damageType": [],
+          "damageMin": 0.0,
+          "fire": 1.0,
+          "expl": 0.0
+        }
+      ]
+    },
+    {
+      "partNames": [
+        "drive_turret_v_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 75.0,
+          "fire": 0.2,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 30.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 20.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 300.0,
+          "fire": 0.4,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.01,
+          "expl": 0.0
+        }
+      ],
+      "onKill": [
+        {
+          "damageType": [],
+          "damageMin": 0.0,
+          "fire": 1.0,
+          "expl": 0.0
+        }
+      ]
+    },
+    {
+      "partNames": [
+        "turret_hydraulics_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 75.0,
+          "fire": 0.2,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 30.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 20.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 300.0,
+          "fire": 0.4,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.01,
+          "expl": 0.0
+        }
+      ],
+      "onKill": [
+        {
+          "damageType": [],
+          "damageMin": 0.0,
+          "fire": 1.0,
+          "expl": 0.0
+        }
+      ]
+    },
+    {
+      "partNames": [
+        "turret_hydraulics_01_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 75.0,
+          "fire": 0.2,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 30.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 20.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 300.0,
+          "fire": 0.4,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.01,
+          "expl": 0.0
+        }
+      ],
+      "onKill": [
+        {
+          "damageType": [],
+          "damageMin": 0.0,
+          "fire": 1.0,
+          "expl": 0.0
+        }
+      ]
+    },
+    {
+      "partNames": [
+        "ammo_body_dm",
+        "ammo_body_01_dm",
+        "ammo_body_02_dm",
+        "ammo_body_03_dm",
+        "ammo_body_04_dm",
+        "ammo_body_05_dm",
+        "ammo_body_06_dm",
+        "ammo_body_07_dm",
+        "ammo_body_08_dm",
+        "ammo_body_09_dm",
+        "ammo_body_10_dm",
+        "ammo_body_11_dm",
+        "ammo_body_12_dm",
+        "ammo_body_13_dm",
+        "ammo_body_14_dm",
+        "ammo_body_15_dm",
+        "ammo_body_16_dm",
+        "ammo_body_17_dm",
+        "ammo_body_18_dm",
+        "ammo_body_19_dm",
+        "ammo_body_20_dm",
+        "ammo_body_21_dm",
+        "ammo_body_22_dm",
+        "ammo_body_23_dm",
+        "ammo_body_24_dm",
+        "ammo_body_25_dm",
+        "ammo_body_26_dm",
+        "ammo_body_27_dm",
+        "ammo_body_28_dm",
+        "ammo_body_29_dm",
+        "ammo_body_30_dm",
+        "ammo_body_31_dm",
+        "ammo_body_32_dm",
+        "ammo_body_33_dm",
+        "ammo_body_34_dm",
+        "ammo_body_35_dm",
+        "ammo_body_36_dm",
+        "ammo_body_37_dm",
+        "ammo_body_38_dm",
+        "ammo_body_39_dm",
+        "ammo_body_40_dm",
+        "ammo_body_41_dm",
+        "ammo_body_42_dm",
+        "ammo_body_43_dm",
+        "ammo_body_44_dm",
+        "ammo_body_45_dm",
+        "ammo_body_l_01_dm",
+        "ammo_body_l_02_dm",
+        "ammo_body_l_03_dm",
+        "ammo_body_l_04_dm",
+        "ammo_body_l_05_dm",
+        "ammo_body_l_06_dm",
+        "ammo_body_r_01_dm",
+        "ammo_body_r_02_dm",
+        "ammo_body_r_03_dm",
+        "ammo_body_r_04_dm",
+        "ammo_body_r_05_dm",
+        "ammo_body_r_06_dm",
+        "ammo_body_r_07_dm",
+        "ammo_body_r_08_dm",
+        "ammo_body_r_09_dm",
+        "ammo_body_r_10_dm",
+        "ammo_body_r_11_dm",
+        "ammo_body_r_12_dm",
+        "ammo_body_r_13_dm",
+        "ammo_body_r_14_dm",
+        "ammo_body_r_15_dm",
+        "ammo_body_r_16_dm",
+        "ammo_turret_01_dm",
+        "ammo_turret_02_dm",
+        "ammo_turret_03_dm",
+        "ammo_turret_04_dm",
+        "ammo_turret_05_dm",
+        "ammo_turret_06_dm",
+        "ammo_turret_07_dm",
+        "ammo_turret_08_dm",
+        "ammo_turret_09_dm",
+        "ammo_turret_10_dm",
+        "ammo_turret_11_dm",
+        "ammo_turret_12_dm",
+        "ammo_turret_13_dm",
+        "ammo_turret_14_dm",
+        "ammo_turret_15_dm",
+        "ammo_turret_16_dm",
+        "ammo_turret_17_dm",
+        "ammo_turret_18_dm",
+        "ammo_turret_19_dm",
+        "ammo_turret_20_dm",
+        "ammo_turret_21_dm",
+        "ammo_turret_22_dm",
+        "ammo_turret_23_dm",
+        "ammo_turret_24_dm",
+        "ammo_turret_25_dm",
+        "ammo_turret_26_dm",
+        "ammo_turret_27_dm",
+        "ammo_turret_28_dm",
+        "ammo_turret_29_dm",
+        "ammo_turret_30_dm",
+        "ammo_turret_31_dm",
+        "ammo_turret_32_dm",
+        "ammo_turret_33_dm",
+        "ammo_turret_34_dm",
+        "ammo_turret_35_dm",
+        "ammo_turret_36_dm",
+        "ammo_turret_37_dm",
+        "ammo_turret_38_dm",
+        "ammo_turret_39_dm",
+        "ammo_turret_40_dm",
+        "ammo_turret_41_dm",
+        "ammo_turret_42_dm",
+        "ammo_turret_43_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 75.0,
+          "fire": 0.5,
+          "expl": 0.4
+        },
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.4,
+          "expl": 0.6
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 20.0,
+          "fire": 0.1,
+          "expl": 0.1
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 50.0,
+          "fire": 0.15,
+          "expl": 0.15
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.15,
+          "expl": 0.2
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 400.0,
+          "fire": 0.2,
+          "expl": 0.4
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.075,
+          "expl": 0.075
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.15,
+          "expl": 0.15
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 300.0,
+          "fire": 0.25,
+          "expl": 0.25
+        },
+        {
+          "damageType": [
+            "secondaryShatter"
+          ],
+          "damageMin": 50.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "secondaryShatter"
+          ],
+          "damageMin": 150.0,
+          "fire": 0.15,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "secondaryShatter"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.4,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.01,
+          "expl": 0.01,
+          "fullExpl": 0.01
+        }
+      ],
+      "onKill": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.5,
+          "expl": 0.4,
+          "fullExpl": 0.1
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.5,
+          "expl": 0.4,
+          "fullExpl": 0.1
+        },
+        {
+          "damageType": [
+            "secondaryShatter"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.5,
+          "expl": 0.4,
+          "fullExpl": 0.1
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.4,
+          "expl": 0.5,
+          "fullExpl": 0.1
+        }
+      ]
+    },
+    {
+      "partNames": [
+        "engine_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 75.0,
+          "fire": 0.2,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 30.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 20.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.3,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 300.0,
+          "fire": 0.4,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.1,
+          "expl": 0.0
+        }
+      ],
+      "onKill": [
+        {
+          "damageType": [],
+          "damageMin": 0.0,
+          "fire": 0.4,
+          "expl": 0.0,
+          "notDamageType": "overheat"
+        }
+      ]
+    },
+    {
+      "partNames": [
+        "fuel_tank_dm",
+        "fuel_tank_01_dm",
+        "fuel_tank_02_dm",
+        "fuel_tank_03_dm",
+        "fuel_tank_04_dm",
+        "fuel_tank_05_dm",
+        "fuel_tank_r_01_dm",
+        "fuel_tank_r_02_dm",
+        "fuel_tank_r_03_dm",
+        "fuel_tank_r_04_dm",
+        "fuel_tank_r_05_dm",
+        "fuel_tank_l_01_dm",
+        "fuel_tank_l_02_dm",
+        "fuel_tank_l_03_dm",
+        "fuel_tank_l_04_dm",
+        "fuel_tank_l_05_dm",
+        "fuel_tank_exterior_r_01_dm",
+        "fuel_tank_exterior_r_02_dm",
+        "fuel_tank_exterior_l_01_dm",
+        "fuel_tank_exterior_l_02_dm",
+        "fuel_tank_exterior_r_03_dm",
+        "fuel_tank_exterior_r_04_dm",
+        "fuel_tank_exterior_l_03_dm",
+        "fuel_tank_exterior_l_04_dm",
+        "fuel_tank_exterior_r_05_dm",
+        "fuel_tank_exterior_l_05_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 100.0,
+          "fire": 0.1,
+          "expl": 0.08
+        },
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 250.0,
+          "fire": 0.2,
+          "expl": 0.15
+        },
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 400.0,
+          "fire": 0.4,
+          "expl": 0.6
+        },
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 800.0,
+          "fire": 0.0,
+          "expl": 1.0
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 25.0,
+          "fire": 0.15,
+          "expl": 0.125
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 50.0,
+          "fire": 0.2,
+          "expl": 0.2
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 20.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.2,
+          "expl": 0.2
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 250.0,
+          "fire": 0.4,
+          "expl": 0.6
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 300.0,
+          "fire": 0.3,
+          "expl": 0.7
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 600.0,
+          "fire": 0.0,
+          "expl": 1.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.2,
+          "expl": 0.0
+        }
+      ],
+      "onKill": [
+        {
+          "damageType": [],
+          "damageMin": 0.0,
+          "fire": 1.0,
+          "expl": 0.0
+        }
+      ]
+    },
+    {
+      "partNames": [
+        "transmission_dm"
+      ],
+      "onHit": [
+        {
+          "damageType": [
+            "cumulative"
+          ],
+          "damageMin": 75.0,
+          "fire": 0.15,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "explosion"
+          ],
+          "damageMin": 30.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 70.0,
+          "fire": 0.05,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "generic",
+            "genericLongRod"
+          ],
+          "damageMin": 200.0,
+          "fire": 0.1,
+          "expl": 0.0
+        },
+        {
+          "damageType": [
+            "fire"
+          ],
+          "damageMin": 0.0,
+          "fire": 0.02,
+          "expl": 0.0
+        }
+      ],
+      "onKill": []
+    }
+  ],
   "bbox": [
     -4.3317,
     -0.0023,
@@ -417,8 +1494,8 @@
     },
     "categories": {
       "helper": 6,
-      "armor": 36,
-      "external": 50,
+      "armor": 34,
+      "external": 52,
       "module": 17,
       "gun": 4,
       "composite": 15,
@@ -435,6 +1512,7 @@
       "labelEn": "Cls Body",
       "group": "other",
       "category": "helper",
+      "mountPart": "hull",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -442,6 +1520,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -477,6 +1557,7 @@
       "labelEn": "Turret Roof",
       "group": "turret",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -484,6 +1565,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -519,6 +1602,7 @@
       "labelEn": "Track",
       "group": "tracks",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_traks",
       "armorClassZh": "履带",
       "armorClassEn": "Tracks",
@@ -526,6 +1610,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 20.0,
+      "genericEffectiveThicknessMax": 20.0,
+      "cumulativeEffectiveThicknessMax": 20.0,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.75,
@@ -561,6 +1647,7 @@
       "labelEn": "Track",
       "group": "tracks",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_traks",
       "armorClassZh": "履带",
       "armorClassEn": "Tracks",
@@ -568,6 +1655,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 20.0,
+      "genericEffectiveThicknessMax": 20.0,
+      "cumulativeEffectiveThicknessMax": 20.0,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.75,
@@ -603,6 +1692,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -610,6 +1700,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -645,6 +1737,7 @@
       "labelEn": "Power System",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -652,6 +1745,8 @@
       "armorThroughMm": 15.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 60.0,
       "armorQuality": 0.45,
@@ -679,7 +1774,8 @@
         1.3637,
         1.6215,
         1.3971
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "cls_turret_01": {
       "name": "cls_turret_01",
@@ -687,6 +1783,7 @@
       "labelEn": "Cls Turret 01",
       "group": "other",
       "category": "helper",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -694,6 +1791,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -729,6 +1828,7 @@
       "labelEn": "Turret Front",
       "group": "turret",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -736,6 +1836,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -771,6 +1873,7 @@
       "labelEn": "Hull Floor",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -778,6 +1881,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -813,6 +1918,7 @@
       "labelEn": "Superstructure Floor",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -820,6 +1926,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -855,6 +1963,7 @@
       "labelEn": "Hull Roof",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -862,6 +1971,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 0.45,
@@ -897,6 +2008,7 @@
       "labelEn": "Turret Side",
       "group": "turret",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -904,6 +2016,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -939,6 +2053,7 @@
       "labelEn": "Turret Side",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -946,6 +2061,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -981,6 +2098,7 @@
       "labelEn": "Turret Roof",
       "group": "turret",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "CHA_tank",
       "armorClassZh": "铸造均质装甲",
       "armorClassEn": "Cast Homogeneous Armor (CHA)",
@@ -988,6 +2106,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 0.94,
@@ -1023,6 +2143,7 @@
       "labelEn": "Cannon Barrel",
       "group": "gun",
       "category": "gun",
+      "mountPart": "gun",
       "armorClass": "tank_barrel",
       "armorClassZh": "炮管钢",
       "armorClassEn": "Gun Barrel Steel",
@@ -1030,6 +2151,8 @@
       "armorThroughMm": 150.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 1.1,
@@ -1065,6 +2188,7 @@
       "labelEn": "Turret Side",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "CHA_tank",
       "armorClassZh": "铸造均质装甲",
       "armorClassEn": "Cast Homogeneous Armor (CHA)",
@@ -1072,6 +2196,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 0.94,
@@ -1107,6 +2233,7 @@
       "labelEn": "Cls Gun",
       "group": "other",
       "category": "helper",
+      "mountPart": "gun",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -1114,6 +2241,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -1149,6 +2278,7 @@
       "labelEn": "Hull Rear",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1156,6 +2286,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 0.45,
@@ -1191,6 +2323,7 @@
       "labelEn": "Horizontal Turret Drive",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1198,6 +2331,8 @@
       "armorThroughMm": 15.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 250.0,
       "armorQuality": 0.45,
@@ -1225,7 +2360,9 @@
         1.1544,
         1.7208,
         1.121
-      ]
+      ],
+      "fireParamsPreset": "hydraulic_internal",
+      "fireProtectionHp": 5.0
     },
     "ex_decor_06_dm": {
       "name": "ex_decor_06_dm",
@@ -1233,6 +2370,7 @@
       "labelEn": "External Equipment",
       "group": "decor",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1240,6 +2378,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -1275,6 +2415,7 @@
       "labelEn": "Fire Control System",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1282,6 +2423,8 @@
       "armorThroughMm": 3.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 60.0,
       "armorQuality": 0.45,
@@ -1309,7 +2452,8 @@
         0.6151,
         2.2933,
         1.1777
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "composite_armor_turret_04_dm": {
       "name": "composite_armor_turret_04_dm",
@@ -1317,6 +2461,7 @@
       "labelEn": "Turret Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "turret",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -1324,6 +2469,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -1359,6 +2506,7 @@
       "labelEn": "Hull Composite Armor",
       "group": "hull_CHA",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -1366,6 +2514,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -1401,6 +2551,7 @@
       "labelEn": "Turret Front",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -1408,6 +2559,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -1443,6 +2596,7 @@
       "labelEn": "Turret Floor",
       "group": "other",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -1450,6 +2604,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -1485,6 +2641,7 @@
       "labelEn": "Fuel Tank",
       "group": "fuel_tanks",
       "category": "fuel",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1492,6 +2649,8 @@
       "armorThroughMm": 12.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 0.45,
@@ -1519,7 +2678,11 @@
         -1.2337,
         1.3409,
         0.2779
-      ]
+      ],
+      "fireParamsPreset": "fuel_internal",
+      "fireProtectionHp": 15.0,
+      "isExternalFuel": false,
+      "fuelInHullInterior": true
     },
     "composite_armor_turret_05_dm": {
       "name": "composite_armor_turret_05_dm",
@@ -1527,6 +2690,7 @@
       "labelEn": "Turret Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "turret",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -1534,6 +2698,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -1569,6 +2735,7 @@
       "labelEn": "Turret Front",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -1576,6 +2743,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -1611,6 +2780,7 @@
       "labelEn": "Turret Rear",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -1618,6 +2788,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -1653,6 +2825,7 @@
       "labelEn": "Transmission",
       "group": "power_block",
       "category": "engine",
+      "mountPart": "hull",
       "armorClass": "armor_tank_engine",
       "armorClassZh": "发动机部件",
       "armorClassEn": "Engine Block",
@@ -1660,6 +2833,8 @@
       "armorThroughMm": 30.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -1687,7 +2862,8 @@
         -2.8087,
         1.4129,
         1.0143
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "composite_armor_hull_01_dm": {
       "name": "composite_armor_hull_01_dm",
@@ -1695,6 +2871,7 @@
       "labelEn": "Hull Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -1702,6 +2879,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -1737,6 +2916,7 @@
       "labelEn": "Superstructure Rear",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -1744,6 +2924,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -1779,6 +2961,7 @@
       "labelEn": "Ex Skirt Composite Armor 03",
       "group": "side_skirts",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "hull_side_special_armor",
       "armorClassZh": "hull_side_special_armor",
       "armorClassEn": "hull_side_special_armor",
@@ -1786,6 +2969,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 800.0,
       "armorQuality": 1.0,
@@ -1821,6 +3006,7 @@
       "labelEn": "Turret Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "turret",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -1828,6 +3014,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -1863,6 +3051,7 @@
       "labelEn": "Fuel Tank",
       "group": "fuel_tanks",
       "category": "fuel",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1870,6 +3059,8 @@
       "armorThroughMm": 12.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 0.45,
@@ -1897,7 +3088,11 @@
         -1.9606,
         1.7152,
         1.7275
-      ]
+      ],
+      "fireParamsPreset": "fuel_internal",
+      "fireProtectionHp": 15.0,
+      "isExternalFuel": false,
+      "fuelInHullInterior": true
     },
     "ex_armor_r_09_dm": {
       "name": "ex_armor_r_09_dm",
@@ -1905,6 +3100,7 @@
       "labelEn": "Add-on Armor",
       "group": "decor",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1912,6 +3108,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -1947,6 +3145,7 @@
       "labelEn": "Add-on Armor",
       "group": "decor",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1954,6 +3153,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -1989,6 +3190,7 @@
       "labelEn": "Fuel Tank",
       "group": "fuel_tanks_exterior",
       "category": "fuel",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -1996,6 +3198,8 @@
       "armorThroughMm": 12.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 250.0,
       "armorQuality": 0.45,
@@ -2023,14 +3227,19 @@
         2.8915,
         1.4408,
         1.0276
-      ]
+      ],
+      "fireParamsPreset": "fuel_exterior",
+      "fireProtectionHp": 15.0,
+      "isExternalFuel": true,
+      "fuelInHullInterior": true
     },
     "commander_panoramic_sight_dm": {
       "name": "commander_panoramic_sight_dm",
-      "labelZh": "Commander Panoramic Sight",
+      "labelZh": "车长周视瞄准镜",
       "labelEn": "Commander Panoramic Sight",
       "group": "commander_panoramic_sight",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "optics_tank",
       "armorClassZh": "光学观瞄设备",
       "armorClassEn": "Optics",
@@ -2038,6 +3247,8 @@
       "armorThroughMm": 20.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 20.0,
       "armorQuality": 0.2,
@@ -2073,6 +3284,7 @@
       "labelEn": "Ex Skirt Composite Armor 01",
       "group": "side_skirts",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "hull_side_special_armor",
       "armorClassZh": "hull_side_special_armor",
       "armorClassEn": "hull_side_special_armor",
@@ -2080,6 +3292,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 800.0,
       "armorQuality": 1.0,
@@ -2115,6 +3329,7 @@
       "labelEn": "Firewall Armor 04",
       "group": "hull_CHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -2122,6 +3337,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 150.0,
       "armorQuality": 1.01,
@@ -2157,6 +3374,7 @@
       "labelEn": "Turret Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "turret",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -2164,6 +3382,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -2199,6 +3419,7 @@
       "labelEn": "Engine",
       "group": "power_block",
       "category": "engine",
+      "mountPart": "hull",
       "armorClass": "armor_tank_engine",
       "armorClassZh": "发动机部件",
       "armorClassEn": "Engine Block",
@@ -2206,6 +3427,8 @@
       "armorThroughMm": 30.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -2233,7 +3456,8 @@
         -1.1692,
         1.3541,
         0.6658
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "cls_turret_02": {
       "name": "cls_turret_02",
@@ -2241,6 +3465,7 @@
       "labelEn": "Cls Turret 02",
       "group": "other",
       "category": "helper",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -2248,6 +3473,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -2283,6 +3510,7 @@
       "labelEn": "Loader",
       "group": "crew",
       "category": "crew",
+      "mountPart": "turret",
       "armorClass": "steel_tankman",
       "armorClassZh": "车组成员",
       "armorClassEn": "Crew Member",
@@ -2290,6 +3518,8 @@
       "armorThroughMm": 3.5,
       "variableThickness": false,
       "effectiveMaxMm": 1.1,
+      "genericEffectiveThicknessMax": 1.1,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": 1.0,
       "hp": 40.0,
       "armorQuality": 1.0,
@@ -2325,6 +3555,7 @@
       "labelEn": "Firewall Armor 01",
       "group": "hull_CHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -2332,6 +3563,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 150.0,
       "armorQuality": 1.01,
@@ -2367,6 +3600,7 @@
       "labelEn": "Fuel Tank",
       "group": "fuel_tanks_exterior",
       "category": "fuel",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -2374,6 +3608,8 @@
       "armorThroughMm": 12.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 250.0,
       "armorQuality": 0.45,
@@ -2401,7 +3637,11 @@
         2.8949,
         1.3911,
         -0.3068
-      ]
+      ],
+      "fireParamsPreset": "fuel_exterior",
+      "fireProtectionHp": 15.0,
+      "isExternalFuel": true,
+      "fuelInHullInterior": true
     },
     "cannon_breech_dm": {
       "name": "cannon_breech_dm",
@@ -2409,6 +3649,7 @@
       "labelEn": "Cannon Breech",
       "group": "cannon_breech",
       "category": "module",
+      "mountPart": "gun",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -2416,6 +3657,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 150.0,
       "armorQuality": 0.45,
@@ -2443,7 +3686,8 @@
         1.2028,
         2.1629,
         0.2875
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "fuel_tank_05_dm": {
       "name": "fuel_tank_05_dm",
@@ -2451,6 +3695,7 @@
       "labelEn": "Fuel Tank",
       "group": "fuel_tanks",
       "category": "fuel",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -2458,6 +3703,8 @@
       "armorThroughMm": 12.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 0.45,
@@ -2485,7 +3732,11 @@
         -2.0617,
         1.3409,
         0.9976
-      ]
+      ],
+      "fireParamsPreset": "fuel_internal",
+      "fireProtectionHp": 15.0,
+      "isExternalFuel": false,
+      "fuelInHullInterior": true
     },
     "gunner_dm": {
       "name": "gunner_dm",
@@ -2493,6 +3744,7 @@
       "labelEn": "Gunner",
       "group": "crew",
       "category": "crew",
+      "mountPart": "turret",
       "armorClass": "steel_tankman",
       "armorClassZh": "车组成员",
       "armorClassEn": "Crew Member",
@@ -2500,6 +3752,8 @@
       "armorThroughMm": 3.5,
       "variableThickness": false,
       "effectiveMaxMm": 1.1,
+      "genericEffectiveThicknessMax": 1.1,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": 1.0,
       "hp": 40.0,
       "armorQuality": 1.0,
@@ -2535,6 +3789,7 @@
       "labelEn": "Secondary Barrel",
       "group": "gun",
       "category": "gun",
+      "mountPart": "turret",
       "armorClass": "tank_barrel",
       "armorClassZh": "炮管钢",
       "armorClassEn": "Gun Barrel Steel",
@@ -2542,6 +3797,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 50.0,
       "armorQuality": 1.1,
@@ -2577,6 +3834,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -2584,6 +3842,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -2619,6 +3879,7 @@
       "labelEn": "Commander",
       "group": "crew",
       "category": "crew",
+      "mountPart": "turret",
       "armorClass": "steel_tankman",
       "armorClassZh": "车组成员",
       "armorClassEn": "Crew Member",
@@ -2626,6 +3887,8 @@
       "armorThroughMm": 3.5,
       "variableThickness": false,
       "effectiveMaxMm": 1.1,
+      "genericEffectiveThicknessMax": 1.1,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": 1.0,
       "hp": 40.0,
       "armorQuality": 1.0,
@@ -2661,6 +3924,7 @@
       "labelEn": "Turret Hydraulics",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -2668,6 +3932,8 @@
       "armorThroughMm": 15.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 250.0,
       "armorQuality": 0.45,
@@ -2695,7 +3961,9 @@
         -0.5469,
         1.2865,
         0.0485
-      ]
+      ],
+      "fireParamsPreset": "hydraulic_internal",
+      "fireProtectionHp": 5.0
     },
     "fuel_tank_02_dm": {
       "name": "fuel_tank_02_dm",
@@ -2703,6 +3971,7 @@
       "labelEn": "Fuel Tank",
       "group": "fuel_tanks",
       "category": "fuel",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -2710,6 +3979,8 @@
       "armorThroughMm": 12.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 0.45,
@@ -2737,7 +4008,11 @@
         -2.6727,
         1.7233,
         -1.1452
-      ]
+      ],
+      "fireParamsPreset": "fuel_internal",
+      "fireProtectionHp": 15.0,
+      "isExternalFuel": false,
+      "fuelInHullInterior": true
     },
     "driver_dm": {
       "name": "driver_dm",
@@ -2745,6 +4020,7 @@
       "labelEn": "Driver",
       "group": "crew",
       "category": "crew",
+      "mountPart": "hull",
       "armorClass": "steel_tankman",
       "armorClassZh": "车组成员",
       "armorClassEn": "Crew Member",
@@ -2752,6 +4028,8 @@
       "armorThroughMm": 3.5,
       "variableThickness": false,
       "effectiveMaxMm": 1.1,
+      "genericEffectiveThicknessMax": 1.1,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": 1.0,
       "hp": 40.0,
       "armorQuality": 1.0,
@@ -2787,6 +4065,7 @@
       "labelEn": "Radiator",
       "group": "equipment_body_turret",
       "category": "engine",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -2794,6 +4073,8 @@
       "armorThroughMm": 5.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 50.0,
       "armorQuality": 0.45,
@@ -2821,7 +4102,8 @@
         -2.8903,
         1.6472,
         -0.2484
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "firewall_armor_02_dm": {
       "name": "firewall_armor_02_dm",
@@ -2829,6 +4111,7 @@
       "labelEn": "Firewall Armor 02",
       "group": "hull_CHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -2836,6 +4119,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 150.0,
       "armorQuality": 1.01,
@@ -2871,6 +4156,7 @@
       "labelEn": "Radiator",
       "group": "equipment_body_turret",
       "category": "engine",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -2878,6 +4164,8 @@
       "armorThroughMm": 5.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 50.0,
       "armorQuality": 0.45,
@@ -2905,7 +4193,8 @@
         -2.8862,
         1.688,
         1.034
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "ex_armor_r_06_dm": {
       "name": "ex_armor_r_06_dm",
@@ -2913,6 +4202,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -2920,6 +4210,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -2955,6 +4247,7 @@
       "labelEn": "Turret Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "turret",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -2962,6 +4255,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -2997,6 +4292,7 @@
       "labelEn": "Turret Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "turret",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -3004,6 +4300,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -3039,6 +4337,7 @@
       "labelEn": "Add-on Armor",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3046,6 +4345,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 1.01,
@@ -3081,6 +4382,7 @@
       "labelEn": "Add-on Armor",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3088,6 +4390,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 1.01,
@@ -3123,6 +4427,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -3130,6 +4435,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -3165,6 +4472,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3172,6 +4480,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -3207,6 +4517,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3214,6 +4525,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -3249,6 +4562,7 @@
       "labelEn": "Ex Skirt Composite Armor 02",
       "group": "side_skirts",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "hull_side_special_armor",
       "armorClassZh": "hull_side_special_armor",
       "armorClassEn": "hull_side_special_armor",
@@ -3256,6 +4570,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 800.0,
       "armorQuality": 1.0,
@@ -3291,6 +4607,7 @@
       "labelEn": "Add-on Armor",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -3298,6 +4615,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 0.45,
@@ -3333,6 +4652,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -3340,6 +4660,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -3375,6 +4697,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -3382,6 +4705,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -3417,13 +4742,16 @@
       "labelEn": "Superstructure Front",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "CHA_tank_modern",
-      "armorClassZh": "铸造均质装甲 (CHA_tank_modern)",
-      "armorClassEn": "CHA (CHA_tank_modern)",
+      "armorClassZh": "现代铸造均质装甲",
+      "armorClassEn": "Modern CHA",
       "thicknessMm": 38.1,
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 0.98,
@@ -3459,6 +4787,7 @@
       "labelEn": "Vertical Targeting Drive",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -3466,6 +4795,8 @@
       "armorThroughMm": 15.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 250.0,
       "armorQuality": 0.45,
@@ -3493,7 +4824,9 @@
         0.7703,
         1.8801,
         -0.0396
-      ]
+      ],
+      "fireParamsPreset": "hydraulic_internal",
+      "fireProtectionHp": 5.0
     },
     "ex_skirt_composite_armor_06_dm": {
       "name": "ex_skirt_composite_armor_06_dm",
@@ -3501,6 +4834,7 @@
       "labelEn": "Ex Skirt Composite Armor 06",
       "group": "side_skirts",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "hull_side_special_armor",
       "armorClassZh": "hull_side_special_armor",
       "armorClassEn": "hull_side_special_armor",
@@ -3508,6 +4842,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 800.0,
       "armorQuality": 1.0,
@@ -3543,6 +4879,7 @@
       "labelEn": "External Equipment",
       "group": "decor",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -3550,6 +4887,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -3585,6 +4924,7 @@
       "labelEn": "External Equipment",
       "group": "decor",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -3592,6 +4932,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -3623,10 +4965,11 @@
     },
     "auxiliary_power_unit_dm": {
       "name": "auxiliary_power_unit_dm",
-      "labelZh": "Auxiliary Power Unit",
+      "labelZh": "辅助动力单元 (APU)",
       "labelEn": "Auxiliary Power Unit",
       "group": "apu_power_bock",
       "category": "engine",
+      "mountPart": "turret",
       "armorClass": "armor_tank_engine",
       "armorClassZh": "发动机部件",
       "armorClassEn": "Engine Block",
@@ -3634,6 +4977,8 @@
       "armorThroughMm": 30.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -3661,7 +5006,8 @@
         -2.6758,
         2.6364,
         -0.1686
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "gun_mask_01_dm": {
       "name": "gun_mask_01_dm",
@@ -3669,6 +5015,7 @@
       "labelEn": "Gun Mantlet Component",
       "group": "hull_CHA",
       "category": "armor",
+      "mountPart": "gun",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3676,6 +5023,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -3711,6 +5060,7 @@
       "labelEn": "Optics",
       "group": "optics",
       "category": "module",
+      "mountPart": "gun",
       "armorClass": "optics_tank",
       "armorClassZh": "光学观瞄设备",
       "armorClassEn": "Optics",
@@ -3718,6 +5068,8 @@
       "armorThroughMm": 2.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 20.0,
       "armorQuality": 0.2,
@@ -3753,6 +5105,7 @@
       "labelEn": "Firewall Armor 03",
       "group": "hull_CHA",
       "category": "armor",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3760,6 +5113,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 150.0,
       "armorQuality": 1.01,
@@ -3795,6 +5150,7 @@
       "labelEn": "Turret Side",
       "group": "hull_RHA",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3802,6 +5158,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": true,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -3837,6 +5195,7 @@
       "labelEn": "Ex Skirt Composite Armor 04",
       "group": "side_skirts",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "hull_side_special_armor",
       "armorClassZh": "hull_side_special_armor",
       "armorClassEn": "hull_side_special_armor",
@@ -3844,6 +5203,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 800.0,
       "armorQuality": 1.0,
@@ -3879,6 +5240,7 @@
       "labelEn": "Secondary Barrel",
       "group": "gun",
       "category": "gun",
+      "mountPart": "turret",
       "armorClass": "tank_barrel",
       "armorClassZh": "炮管钢",
       "armorClassEn": "Gun Barrel Steel",
@@ -3886,6 +5248,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 50.0,
       "armorQuality": 1.1,
@@ -3921,6 +5285,7 @@
       "labelEn": "Secondary Barrel",
       "group": "gun",
       "category": "gun",
+      "mountPart": "gun",
       "armorClass": "tank_barrel",
       "armorClassZh": "炮管钢",
       "armorClassEn": "Gun Barrel Steel",
@@ -3928,6 +5293,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 50.0,
       "armorQuality": 1.1,
@@ -3963,6 +5330,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -3970,6 +5338,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -4001,17 +5371,20 @@
     },
     "gun_trunnion_dm": {
       "name": "gun_trunnion_dm",
-      "labelZh": "Gun Trunnion",
+      "labelZh": "火炮耳轴",
       "labelEn": "Gun Trunnion",
       "group": "hull_CHA",
       "category": "armor",
+      "mountPart": "gun",
       "armorClass": "CHA_tank_modern",
-      "armorClassZh": "铸造均质装甲 (CHA_tank_modern)",
-      "armorClassEn": "CHA (CHA_tank_modern)",
+      "armorClassZh": "现代铸造均质装甲",
+      "armorClassEn": "Modern CHA",
       "thicknessMm": 150.0,
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 300.0,
+      "genericEffectiveThicknessMax": 300.0,
+      "cumulativeEffectiveThicknessMax": 300.0,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 0.98,
@@ -4047,6 +5420,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -4054,6 +5428,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -4089,6 +5465,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -4096,6 +5473,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -4131,6 +5510,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -4138,6 +5518,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -4173,6 +5555,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4180,6 +5563,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4215,6 +5600,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4222,6 +5608,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4257,6 +5645,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4264,6 +5653,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4299,6 +5690,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4306,6 +5698,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4341,6 +5735,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4348,6 +5743,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4383,6 +5780,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4390,6 +5788,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4425,6 +5825,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4432,6 +5833,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4467,6 +5870,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4474,6 +5878,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4509,6 +5915,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4516,6 +5923,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4551,6 +5960,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4558,6 +5968,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4593,6 +6005,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4600,6 +6013,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4635,6 +6050,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4642,6 +6058,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4677,6 +6095,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4684,6 +6103,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4719,6 +6140,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4726,6 +6148,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4761,6 +6185,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4768,6 +6193,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4803,6 +6230,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -4810,6 +6238,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -4845,6 +6275,7 @@
       "labelEn": "Ex Skirt Composite Armor 05",
       "group": "side_skirts",
       "category": "composite",
+      "mountPart": "hull",
       "armorClass": "hull_side_special_armor",
       "armorClassZh": "hull_side_special_armor",
       "armorClassEn": "hull_side_special_armor",
@@ -4852,6 +6283,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 800.0,
       "armorQuality": 1.0,
@@ -4887,6 +6320,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -4894,6 +6328,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -4929,6 +6365,7 @@
       "labelEn": "Turret Roof",
       "group": "turret",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -4936,6 +6373,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -4971,6 +6410,7 @@
       "labelEn": "Cls Turret 04",
       "group": "other",
       "category": "helper",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -4978,6 +6418,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -5013,6 +6455,7 @@
       "labelEn": "Turret Composite Armor",
       "group": "hull_turret_spaced_armor",
       "category": "composite",
+      "mountPart": "gun",
       "armorClass": "leopard_2a5_turret_nera",
       "armorClassZh": "复合装甲 (leopard_2a5_turret_nera)",
       "armorClassEn": "Composite Armor (leopard_2a5_turret_nera)",
@@ -5020,6 +6463,8 @@
       "armorThroughMm": 0.01,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.0,
@@ -5055,6 +6500,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5062,6 +6508,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5089,7 +6537,8 @@
         -1.383,
         1.9208,
         0.9062
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_35_dm": {
       "name": "ammo_turret_35_dm",
@@ -5097,6 +6546,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5104,6 +6554,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5131,7 +6583,8 @@
         -1.3688,
         2.0924,
         0.9062
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_34_dm": {
       "name": "ammo_turret_34_dm",
@@ -5139,6 +6592,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5146,6 +6600,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5173,7 +6629,8 @@
         -1.383,
         1.9208,
         0.7293
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_33_dm": {
       "name": "ammo_turret_33_dm",
@@ -5181,6 +6638,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5188,6 +6646,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5215,7 +6675,8 @@
         -1.383,
         1.9208,
         0.5681
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_32_dm": {
       "name": "ammo_turret_32_dm",
@@ -5223,6 +6684,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5230,6 +6692,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5257,7 +6721,8 @@
         -1.383,
         1.9208,
         0.4015
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_31_dm": {
       "name": "ammo_turret_31_dm",
@@ -5265,6 +6730,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5272,6 +6738,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5299,7 +6767,8 @@
         -1.383,
         1.9208,
         0.2337
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_30_dm": {
       "name": "ammo_turret_30_dm",
@@ -5307,6 +6776,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5314,6 +6784,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5341,7 +6813,8 @@
         -1.3688,
         2.0924,
         0.7293
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_29_dm": {
       "name": "ammo_turret_29_dm",
@@ -5349,6 +6822,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5356,6 +6830,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5383,7 +6859,8 @@
         -1.3688,
         2.0924,
         0.5681
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_28_dm": {
       "name": "ammo_turret_28_dm",
@@ -5391,6 +6868,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5398,6 +6876,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5425,7 +6905,8 @@
         -1.3688,
         2.0924,
         0.4015
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_27_dm": {
       "name": "ammo_turret_27_dm",
@@ -5433,6 +6914,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5440,6 +6922,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5467,7 +6951,8 @@
         -1.3688,
         2.0924,
         0.2337
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_26_dm": {
       "name": "ammo_turret_26_dm",
@@ -5475,6 +6960,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5482,6 +6968,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5509,7 +6997,8 @@
         -1.3698,
         2.254,
         0.7293
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_25_dm": {
       "name": "ammo_turret_25_dm",
@@ -5517,6 +7006,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5524,6 +7014,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5551,7 +7043,8 @@
         -1.3698,
         2.254,
         0.5681
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_24_dm": {
       "name": "ammo_turret_24_dm",
@@ -5559,6 +7052,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5566,6 +7060,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5593,7 +7089,8 @@
         -1.3698,
         2.254,
         0.4015
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_23_dm": {
       "name": "ammo_turret_23_dm",
@@ -5601,6 +7098,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5608,6 +7106,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5635,7 +7135,8 @@
         -1.3698,
         2.254,
         0.2337
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_22_dm": {
       "name": "ammo_turret_22_dm",
@@ -5643,6 +7144,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5650,6 +7152,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5677,7 +7181,8 @@
         -1.3574,
         2.408,
         0.7318
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_21_dm": {
       "name": "ammo_turret_21_dm",
@@ -5685,6 +7190,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5692,6 +7198,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5719,7 +7227,8 @@
         -1.3574,
         2.408,
         0.5691
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_20_dm": {
       "name": "ammo_turret_20_dm",
@@ -5727,6 +7236,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5734,6 +7244,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5761,7 +7273,8 @@
         -1.3574,
         2.408,
         0.4025
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_18_dm": {
       "name": "ammo_turret_18_dm",
@@ -5769,6 +7282,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5776,6 +7290,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5803,7 +7319,8 @@
         -1.3889,
         1.9199,
         -0.6279
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_17_dm": {
       "name": "ammo_turret_17_dm",
@@ -5811,6 +7328,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5818,6 +7336,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5845,7 +7365,8 @@
         -1.3747,
         2.0827,
         -0.621
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_16_dm": {
       "name": "ammo_turret_16_dm",
@@ -5853,6 +7374,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5860,6 +7382,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5887,7 +7411,8 @@
         -1.383,
         1.9208,
         -0.457
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_15_dm": {
       "name": "ammo_turret_15_dm",
@@ -5895,6 +7420,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5902,6 +7428,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5929,7 +7457,8 @@
         -1.383,
         1.9208,
         -0.2912
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_14_dm": {
       "name": "ammo_turret_14_dm",
@@ -5937,6 +7466,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5944,6 +7474,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -5971,7 +7503,8 @@
         -1.383,
         1.9208,
         -0.131
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_13_dm": {
       "name": "ammo_turret_13_dm",
@@ -5979,6 +7512,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -5986,6 +7520,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6013,7 +7549,8 @@
         -1.383,
         1.9208,
         0.0365
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_12_dm": {
       "name": "ammo_turret_12_dm",
@@ -6021,6 +7558,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6028,6 +7566,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6055,7 +7595,8 @@
         -1.3688,
         2.0924,
         -0.457
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_11_dm": {
       "name": "ammo_turret_11_dm",
@@ -6063,6 +7604,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6070,6 +7612,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6097,7 +7641,8 @@
         -1.3688,
         2.0924,
         -0.2912
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_10_dm": {
       "name": "ammo_turret_10_dm",
@@ -6105,6 +7650,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6112,6 +7658,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6139,7 +7687,8 @@
         -1.3688,
         2.0924,
         -0.131
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_09_dm": {
       "name": "ammo_turret_09_dm",
@@ -6147,6 +7696,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6154,6 +7704,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6181,7 +7733,8 @@
         -1.3688,
         2.0924,
         0.0365
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_08_dm": {
       "name": "ammo_turret_08_dm",
@@ -6189,6 +7742,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6196,6 +7750,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6223,7 +7779,8 @@
         -1.3698,
         2.254,
         -0.457
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_07_dm": {
       "name": "ammo_turret_07_dm",
@@ -6231,6 +7788,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6238,6 +7796,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6265,7 +7825,8 @@
         -1.3698,
         2.254,
         -0.2912
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_06_dm": {
       "name": "ammo_turret_06_dm",
@@ -6273,6 +7834,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6280,6 +7842,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6307,7 +7871,8 @@
         -1.3698,
         2.254,
         -0.131
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_05_dm": {
       "name": "ammo_turret_05_dm",
@@ -6315,6 +7880,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6322,6 +7888,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6349,7 +7917,8 @@
         -1.3698,
         2.254,
         0.0365
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_04_dm": {
       "name": "ammo_turret_04_dm",
@@ -6357,6 +7926,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6364,6 +7934,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6391,7 +7963,8 @@
         -1.3574,
         2.408,
         -0.4607
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_03_dm": {
       "name": "ammo_turret_03_dm",
@@ -6399,6 +7972,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6406,6 +7980,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6433,7 +8009,8 @@
         -1.3574,
         2.408,
         -0.2901
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_02_dm": {
       "name": "ammo_turret_02_dm",
@@ -6441,6 +8018,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6448,6 +8026,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6475,7 +8055,8 @@
         -1.3574,
         2.408,
         -0.13
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_01_dm": {
       "name": "ammo_turret_01_dm",
@@ -6483,6 +8064,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6490,6 +8072,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6517,7 +8101,8 @@
         -1.3574,
         2.408,
         0.0375
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_turret_19_dm": {
       "name": "ammo_turret_19_dm",
@@ -6525,6 +8110,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6532,6 +8118,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6559,7 +8147,8 @@
         -1.3574,
         2.408,
         0.2347
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_body_05_dm": {
       "name": "ammo_body_05_dm",
@@ -6567,6 +8156,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6574,6 +8164,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6601,7 +8193,8 @@
         -1.127,
         0.8954,
         0.8522
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_body_03_dm": {
       "name": "ammo_body_03_dm",
@@ -6609,6 +8202,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6616,6 +8210,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6643,7 +8239,8 @@
         -1.127,
         1.0707,
         0.8522
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_body_01_dm": {
       "name": "ammo_body_01_dm",
@@ -6651,6 +8248,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6658,6 +8256,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6685,7 +8285,8 @@
         -1.127,
         1.2466,
         0.8522
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ex_armor_r_05_dm": {
       "name": "ex_armor_r_05_dm",
@@ -6693,6 +8294,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -6700,6 +8302,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -6735,6 +8339,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6742,6 +8347,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6769,7 +8376,8 @@
         -1.1386,
         1.0066,
         0.9927
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_body_04_dm": {
       "name": "ammo_body_04_dm",
@@ -6777,6 +8385,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6784,6 +8393,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6811,7 +8422,8 @@
         -1.1386,
         1.1819,
         0.9927
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ammo_body_02_dm": {
       "name": "ammo_body_02_dm",
@@ -6819,6 +8431,7 @@
       "labelEn": "Ammunition Rack",
       "group": "ammo",
       "category": "ammo",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6826,6 +8439,8 @@
       "armorThroughMm": 10.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -6853,7 +8468,8 @@
         -1.1386,
         1.3578,
         0.9927
-      ]
+      ],
+      "fireProtectionHp": 20.0
     },
     "ex_armor_l_03_dm": {
       "name": "ex_armor_l_03_dm",
@@ -6861,6 +8477,7 @@
       "labelEn": "Add-on Armor",
       "group": "side_skirts",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -6868,6 +8485,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 400.0,
       "armorQuality": 1.01,
@@ -6903,6 +8522,7 @@
       "labelEn": "Optics",
       "group": "optics",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "optics_tank",
       "armorClassZh": "光学观瞄设备",
       "armorClassEn": "Optics",
@@ -6910,6 +8530,8 @@
       "armorThroughMm": 2.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 20.0,
       "armorQuality": 0.2,
@@ -6945,6 +8567,7 @@
       "labelEn": "Driver Controls",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -6952,6 +8575,8 @@
       "armorThroughMm": 15.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 250.0,
       "armorQuality": 0.45,
@@ -6979,7 +8604,8 @@
         2.8134,
         1.3308,
         0.109
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "turret_04_top_dm": {
       "name": "turret_04_top_dm",
@@ -6987,6 +8613,7 @@
       "labelEn": "Turret Roof",
       "group": "turret",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -6994,6 +8621,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -7029,6 +8658,7 @@
       "labelEn": "Gunner Optics",
       "group": "optics",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "optics_tank",
       "armorClassZh": "光学观瞄设备",
       "armorClassEn": "Optics",
@@ -7036,6 +8666,8 @@
       "armorThroughMm": 2.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 50.0,
       "armorQuality": 0.2,
@@ -7071,6 +8703,7 @@
       "labelEn": "Cls Turret 03",
       "group": "other",
       "category": "helper",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -7078,6 +8711,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -7112,14 +8747,17 @@
       "labelZh": "附加装甲",
       "labelEn": "Add-on Armor",
       "group": "body_side_screens",
-      "category": "armor",
+      "category": "external",
+      "mountPart": "hull",
       "armorClass": "t_90_rubber_fabric_screens",
-      "armorClassZh": "t_90_rubber_fabric_screens",
-      "armorClassEn": "t_90_rubber_fabric_screens",
+      "armorClassZh": "橡胶织物侧裙",
+      "armorClassEn": "Rubber-Fabric Screen",
       "thicknessMm": 4.0,
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 0.2,
@@ -7154,14 +8792,17 @@
       "labelZh": "附加装甲",
       "labelEn": "Add-on Armor",
       "group": "body_side_screens",
-      "category": "armor",
+      "category": "external",
+      "mountPart": "hull",
       "armorClass": "t_90_rubber_fabric_screens",
-      "armorClassZh": "t_90_rubber_fabric_screens",
-      "armorClassEn": "t_90_rubber_fabric_screens",
+      "armorClassZh": "橡胶织物侧裙",
+      "armorClassEn": "Rubber-Fabric Screen",
       "thicknessMm": 4.0,
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 0.2,
@@ -7197,6 +8838,7 @@
       "labelEn": "External Equipment",
       "group": "decor",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -7204,6 +8846,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -7239,6 +8883,7 @@
       "labelEn": "External Equipment",
       "group": "decor",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -7246,6 +8891,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -7281,6 +8928,7 @@
       "labelEn": "Optics",
       "group": "optics",
       "category": "module",
+      "mountPart": "hull",
       "armorClass": "optics_tank",
       "armorClassZh": "光学观瞄设备",
       "armorClassEn": "Optics",
@@ -7288,6 +8936,8 @@
       "armorThroughMm": 2.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 20.0,
       "armorQuality": 0.2,
@@ -7323,6 +8973,7 @@
       "labelEn": "Radio",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -7330,6 +8981,8 @@
       "armorThroughMm": 3.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 50.0,
       "armorQuality": 0.45,
@@ -7357,7 +9010,8 @@
         -0.0053,
         2.0204,
         -0.4907
-      ]
+      ],
+      "fireProtectionHp": 5.0
     },
     "turret_07_front_dm": {
       "name": "turret_07_front_dm",
@@ -7365,6 +9019,7 @@
       "labelEn": "Turret Front",
       "group": "rha_plates",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank_modern",
       "armorClassZh": "现代轧制均质装甲",
       "armorClassEn": "Modern RHA",
@@ -7372,6 +9027,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 10000.0,
       "armorQuality": 1.01,
@@ -7407,6 +9064,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -7414,6 +9072,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -7449,6 +9109,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -7456,6 +9117,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -7491,6 +9154,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -7498,6 +9162,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -7533,6 +9199,7 @@
       "labelEn": "External Equipment",
       "group": "other",
       "category": "external",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -7540,6 +9207,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -7575,6 +9244,7 @@
       "labelEn": "Add-on Armor",
       "group": "decor",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -7582,6 +9252,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -7617,6 +9289,7 @@
       "labelEn": "Add-on Armor",
       "group": "decor",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -7624,6 +9297,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 200.0,
       "armorQuality": 0.45,
@@ -7659,6 +9334,7 @@
       "labelEn": "Slip Ring",
       "group": "other",
       "category": "module",
+      "mountPart": "hull",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -7666,6 +9342,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -7697,10 +9375,11 @@
     },
     "turret_hydraulics_01_dm": {
       "name": "turret_hydraulics_01_dm",
-      "labelZh": "Turret Hydraulics 01",
-      "labelEn": "Turret Hydraulics 01",
+      "labelZh": "炮塔液压系统",
+      "labelEn": "Turret Hydraulics",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -7708,6 +9387,8 @@
       "armorThroughMm": 15.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 250.0,
       "armorQuality": 0.45,
@@ -7735,7 +9416,9 @@
         1.0219,
         0.8004,
         0.2065
-      ]
+      ],
+      "fireParamsPreset": "hydraulic_internal",
+      "fireProtectionHp": 5.0
     },
     "optic_turret_02_dm": {
       "name": "optic_turret_02_dm",
@@ -7743,6 +9426,7 @@
       "labelEn": "Optics",
       "group": "optics",
       "category": "module",
+      "mountPart": "turret",
       "armorClass": "optics_tank",
       "armorClassZh": "光学观瞄设备",
       "armorClassEn": "Optics",
@@ -7750,6 +9434,8 @@
       "armorThroughMm": 2.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 20.0,
       "armorQuality": 0.2,
@@ -7785,6 +9471,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -7792,6 +9479,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -7827,6 +9516,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -7834,6 +9524,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -7869,6 +9561,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -7876,6 +9569,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -7911,6 +9606,7 @@
       "labelEn": "Road Wheel",
       "group": "chassis",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "tank_steel_wheels",
       "armorClassZh": "负重轮结构钢",
       "armorClassEn": "Wheel Structural Steel",
@@ -7918,6 +9614,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": 15.0,
+      "genericEffectiveThicknessMax": 15.0,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 300.0,
       "armorQuality": 0.45,
@@ -7953,6 +9651,7 @@
       "labelEn": "Ex Lantern B 02",
       "group": "other",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -7960,6 +9659,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -7995,6 +9696,7 @@
       "labelEn": "Ex Lantern B 01",
       "group": "other",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -8002,6 +9704,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -8037,6 +9741,7 @@
       "labelEn": "Add-on Armor",
       "group": "other",
       "category": "armor",
+      "mountPart": "turret",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -8044,6 +9749,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -8079,6 +9786,7 @@
       "labelEn": "Ex Lantern 02",
       "group": "other",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -8086,6 +9794,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -8121,6 +9831,7 @@
       "labelEn": "Ex Lantern 01",
       "group": "other",
       "category": "external",
+      "mountPart": "hull",
       "armorClass": "RHA_tank",
       "armorClassZh": "轧制均质装甲",
       "armorClassEn": "Rolled Homogeneous Armor (RHA)",
@@ -8128,6 +9839,8 @@
       "armorThroughMm": 1.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 100.0,
       "armorQuality": 1.0,
@@ -8163,6 +9876,7 @@
       "labelEn": "Fire Control System 01",
       "group": "equipment_body_turret",
       "category": "module",
+      "mountPart": "gun",
       "armorClass": "tank_structural_steel",
       "armorClassZh": "结构钢",
       "armorClassEn": "Structural Steel",
@@ -8170,6 +9884,8 @@
       "armorThroughMm": 3.0,
       "variableThickness": false,
       "effectiveMaxMm": null,
+      "genericEffectiveThicknessMax": null,
+      "cumulativeEffectiveThicknessMax": null,
       "secondaryShatterEffectiveThicknessMax": null,
       "hp": 60.0,
       "armorQuality": 0.45,
@@ -8197,7 +9913,8 @@
         1.2936,
         1.9726,
         0.4159
-      ]
+      ],
+      "fireProtectionHp": 5.0
     }
   }
 }

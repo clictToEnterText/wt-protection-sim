@@ -41,6 +41,7 @@ import type {
   ProtectionMapStatus,
   ShellData,
   ShotSimulationResult,
+  TurretLimits,
   VehicleDmData,
   ViewMode,
   XrayFilterKey,
@@ -77,7 +78,78 @@ const SHORT_VEHICLE_NAME: Record<string, string> = {
   germ_pzkpfw_vi_ausf_h1_tiger: '虎式 H1',
   us_m1a2_abrams: 'M1A2',
   us_m44: 'M44 敞篷',
+  ussr_t_90m: 'T-90M',
 };
+
+function getEffectiveTurretBounds(
+  limits: TurretLimits | undefined,
+  yawDeg: number
+): {
+  yawMin: number;
+  yawMax: number;
+  pitchMin: number;
+  pitchMax: number;
+  basePitchMin: number;
+  basePitchMax: number;
+  isPitchRestricted: boolean;
+} {
+  const yawMin = limits?.yawMin ?? -180;
+  const yawMax = limits?.yawMax ?? 180;
+  const basePitchMin = limits?.pitchMin ?? -8;
+  const basePitchMax = limits?.pitchMax ?? 20;
+  const clampedYaw = Math.max(yawMin, Math.min(yawMax, yawDeg));
+
+  let pitchMin = basePitchMin;
+  let pitchMax = basePitchMax;
+
+  if (limits?.limitsTable && limits.limitsTable.length > 0) {
+    const matched = limits.limitsTable.filter((row) => {
+      const lo = Math.min(row[0], row[1]);
+      const hi = Math.max(row[0], row[1]);
+      return clampedYaw >= lo - 1e-4 && clampedYaw <= hi + 1e-4;
+    });
+    if (matched.length > 0) {
+      const candMin = Math.max(...matched.map((r) => r[2]));
+      const candMax = Math.min(...matched.map((r) => r[3]));
+      if (candMin <= candMax) {
+        pitchMin = candMin;
+        pitchMax = candMax;
+      } else {
+        pitchMin = matched[0][2];
+        pitchMax = matched[0][3];
+      }
+    }
+  }
+
+  return {
+    yawMin,
+    yawMax,
+    pitchMin,
+    pitchMax,
+    basePitchMin,
+    basePitchMax,
+    isPitchRestricted:
+      Math.abs(pitchMin - basePitchMin) > 0.05 || Math.abs(pitchMax - basePitchMax) > 0.05,
+  };
+}
+
+function clampTurretPose(
+  yawDeg: number,
+  pitchDeg: number,
+  limits?: TurretLimits
+): { yawDeg: number; pitchDeg: number } {
+  const bounds = getEffectiveTurretBounds(limits, yawDeg);
+  const clampedYaw = Math.max(
+    bounds.yawMin,
+    Math.min(bounds.yawMax, Math.round(yawDeg * 10) / 10)
+  );
+  const effBounds = getEffectiveTurretBounds(limits, clampedYaw);
+  const clampedPitch = Math.max(
+    effBounds.pitchMin,
+    Math.min(effBounds.pitchMax, Math.round(pitchDeg * 100) / 100)
+  );
+  return { yawDeg: clampedYaw, pitchDeg: clampedPitch };
+}
 
 const ALL_XRAY_KEYS: XrayFilterKey[] = XRAY_FILTER_ITEMS.map((item) => item.key);
 
@@ -194,6 +266,14 @@ export function App() {
     yellowRatio: 0,
   });
 
+  // 7. 炮塔方向角 & 火炮高低机俯仰角
+  const [turretYawDeg, setTurretYawDeg] = useState<number>(0);
+  const [gunPitchDeg, setGunPitchDeg] = useState<number>(0);
+
+  // 8. 爆反击穿消耗保留 & 已消耗爆反节点
+  const [keepConsumedEra, setKeepConsumedEra] = useState<boolean>(true);
+  const [consumedEraNodes, setConsumedEraNodes] = useState<string[]>([]);
+
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
   const [lastShot, setLastShot] = useState<ShotSimulationResult | null>(null);
 
@@ -203,6 +283,8 @@ export function App() {
       onHover: (info) => setHoverInfo(info),
       onShot: (res) => setLastShot(res),
       onProtectionMapChange: (status: ProtectionMapStatus) => setProtectionMapStatus(status),
+      onShotCleared: () => setLastShot(null),
+      onConsumedEraChange: (nodes: string[]) => setConsumedEraNodes(nodes),
     });
     sceneRef.current = ps;
     return () => {
@@ -253,14 +335,21 @@ export function App() {
     setLoadingText('正在加载 3D 外模、体积装甲碰撞网格与 X-Ray 内构...');
     setLastShot(null);
     setHoverInfo(null);
+    setConsumedEraNodes([]);
     (async () => {
       try {
         const res = await fetch(`/data/${activeVehicleId}/dm.json`);
         const dm = (await res.json()) as VehicleDmData;
         if (cancelled) return;
         setVehicleDm(dm);
+        const initPose = clampTurretPose(0, 0, dm.articulation?.turretLimits);
+        setTurretYawDeg(initPose.yawDeg);
+        setGunPitchDeg(initPose.pitchDeg);
         await sceneRef.current!.loadVehicle(dm);
         if (cancelled) return;
+        if (initPose.yawDeg !== 0 || initPose.pitchDeg !== 0) {
+          sceneRef.current!.setTurretPose(initPose.yawDeg, initPose.pitchDeg);
+        }
         setVehicleReadySeq((n) => n + 1);
         setLoadingText('');
       } catch (e) {
@@ -398,6 +487,10 @@ export function App() {
     sceneRef.current?.setPlaybackSpeed(playbackSpeed);
   }, [playbackSpeed, vehicleReadySeq]);
 
+  useEffect(() => {
+    sceneRef.current?.setKeepConsumedEra(keepConsumedEra);
+  }, [keepConsumedEra, vehicleReadySeq]);
+
   const shellCalc = useMemo(() => {
     if (!activeShell || !ballistics) return null;
     const atDist = computeBasePenetrationMm(activeShell, distanceM, ballistics);
@@ -410,6 +503,9 @@ export function App() {
 
   const handleSelectVehicle = (vid: string) => {
     setActiveVehicleId(vid);
+    setTurretYawDeg(0);
+    setGunPitchDeg(0);
+    setConsumedEraNodes([]);
     const v = manifest?.vehicles.find((x) => x.id === vid);
     if (v?.defaultShellId && ballistics) {
       const sh = ballistics.shells.find((s) => s.id === v.defaultShellId);
@@ -533,8 +629,13 @@ export function App() {
   };
 
   // 切换防御分布图
-  const handleToggleProtectionMap = () => {
-    const next = !protectionMapStatus.active;
+  const handleToggleProtectionMap = (explicitNext?: boolean) => {
+    const next =
+      typeof explicitNext === 'boolean' ? explicitNext : !protectionMapStatus.active;
+    if (next && lastShot) {
+      sceneRef.current?.clearShotFX();
+      setLastShot(null);
+    }
     setProtectionMapStatus((prev) => ({
       ...prev,
       active: next,
@@ -542,6 +643,42 @@ export function App() {
       progress: 0,
     }));
     sceneRef.current?.setProtectionMapEnabled(next);
+  };
+
+  // 炮塔水平方向角 & 火炮高低机俯仰角控制
+  const turretLimits = vehicleDm?.articulation?.turretLimits;
+  const effectiveTurretBounds = useMemo(
+    () => getEffectiveTurretBounds(turretLimits, turretYawDeg),
+    [turretLimits, turretYawDeg]
+  );
+
+  const handleUpdateTurretYaw = (val: number) => {
+    if (Number.isNaN(val)) return;
+    const clamped = clampTurretPose(val, gunPitchDeg, turretLimits);
+    setTurretYawDeg(clamped.yawDeg);
+    setGunPitchDeg(clamped.pitchDeg);
+    sceneRef.current?.setTurretPose(clamped.yawDeg, clamped.pitchDeg);
+  };
+
+  const handleUpdateGunPitch = (val: number) => {
+    if (Number.isNaN(val)) return;
+    const clamped = clampTurretPose(turretYawDeg, val, turretLimits);
+    setTurretYawDeg(clamped.yawDeg);
+    setGunPitchDeg(clamped.pitchDeg);
+    sceneRef.current?.setTurretPose(clamped.yawDeg, clamped.pitchDeg);
+  };
+
+  const handleResetTurretPose = () => {
+    const clamped = clampTurretPose(0, 0, turretLimits);
+    setTurretYawDeg(clamped.yawDeg);
+    setGunPitchDeg(clamped.pitchDeg);
+    sceneRef.current?.setTurretPose(clamped.yawDeg, clamped.pitchDeg);
+  };
+
+  const handleResetDamageState = () => {
+    sceneRef.current?.resetDamageState();
+    setConsumedEraNodes([]);
+    setLastShot(null);
   };
 
   // Floating tooltip position (offset to bottom-right of crosshair just like WT Images 1, 2, 3, 5)
@@ -578,6 +715,7 @@ export function App() {
   const outcomeClass = useMemo(() => {
     if (!lastShot) return '';
     if (lastShot.outcome === 'ammo_blowout') return 'ammo_blowout';
+    if (lastShot.outcome === 'destroyed_fuel') return 'destroyed_fuel';
     if (lastShot.outcome.startsWith('destroyed')) return 'destroyed';
     if (lastShot.ammoBlowoutTriggered) return 'ammo_blowout';
     return lastShot.outcome;
@@ -814,10 +952,18 @@ export function App() {
         >
           {currentWeaponShells.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.labelZh} [{s.penKind.toUpperCase()}]
+              {s.labelZh} [{s.penKind.toUpperCase()}
+              {s.isTandem ? '·串联破甲' : ''}]
             </option>
           ))}
         </select>
+
+        {activeShell?.isTandem && (
+          <div className="wt-shell-tandem-line" data-testid="tandem-shell-badge">
+            <span className="wt-tandem-badge">串联破甲</span>
+            <span className="wt-tandem-desc">前级预装药可穿透首层爆反</span>
+          </div>
+        )}
 
         {/* Distance Slider with - / + */}
         <div className="wt-section-label">距离</div>
@@ -857,7 +1003,8 @@ export function App() {
         {/* 防御分布图切换按钮与实时状态条（还原战争雷霆左侧面板） */}
         <button
           className={`wt-protmap-btn ${protectionMapStatus.active ? 'active' : ''}`}
-          onClick={handleToggleProtectionMap}
+          data-testid="protmap-toggle-btn"
+          onClick={() => handleToggleProtectionMap()}
         >
           <span className="wt-protmap-btn-left">
             <Radar size={14} />
@@ -870,13 +1017,17 @@ export function App() {
         </button>
 
         {protectionMapStatus.active && (
-          <div className="wt-protmap-card">
+          <div className="wt-protmap-card" data-testid="protmap-status-card">
             {protectionMapStatus.computing ? (
               <div className="wt-protmap-progress-wrap">
                 <div className="wt-protmap-progress-head">
                   <span>正在计算当前视角防护分布</span>
-                  <span className="wt-protmap-pct">
+                  <span className="wt-protmap-pct" data-testid="protmap-progress-text">
                     扫描中 {Math.round(Math.min(1, Math.max(0, protectionMapStatus.progress)) * 100)}%
+                    {typeof protectionMapStatus.elapsedMs === 'number' &&
+                    protectionMapStatus.elapsedMs > 0
+                      ? ` · ${protectionMapStatus.elapsedMs}ms`
+                      : ''}
                   </span>
                 </div>
                 <div className="wt-protmap-bar-track">
@@ -917,7 +1068,15 @@ export function App() {
                   </div>
                 </div>
                 <div className="wt-protmap-foot">
-                  <span>旋转镜头后自动重算当前角度</span>
+                  <span>
+                    旋转镜头后自动重算
+                    {typeof protectionMapStatus.elapsedMs === 'number' && (
+                      <strong className="wt-protmap-elapsed" data-testid="protmap-elapsed">
+                        {' '}
+                        · 耗时 {protectionMapStatus.elapsedMs}ms
+                      </strong>
+                    )}
+                  </span>
                   <button
                     className="wt-protmap-refresh-btn"
                     onClick={() => sceneRef.current?.refreshProtectionMap()}
@@ -985,7 +1144,182 @@ export function App() {
           </span>
         </label>
 
-        {/* 3. 指定角度入射控制块 */}
+        {/* 3. 炮塔与火炮姿态控制卡 */}
+        <div
+          className={`wt-subcard wt-turret-pose-card ${
+            turretYawDeg !== 0 || gunPitchDeg !== 0 ? 'active' : ''
+          }`}
+          data-testid="turret-pose-card"
+        >
+          <div className="wt-turret-head">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+              <Crosshair size={13} style={{ color: '#e6a82e' }} />
+              炮塔与火炮姿态
+            </span>
+            <button
+              type="button"
+              className="wt-turret-reset-btn"
+              data-testid="turret-pose-reset"
+              aria-label="回正炮塔与火炮姿态"
+              onClick={handleResetTurretPose}
+            >
+              <RotateCcw size={11} />
+              回正 (0°/0°)
+            </button>
+          </div>
+
+          <div className="wt-angle-body">
+            {/* 炮塔水平方向角 */}
+            <div className="wt-angle-field">
+              <div className="wt-angle-label-row">
+                <span>炮塔水平方向角</span>
+                <span className="wt-angle-input-wrap">
+                  <input
+                    className="wt-num-input"
+                    data-testid="turret-yaw-input"
+                    aria-label="炮塔水平方向角"
+                    type="number"
+                    min={effectiveTurretBounds.yawMin}
+                    max={effectiveTurretBounds.yawMax}
+                    step={1}
+                    value={turretYawDeg}
+                    onChange={(e) => handleUpdateTurretYaw(Number(e.target.value))}
+                  />
+                  <span>°</span>
+                </span>
+              </div>
+              <input
+                className="wt-slider"
+                data-testid="turret-yaw-slider"
+                aria-label="炮塔水平方向角滑块"
+                type="range"
+                min={effectiveTurretBounds.yawMin}
+                max={effectiveTurretBounds.yawMax}
+                step={1}
+                value={turretYawDeg}
+                onChange={(e) => handleUpdateTurretYaw(Number(e.target.value))}
+              />
+              <div className="wt-quick-chip-row cols-4">
+                {[
+                  { deg: 0, label: '0°正前' },
+                  { deg: 30, label: '+30°' },
+                  { deg: 90, label: '+90°正侧' },
+                  { deg: 180, label: '180°正后' },
+                ].map((btn) => {
+                  const outOfRange =
+                    btn.deg < effectiveTurretBounds.yawMin ||
+                    btn.deg > effectiveTurretBounds.yawMax;
+                  return (
+                    <button
+                      type="button"
+                      key={btn.deg}
+                      disabled={outOfRange}
+                      title={outOfRange ? '超出该载具水平射界' : undefined}
+                      className={`wt-chip-btn ${turretYawDeg === btn.deg ? 'active' : ''}`}
+                      onClick={() => handleUpdateTurretYaw(btn.deg)}
+                    >
+                      {btn.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 火炮高低机俯仰角 */}
+            <div className="wt-angle-field">
+              <div className="wt-angle-label-row">
+                <span>火炮高低机俯仰角</span>
+                <span className="wt-angle-input-wrap">
+                  <input
+                    className="wt-num-input"
+                    data-testid="gun-pitch-input"
+                    aria-label="火炮高低机俯仰角"
+                    type="number"
+                    min={effectiveTurretBounds.pitchMin}
+                    max={effectiveTurretBounds.pitchMax}
+                    step="any"
+                    value={gunPitchDeg}
+                    onChange={(e) => handleUpdateGunPitch(Number(e.target.value))}
+                  />
+                  <span>°</span>
+                </span>
+              </div>
+              <input
+                className="wt-slider"
+                data-testid="gun-pitch-slider"
+                aria-label="火炮高低机俯仰角滑块"
+                type="range"
+                min={effectiveTurretBounds.pitchMin}
+                max={effectiveTurretBounds.pitchMax}
+                step={0.01}
+                value={gunPitchDeg}
+                onChange={(e) => handleUpdateGunPitch(Number(e.target.value))}
+              />
+              {effectiveTurretBounds.isPitchRestricted && (
+                <div className="wt-turret-limit-hint" data-testid="gun-pitch-limit-hint">
+                  当前偏转角俯仰受限: {effectiveTurretBounds.pitchMin}° ~{' '}
+                  {effectiveTurretBounds.pitchMax}°
+                </div>
+              )}
+              <div className="wt-quick-chip-row cols-3">
+                {[
+                  { deg: effectiveTurretBounds.pitchMin, label: '最小俯角', key: 'min' },
+                  { deg: 0, label: '0°水平', key: 'zero' },
+                  { deg: effectiveTurretBounds.pitchMax, label: '最大仰角', key: 'max' },
+                ].map((btn) => {
+                  const outOfRange =
+                    btn.deg < effectiveTurretBounds.pitchMin - 1e-4 ||
+                    btn.deg > effectiveTurretBounds.pitchMax + 1e-4;
+                  const isActive = Math.abs(gunPitchDeg - btn.deg) < 0.05;
+                  return (
+                    <button
+                      type="button"
+                      key={btn.key}
+                      disabled={outOfRange}
+                      title={outOfRange ? '当前炮塔偏转角下不可水平' : `${btn.deg}°`}
+                      className={`wt-chip-btn ${isActive ? 'active' : ''}`}
+                      onClick={() => handleUpdateGunPitch(btn.deg)}
+                    >
+                      {btn.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. 爆反击穿消耗控制 */}
+        <div
+          className={`wt-subcard wt-era-card ${consumedEraNodes.length > 0 ? 'active' : ''}`}
+          data-testid="era-control-card"
+        >
+          <div className="wt-era-head">
+            <label className="wt-checkbox-row" style={{ padding: 0 }}>
+              <input
+                type="checkbox"
+                data-testid="keep-consumed-era-toggle"
+                aria-label="爆反击穿消耗保留"
+                checked={keepConsumedEra}
+                onChange={(e) => setKeepConsumedEra(e.target.checked)}
+              />
+              <span style={{ fontWeight: 600 }}>爆反击穿消耗保留</span>
+            </label>
+            <span className="wt-era-count-badge" data-testid="consumed-era-count">
+              已消耗 {consumedEraNodes.length} 块
+            </span>
+          </div>
+          <button
+            type="button"
+            className="wt-btn wt-era-reset-btn"
+            data-testid="reset-damage-state-btn"
+            onClick={handleResetDamageState}
+          >
+            <RotateCcw size={12} /> 重置爆反/损伤
+          </button>
+        </div>
+
+        {/* 5. 指定角度入射控制块 */}
         <div className={`wt-subcard ${customShotAngle.enabled ? 'active' : ''}`}>
           <label className="wt-checkbox-row" style={{ padding: 0 }}>
             <input
@@ -1323,6 +1657,12 @@ export function App() {
             <div>
               <div className="wt-shell-card-name">{activeShell.labelZh}</div>
               <div className="wt-shell-card-type">{PEN_KIND_DESC[activeShell.penKind]}</div>
+              {activeShell.isTandem && (
+                <div className="wt-shell-op-tag" style={{ marginRight: 6 }}>
+                  <Shield size={12} />
+                  <span>串联破甲 (可绕过首层爆反)</span>
+                </div>
+              )}
               {activeShell.hasPressureDamage === true && activeShell.penKind === 'aphe' && (
                 <div className="wt-shell-op-tag">
                   <Flame size={12} />
@@ -1486,6 +1826,17 @@ export function App() {
                     '防护弹药隔舱保持完整，弹药泄压起火未危及车组成员'}
                 </div>
               </>
+            ) : outcomeClass === 'destroyed_fuel' ? (
+              <>
+                <div className="wt-hit-verdict-title destroyed_fuel">
+                  <Flame size={14} />
+                  <span>{lastShot.outcomeTitleZh || '燃油爆炸击毁'}</span>
+                  <span className="wt-fuel-verdict-badge">燃油爆炸击毁</span>
+                </div>
+                <div style={{ fontSize: 11.5, color: '#ffedd5', marginTop: 3 }}>
+                  {lastShot.outcomeDetailZh}
+                </div>
+              </>
             ) : (
               <>
                 <div style={{ fontWeight: 700, fontSize: 14 }}>{lastShot.outcomeTitleZh}</div>
@@ -1516,7 +1867,9 @@ export function App() {
 
           <div style={{ fontSize: 11.5, color: '#cbd5e1', marginBottom: 8, lineHeight: 1.55 }}>
             <div>
-              弹药：{lastShot.shell.labelZh}（{lastShot.distanceM}米 · 穿深 {lastShot.initialPenMm}mm）
+              弹药：{lastShot.shell.labelZh}
+              {lastShot.shell.isTandem ? ' [串联破甲]' : ''}（{lastShot.distanceM}米 · 穿深{' '}
+              {lastShot.initialPenMm}mm）
             </div>
             <div>
               入射角：{Math.round(lastShot.impactAngleDeg)}° · 方位角：{lastShot.attackAzimuthDeg}° · 跳弹率：
@@ -1529,6 +1882,142 @@ export function App() {
                 : ''}
             </div>
           </div>
+
+          {((lastShot.spallLinerAbsorbedCount ?? 0) > 0 ||
+            (lastShot.spallLinerHitNodes?.length ?? 0) > 0) && (
+            <div className="wt-spall-liner-banner" data-testid="spall-liner-badge">
+              <ShieldCheck size={14} style={{ flexShrink: 0 }} />
+              <span>
+                防崩落内衬拦截破片: <strong>{lastShot.spallLinerAbsorbedCount ?? 0}</strong> 束
+                {lastShot.spallLinerHitNodes && lastShot.spallLinerHitNodes.length > 0
+                  ? `（${lastShot.spallLinerHitNodes.length} 块内衬受击）`
+                  : ''}
+              </span>
+            </div>
+          )}
+
+          {lastShot.eraImpacts && lastShot.eraImpacts.length > 0 && (
+            <div className="wt-era-impacts-wrap" data-testid="era-impacts-section">
+              <div className="wt-section-label">
+                爆反作用明细 ({lastShot.eraImpacts.length})
+              </div>
+              <div className="wt-era-impacts-list">
+                {lastShot.eraImpacts.map((imp, idx) => {
+                  const statusLabel = imp.isTandemBypass
+                    ? '串联绕过'
+                    : imp.consumedBeforeHit
+                      ? '已消耗失效'
+                      : imp.consumedAfterHit
+                        ? '首次击穿消耗'
+                        : '爆反拦截';
+                  const statusCls = imp.isTandemBypass
+                    ? 'tandem'
+                    : imp.consumedBeforeHit
+                      ? 'consumed'
+                      : imp.consumedAfterHit
+                        ? 'fresh'
+                        : 'intact';
+                  return (
+                    <div className="wt-era-impact-item" key={`${imp.nodeName}-${idx}`}>
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{imp.labelZh}</div>
+                        <div style={{ fontSize: 10.5, color: '#94a3b8' }}>
+                          等效削减 {Math.round(imp.effectiveReductionMm)}mm
+                        </div>
+                      </div>
+                      <span className={`wt-era-status-tag ${statusCls}`}>{statusLabel}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {(lastShot.fireRisks.length > 0 ||
+            lastShot.fireProbability > 0 ||
+            lastShot.fuelExplosionProbability > 0) && (
+            <div className="wt-fire-analysis-card" data-testid="fire-fuel-analysis">
+              <div className="wt-fire-analysis-head">
+                <Flame size={13} style={{ color: '#fb923c' }} />
+                <span>起火与燃油爆炸分析</span>
+              </div>
+
+              <div className="wt-fire-summary-row">
+                <div className="wt-fire-metric">
+                  <span>
+                    起火概率:{' '}
+                    <strong data-testid="fire-probability-val">
+                      {Math.round(lastShot.fireProbability * 100)}%
+                    </strong>
+                  </span>
+                  <span
+                    className={`wt-fire-status-badge ${
+                      lastShot.fireTriggered ? 'triggered' : 'safe'
+                    }`}
+                  >
+                    {lastShot.fireTriggered ? '已起火' : '未起火'}
+                  </span>
+                </div>
+                <div className="wt-fire-metric">
+                  <span>
+                    燃油爆炸概率:{' '}
+                    <strong data-testid="fuel-explosion-probability-val">
+                      {Math.round(lastShot.fuelExplosionProbability * 100)}%
+                    </strong>
+                  </span>
+                  <span
+                    className={`wt-fire-status-badge ${
+                      lastShot.fuelExplosionTriggered ? 'expl' : 'safe'
+                    }`}
+                  >
+                    {lastShot.fuelExplosionTriggered ? '燃油爆炸' : '未引爆'}
+                  </span>
+                </div>
+              </div>
+
+              {lastShot.fireRisks.length > 0 && (
+                <div className="wt-fire-risk-list">
+                  {lastShot.fireRisks.map((fr) => {
+                    const spaceTag =
+                      fr.category === 'fuel'
+                        ? fr.fuelInHullInterior === false
+                          ? '车体外置油箱'
+                          : '车体内部油箱'
+                        : '动力起火';
+                    const tagText = fr.fireParamsPreset
+                      ? `${spaceTag} · ${fr.fireParamsPreset}`
+                      : spaceTag;
+                    return (
+                      <div className="wt-fire-risk-item" key={fr.nodeName}>
+                        <div className="wt-fire-risk-left">
+                          <div style={{ fontWeight: 600 }}>
+                            {formatNodeDisplayLabel({ name: fr.nodeName, labelZh: fr.labelZh })}
+                          </div>
+                          <span className="wt-fire-risk-tag">{tagText}</span>
+                        </div>
+                        <div className="wt-fire-risk-right">
+                          <span
+                            className={`wt-fire-risk-pct ${fr.triggeredFire ? 'hot' : ''}`}
+                          >
+                            起火 {Math.round(fr.fireProb * 100)}%
+                          </span>
+                          {(fr.category === 'fuel' || fr.fuelExplProb > 0) && (
+                            <span
+                              className={`wt-fire-risk-pct ${
+                                fr.triggeredFuelExpl ? 'expl' : ''
+                              }`}
+                            >
+                              油爆 {Math.round(fr.fuelExplProb * 100)}%
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {lastShot.overpressureBreachNode && (
             <div

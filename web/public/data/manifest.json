@@ -88,8 +88,8 @@
         },
         "categories": {
           "helper": 6,
-          "armor": 36,
-          "external": 50,
+          "armor": 34,
+          "external": 52,
           "module": 17,
           "gun": 4,
           "composite": 15,
@@ -148,7 +148,58 @@
           "ammo": 48
         }
       }
+    },
+    {
+      "id": "ussr_t_90m",
+      "nameZh": "T-90M 突破-3 主战坦克",
+      "nameEn": "T-90M Proryv-3",
+      "nation": "ussr",
+      "era": "Modern MBT (BR 12.0)",
+      "isOpenTop": false,
+      "crewCount": 3,
+      "defaultShellId": "125mm_2a46_m5_t_90m_user_cannon__125mm_3bm60",
+      "bbox": [
+        -3.5427,
+        0.0088,
+        -1.957,
+        6.3174,
+        2.9836,
+        2.0505
+      ],
+      "stats": {
+        "collision": {
+          "nodes": 484,
+          "verts": 17066,
+          "tris": 29043,
+          "bytes": 609752
+        },
+        "visual": {
+          "nodes": 239,
+          "verts": 240480,
+          "tris": 201354,
+          "bytes": 4207828
+        },
+        "xray": {
+          "nodes": 240,
+          "verts": 135940,
+          "tris": 114294,
+          "bytes": 2433864
+        },
+        "categories": {
+          "helper": 4,
+          "external": 200,
+          "armor": 33,
+          "gun": 3,
+          "spall_liner": 11,
+          "module": 14,
+          "composite": 129,
+          "engine": 4,
+          "crew": 3,
+          "fuel": 3,
+          "ammo": 80
+        }
+      }
     }
   ],
-  "shellCount": 26
+  "shellCount": 31
 }
