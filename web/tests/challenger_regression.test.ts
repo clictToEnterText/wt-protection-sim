@@ -391,7 +391,7 @@ describe('Gate 2 对抗挑战回归测试 (坐标旋转 / Worker 一致性 / R3-
   });
 
   describe('3. R3 & R4 边界与 BVH 性能压测', () => {
-    it('串联弹 9M119M1 命中双层 ERA 时仅绕过首层，第二层保持 600mm CE 防护', () => {
+    it('串联弹 9M119M1 命中双层 ERA 时仅绕过首层，第二层按真实倾角公式计算（25×1×9=225mm）', () => {
       t90mRig.setPose(0, 0);
       const atgm = requireShell('125mm_9m_119m1', '125mm_2a46_m5_t_90m_user_cannon');
       const sim = simulateShot(
@@ -406,7 +406,10 @@ describe('Gate 2 对抗挑战回归测试 (坐标旋转 / Worker 一致性 / R3-
       assert.ok(sim && sim.eraImpacts && sim.eraImpacts.length >= 2);
       assert.equal(sim.eraImpacts[0].isTandemBypass, true);
       assert.equal(sim.eraImpacts[1].isTandemBypass, false);
-      assert.ok(sim.eraImpacts[1].effectiveReductionMm >= 550);
+      assert.ok(
+        sim.eraImpacts[1].effectiveReductionMm >= 215 && sim.eraImpacts[1].effectiveReductionMm <= 260,
+        `第二层内硬盒 25mm×slope×9.0 在近垂直角度下应约为 225-260mm，实际: ${sim.eraImpacts[1].effectiveReductionMm}`,
+      );
     });
 
     it('空弹药架彻底不挡射线、不触发伤害与泄压/殉爆', () => {

@@ -424,7 +424,21 @@ async function main() {
       '炮塔偏转后防御分布图自动刷新完成',
     );
     const rotElapsed = await evaluate(`document.querySelector('[data-testid="protmap-elapsed"]')?.textContent || ''`);
-    console.log(`[E2E] 4. R2 炮塔旋转(170°钳制=-3°, 90°/+10°)及分布图刷新通过: ${rotElapsed}`);
+    const restrictedUi = await evaluate(`
+      ({
+        hasYawLegend: Boolean(document.querySelector('[data-testid="turret-yaw-restricted-legend"]')),
+        yawZoneCount: document.querySelectorAll('.wt-turret-zone-restricted').length,
+      })
+    `);
+    assert.equal(restrictedUi.hasYawLegend, true, '需求 1: 应显示炮塔水平角俯仰受限区图例');
+    assert.ok(restrictedUi.yawZoneCount >= 1, `需求 1: 水平角滑动条应标出受限区段，实际: ${restrictedUi.yawZoneCount}`);
+
+    // 临时旋至 170° 受限角，验证高低机俯仰滑动条渲染禁用受限区段
+    await setReactInput('turret-yaw-input', '170');
+    await sleep(120);
+    const pitchDisabledCount = await evaluate(`document.querySelectorAll('.wt-turret-zone-disabled').length`);
+    assert.ok(pitchDisabledCount >= 1, `需求 1: 受限偏转角下高低机滑动条应渲染禁用区段，实际: ${pitchDisabledCount}`);
+    console.log(`[E2E] 4. R2 炮塔旋转、俯仰受限滑动条可视化及分布图刷新通过: ${rotElapsed}`);
 
     // 点击回正 (0°/0°)
     await evaluate(`document.querySelector('[data-testid="turret-pose-reset"]').click()`);
@@ -482,9 +496,46 @@ async function main() {
     assert.ok(eraPoint, '正面视角未找到可触发 Relict 爆反作用明细的瞄准点');
     console.log(`[E2E] 锁定 Relict ERA 靶点 (${eraPoint.px}, ${eraPoint.py})`);
 
-    // 重置损伤与爆反状态，再对同一靶点执行干净的第 1 发 & 第 2 发对比
+    // 确认默认关闭“爆反击穿消耗保留”（射击后爆反自动恢复不持久变色）
+    const defaultKeepChecked = await evaluate(
+      `document.querySelector('[data-testid="keep-consumed-era-toggle"]').checked`,
+    );
+    assert.equal(defaultKeepChecked, false, '默认应关闭爆反击穿消耗保留，射击后自动恢复');
+
+    // 先在默认模式下射 1 发命中 ERA，确认已消耗计数仍为 0（自动恢复）
+    await dispatchClick(eraPoint.px, eraPoint.py);
+    await waitFor(
+      `() => Boolean(document.querySelector('[data-testid="era-impacts-section"]'))`,
+      6000,
+      '默认模式下 3BK18M 射击命中 ERA',
+    );
+    const defaultEraCount = await evaluate(
+      `document.querySelector('[data-testid="consumed-era-count"]').textContent`,
+    );
+    assert.ok(
+      defaultEraCount.includes('已消耗 0 块'),
+      `默认模式下射击后爆反应自动恢复 (0 块)，实际: ${defaultEraCount}`,
+    );
+
+    // 显式截图验证返回外模后爆反无变色残留
     await evaluate(`document.querySelector('[data-testid="reset-damage-state-btn"]').click()`);
-    await sleep(150);
+    await sleep(180);
+    const shotDir = 'C:/Users/PC/.gemini/antigravity/brain/fc3a7659-66dc-4253-984e-acd80b5b318c/scratch';
+    fs.mkdirSync(shotDir, { recursive: true });
+    const saveShot = async (name) => {
+      const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(`${shotDir}/${name}`, Buffer.from(data, 'base64'));
+    };
+    await saveShot('verify_era_restored.png');
+
+    // 开启“爆反击穿消耗保留”后再做干净的第 1 发 & 第 2 发双发消耗对比
+    await evaluate(`
+      (() => {
+        const cb = document.querySelector('[data-testid="keep-consumed-era-toggle"]');
+        if (!cb.checked) cb.click();
+      })()
+    `);
+    await sleep(120);
 
     // 第 1 发射击 (3BK18M)
     await dispatchClick(eraPoint.px, eraPoint.py);
@@ -513,6 +564,14 @@ async function main() {
       6000,
       '3BK18M 同点第 2 发射击观测到爆反已消耗失效',
     );
+    // 测完关闭保留开关，恢复默认自动复位
+    await evaluate(`
+      (() => {
+        const cb = document.querySelector('[data-testid="keep-consumed-era-toggle"]');
+        if (cb.checked) cb.click();
+      })()
+    `);
+    await sleep(80);
 
     // 切换 9M119M1 并重置爆反，验证串联破甲绕过
     await evaluate(`
@@ -576,6 +635,10 @@ async function main() {
         if (state.fire && state.fireVal.includes('%') && state.explVal.includes('%')) {
           sawFireAnalysis = true;
           fireText = `${state.fireVal} / ${state.explVal}`;
+          assert.ok(
+            !state.fire.includes('起火 0%') && !state.fire.includes('油爆 0%'),
+            `需求 7: 起火与燃油爆炸分析明细不应包含 0% 条目，实际内容: ${state.fire}`,
+          );
         }
         if (state.liner && state.liner.includes('防崩落内衬拦截破片')) {
           sawSpallLiner = true;
@@ -587,7 +650,211 @@ async function main() {
     assert.ok(sawSpallLiner, '未在侧面车体命中中观测到 [data-testid="spall-liner-badge"]');
     console.log(`[E2E] 6. R3/R4 起火燃油爆炸(${fireText}) 与防崩落内衬(${spallText}) 验证通过`);
 
-    // 6. 验证全程无任何 console.error 或未捕获运行期异常
+    // 6. 需求 4 + TODO 2 + 需求 6: 验证击穿过程由外模平滑过渡到 X-Ray 透视，并在进入透视态后仅高亮实际接触装甲/爆反/内衬
+    // 重新点击一次确保从 blend=0 开始完整观测过渡过程
+    await dispatchClick(
+      Math.round(canvasRect.left + canvasRect.width * 0.54),
+      Math.round(canvasRect.top + canvasRect.height * 0.52),
+    );
+    await sleep(60);
+    const blendStart = await evaluate(`
+      Number(document.querySelector('.viewport-container canvas')?.dataset?.replayXrayBlend || '1')
+    `);
+    assert.ok(
+      blendStart < 0.99,
+      `需求 4: 发射瞬间应保持外模或处于向 X-Ray 过渡中 (blend < 1.00)，实际: ${blendStart}`,
+    );
+
+    await waitFor(
+      `() => Number(document.querySelector('.viewport-container canvas')?.dataset?.replayXrayBlend || '0') >= 0.99`,
+      12000,
+      '需求 4: 击穿过程平滑过渡至完全 X-Ray 透视 (blend=1.00)',
+    ).catch(async (e) => {
+      const dbg = await evaluate(`JSON.stringify({ ds: document.querySelector('.viewport-container canvas')?.dataset, errs: window.__errs })`);
+      console.error('[E2E DBG]', dbg, 'runtimeErrors:', runtimeErrors);
+      throw e;
+    });
+
+    const replayArmorStats = await evaluate(`
+      (() => {
+        const c = document.querySelector('.viewport-container canvas');
+        return {
+          showingReplay: c?.dataset?.showingReplay,
+          xrayTopLayer: c?.dataset?.xrayTopLayer,
+          replayXrayBlend: c?.dataset?.replayXrayBlend,
+          visible: Number(c?.dataset?.replayVisibleArmor || '0'),
+          hidden: Number(c?.dataset?.replayHiddenArmor || '0'),
+        };
+      })()
+    `);
+    assert.equal(replayArmorStats.showingReplay, '1', '当前应处于命中回放态');
+    assert.equal(replayArmorStats.xrayTopLayer, '1', '回放进入 X-Ray 透视后应启用内构置顶渲染通道');
+    assert.ok(replayArmorStats.visible > 0, `回放应高亮至少 1 块接触装甲/爆反/内衬，实际: ${replayArmorStats.visible}`);
+    assert.ok(
+      replayArmorStats.hidden > 20,
+      `回放应隐藏绝大多数未接触装甲/爆反/内衬，实际隐藏数: ${replayArmorStats.hidden}`,
+    );
+    console.log(
+      `[E2E] 7. 需求 4/6 & TODO 2 验证通过: 外模→X-Ray过渡(${blendStart.toFixed(2)}→${replayArmorStats.replayXrayBlend}), 高亮 ${replayArmorStats.visible} 块 / 隐藏 ${replayArmorStats.hidden} 块`,
+    );
+    await sleep(1400);
+    await saveShot('verify_hitcam_destroyed_outline.png');
+
+    // 7. TODO 1: 模式隔离（外模 / 装甲透视 / X-Ray 禁止左键射击，左侧隐藏射击项，悬停改为详情卡）
+    const nonAnalysisModes = [
+      { label: '外模', mode: 'visual' },
+      { label: '装甲透视', mode: 'armor' },
+      { label: 'X-Ray 内构', mode: 'xray' },
+    ];
+    for (const item of nonAnalysisModes) {
+      await evaluate(`
+        (() => {
+          const btn = Array.from(document.querySelectorAll('.top-mode-bar .mode-tab')).find((b) =>
+            b.textContent.includes('${item.label}')
+          );
+          if (!btn) throw new Error('找不到模式按钮: ${item.label}');
+          btn.click();
+        })()
+      `);
+      await sleep(220);
+
+      const panelState = await evaluate(`
+        ({
+          viewMode: document.querySelector('[data-testid="wt-left-panel"]')?.dataset?.viewMode,
+          selectCount: document.querySelectorAll('.wt-left-panel select.wt-select').length,
+          hasProtMapBtn: Boolean(document.querySelector('[data-testid="protmap-toggle-btn"]')),
+          hasVitalityCard: Boolean(document.querySelector('[data-testid="crew-vitality-card"]')),
+          hasXrayFilter: Boolean(document.querySelector('.wt-xray-filter-wrap')),
+          hasTurretCard: Boolean(document.querySelector('[data-testid="turret-pose-card"]')),
+          hasHitCam: Boolean(document.querySelector('.wt-hitcam-box')),
+        })
+      `);
+      assert.equal(panelState.viewMode, item.mode);
+      assert.equal(panelState.selectCount, 0, `${item.label} 模式不应显示攻击来源/炮弹下拉框`);
+      assert.equal(panelState.hasProtMapBtn, false, `${item.label} 模式不应显示防御分布图按钮`);
+      assert.equal(panelState.hasVitalityCard, false, `${item.label} 模式不应显示车组成员生命力`);
+      assert.equal(panelState.hasTurretCard, true, `${item.label} 模式应保留炮塔与火炮姿态`);
+      if (item.mode === 'xray') {
+        assert.equal(panelState.hasXrayFilter, true, 'X-Ray 模式应保留内构筛选条件');
+        const xrayLayer = await evaluate(`document.querySelector('.viewport-container canvas')?.dataset?.xrayTopLayer`);
+        assert.equal(xrayLayer, '1', '需求 2: X-Ray 模式下应启用筛选配件置顶渲染图层');
+        await sleep(250);
+        await saveShot('verify_xray_shading.png');
+      }
+      assert.equal(panelState.hasHitCam, false, `切至 ${item.label} 后不应显示 Hit-Cam`);
+
+      // 在坦克位置移动悬停，验证展示检视详情卡（不展示穿深预测）
+      let inspectText = '';
+      for (const dx of [0, 0.05, -0.05, 0.1, -0.1]) {
+        for (const dy of [0, 0.04, -0.04]) {
+          const px = Math.round(canvasRect.left + canvasRect.width * (0.5 + dx));
+          const py = Math.round(canvasRect.top + canvasRect.height * (0.5 + dy));
+          await dispatchMove(px, py);
+          await sleep(60);
+          const check = await evaluate(`
+            ({
+              inspect: document.querySelector('[data-testid="wt-inspect-hover-box"]')?.textContent || '',
+              analysis: document.querySelector('[data-testid="wt-analysis-hover-box"]')?.textContent || '',
+            })
+          `);
+          assert.equal(check.analysis, '', `${item.label} 模式不应渲染防护分析悬停框`);
+          if (check.inspect) {
+            inspectText = check.inspect;
+            break;
+          }
+        }
+        if (inspectText) break;
+      }
+      assert.ok(inspectText.includes('材质'), `${item.label} 模式悬停应显示材质详情卡片，实际: ${inspectText}`);
+      assert.ok(!inspectText.includes('预期伤害'), `${item.label} 模式悬停不应显示预期伤害: ${inspectText}`);
+
+      // 左键单击坦克，确认禁止发射炮弹
+      await dispatchClick(centerX, centerY);
+      await sleep(220);
+      const afterClick = await evaluate(`
+        ({
+          hasHitCam: Boolean(document.querySelector('.wt-hitcam-box')),
+          showingReplay: document.querySelector('.viewport-container canvas')?.dataset?.showingReplay,
+        })
+      `);
+      assert.equal(afterClick.hasHitCam, false, `${item.label} 模式左键单击不应触发射击`);
+      assert.notEqual(afterClick.showingReplay, '1', `${item.label} 模式左键单击不应进入回放`);
+    }
+    console.log('[E2E] 8. TODO 1 模式隔离（禁止射击 + 左侧控件隔离 + 悬停配件/装甲详情卡）验证通过');
+
+    // 8. TODO 3: 切回防护分析，切换到 M44 敞篷并用高爆弹悬停验证超压统一显示绿色“能够击穿”，发射后仍结算“超压击毁”
+    await evaluate(`
+      (() => {
+        const analysisBtn = Array.from(document.querySelectorAll('.top-mode-bar .mode-tab')).find((b) =>
+          b.textContent.includes('防护分析')
+        );
+        analysisBtn?.click();
+      })()
+    `);
+    await sleep(150);
+    await evaluate(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('.wt-vehicle-tab')).find((b) =>
+          b.textContent.includes('M44')
+        );
+        if (!btn) throw new Error('找不到 M44 载具按钮');
+        btn.click();
+      })()
+    `);
+    await waitFor(
+      `() => (document.querySelector('.wt-vehicle-meta')?.textContent || '').includes('M44')`,
+      15000,
+      '切换至 M44 敞篷载具',
+    );
+    await evaluate(`
+      (() => {
+        const btn = Array.from(document.querySelectorAll('.wt-cam-grid button')).find((b) => b.textContent.trim() === '正面');
+        btn?.click();
+      })()
+    `);
+    await sleep(900);
+
+    let opHoverResult = null;
+    for (const dy of [0, 0.04, -0.04, 0.08, -0.08]) {
+      for (const dx of [0, 0.04, -0.04, 0.08, -0.08]) {
+        const px = Math.round(canvasRect.left + canvasRect.width * (0.5 + dx));
+        const py = Math.round(canvasRect.top + canvasRect.height * (0.5 + dy));
+        await dispatchMove(px, py);
+        await sleep(120);
+        const h = await evaluate(`
+          (() => {
+            const box = document.querySelector('[data-testid="wt-analysis-hover-box"]');
+            if (!box) return null;
+            const title = box.querySelector('.wt-hover-title');
+            return {
+              px: ${px},
+              py: ${py},
+              titleText: title?.textContent?.trim() || '',
+              titleClass: title?.className || '',
+              fullText: box.textContent || '',
+            };
+          })()
+        `);
+        if (h && h.titleText) {
+          opHoverResult = h;
+          break;
+        }
+      }
+      if (opHoverResult) break;
+    }
+    assert.ok(opHoverResult, 'M44 防护分析悬停未弹出分析卡片');
+    assert.equal(opHoverResult.titleText, '能够击穿', `超压悬停标题应统一为“能够击穿”，实际: ${opHoverResult.titleText}`);
+    assert.ok(opHoverResult.titleClass.includes('penetrate'), `超压悬停标题样式应为绿色 penetrate，实际: ${opHoverResult.titleClass}`);
+
+    await dispatchClick(opHoverResult.px, opHoverResult.py);
+    await waitFor(
+      `() => (document.querySelector('.wt-hitcam-box')?.textContent || '').includes('超压击毁')`,
+      6000,
+      'M44 左键发射后 Hit-Cam 结算超压击毁',
+    );
+    console.log('[E2E] 9. TODO 3 超压悬停统一显示绿色“能够击穿” & 实射保留“超压击毁”验证通过');
+
+    // 9. 验证全程无任何 console.error 或未捕获运行期异常
     assert.equal(
       runtimeErrors.length,
       0,

@@ -37,6 +37,7 @@ import type {
   CrewVitalityConfig,
   CustomShotAngleConfig,
   HoverInfo,
+  InspectHoverInfo,
   ManifestData,
   ProtectionMapStatus,
   ShellData,
@@ -72,6 +73,14 @@ const CAUSE_LABEL = {
   spall: '二次破片',
   aphe_burst: '装药引爆',
   overpressure: '超压冲击波',
+  fuel_explosion: '燃油爆炸',
+};
+
+const VIEW_MODE_TITLE_ZH: Record<ViewMode, string> = {
+  visual: '外观检视',
+  armor: '装甲透视',
+  xray: 'X-Ray 内构',
+  analysis: '防护分析',
 };
 
 const SHORT_VEHICLE_NAME: Record<string, string> = {
@@ -131,6 +140,110 @@ function getEffectiveTurretBounds(
     isPitchRestricted:
       Math.abs(pitchMin - basePitchMin) > 0.05 || Math.abs(pitchMax - basePitchMax) > 0.05,
   };
+}
+
+interface YawRestrictedZone {
+  startDeg: number;
+  endDeg: number;
+  pitchMin: number;
+  pitchMax: number;
+  startRatio: number;
+  endRatio: number;
+}
+
+function formatCompactDeg(deg: number, signed = false): string {
+  const rounded = Math.round(deg * 100) / 100;
+  const numStr = Object.is(rounded, -0) ? '0' : String(rounded);
+  if (signed && rounded > 0) return `+${numStr}°`;
+  return `${numStr}°`;
+}
+
+function getTrackSegmentInset(
+  startRatio: number,
+  endRatio: number
+): { left: string; right: string } {
+  const s = Math.max(0, Math.min(1, startRatio));
+  const e = Math.max(s, Math.min(1, endRatio));
+  return {
+    left: s <= 0.0005 ? '0px' : `calc(6px + (100% - 12px) * ${s.toFixed(6)})`,
+    right: e >= 0.9995 ? '0px' : `calc(6px + (100% - 12px) * ${(1 - e).toFixed(6)})`,
+  };
+}
+
+function getTrackMarkerLeft(ratio: number): string {
+  const r = Math.max(0, Math.min(1, ratio));
+  return `calc(6px + (100% - 12px) * ${r.toFixed(6)})`;
+}
+
+function getYawRestrictedZones(limits: TurretLimits | undefined): YawRestrictedZone[] {
+  if (!limits?.limitsTable || limits.limitsTable.length === 0) return [];
+  const yawMin = limits.yawMin;
+  const yawMax = limits.yawMax;
+  const yawSpan = yawMax - yawMin;
+  if (yawSpan <= 1e-4) return [];
+
+  const rawPoints: number[] = [yawMin, yawMax];
+  for (const row of limits.limitsTable) {
+    const lo = Math.max(yawMin, Math.min(yawMax, Math.min(row[0], row[1])));
+    const hi = Math.max(yawMin, Math.min(yawMax, Math.max(row[0], row[1])));
+    rawPoints.push(lo, hi);
+  }
+  rawPoints.sort((a, b) => a - b);
+
+  const pts: number[] = [];
+  for (const p of rawPoints) {
+    if (pts.length === 0 || p - pts[pts.length - 1] > 1e-3) {
+      pts.push(p);
+    }
+  }
+
+  const zones: YawRestrictedZone[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const startDeg = pts[i];
+    const endDeg = pts[i + 1];
+    if (endDeg - startDeg <= 1e-3) continue;
+    const mid = (startDeg + endDeg) / 2;
+    const bounds = getEffectiveTurretBounds(limits, mid);
+    if (!bounds.isPitchRestricted) continue;
+
+    const prev = zones[zones.length - 1];
+    if (
+      prev &&
+      Math.abs(prev.endDeg - startDeg) <= 0.05 &&
+      Math.abs(prev.pitchMin - bounds.pitchMin) <= 0.05 &&
+      Math.abs(prev.pitchMax - bounds.pitchMax) <= 0.05
+    ) {
+      prev.endDeg = endDeg;
+      prev.endRatio = (endDeg - yawMin) / yawSpan;
+    } else {
+      zones.push({
+        startDeg,
+        endDeg,
+        pitchMin: bounds.pitchMin,
+        pitchMax: bounds.pitchMax,
+        startRatio: (startDeg - yawMin) / yawSpan,
+        endRatio: (endDeg - yawMin) / yawSpan,
+      });
+    }
+  }
+
+  return zones;
+}
+
+function formatYawRestrictedRanges(zones: YawRestrictedZone[]): string {
+  if (zones.length === 0) return '';
+  const merged: { startDeg: number; endDeg: number }[] = [];
+  for (const z of zones) {
+    const prev = merged[merged.length - 1];
+    if (prev && Math.abs(prev.endDeg - z.startDeg) <= 0.05) {
+      prev.endDeg = z.endDeg;
+    } else {
+      merged.push({ startDeg: z.startDeg, endDeg: z.endDeg });
+    }
+  }
+  return merged
+    .map((r) => `${formatCompactDeg(r.startDeg, true)}~${formatCompactDeg(r.endDeg, true)}`)
+    .join('、');
 }
 
 function clampTurretPose(
@@ -271,16 +384,18 @@ export function App() {
   const [gunPitchDeg, setGunPitchDeg] = useState<number>(0);
 
   // 8. 爆反击穿消耗保留 & 已消耗爆反节点
-  const [keepConsumedEra, setKeepConsumedEra] = useState<boolean>(true);
+  const [keepConsumedEra, setKeepConsumedEra] = useState<boolean>(false);
   const [consumedEraNodes, setConsumedEraNodes] = useState<string[]>([]);
 
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
+  const [inspectHover, setInspectHover] = useState<InspectHoverInfo | null>(null);
   const [lastShot, setLastShot] = useState<ShotSimulationResult | null>(null);
 
   useEffect(() => {
     if (!viewportRef.current) return;
     const ps = new ProtectionScene(viewportRef.current, {
       onHover: (info) => setHoverInfo(info),
+      onInspectHover: (info) => setInspectHover(info),
       onShot: (res) => setLastShot(res),
       onProtectionMapChange: (status: ProtectionMapStatus) => setProtectionMapStatus(status),
       onShotCleared: () => setLastShot(null),
@@ -335,6 +450,7 @@ export function App() {
     setLoadingText('正在加载 3D 外模、体积装甲碰撞网格与 X-Ray 内构...');
     setLastShot(null);
     setHoverInfo(null);
+    setInspectHover(null);
     setConsumedEraNodes([]);
     (async () => {
       try {
@@ -453,6 +569,13 @@ export function App() {
 
   useEffect(() => {
     sceneRef.current?.setViewMode(viewMode);
+    if (viewMode !== 'analysis') {
+      setShowShellCard(false);
+    }
+    if (viewMode !== 'xray' && viewMode !== 'analysis') {
+      setShowXrayDropdown(false);
+      setShowAmmoPanel(false);
+    }
   }, [viewMode, vehicleReadySeq]);
 
   useEffect(() => {
@@ -651,6 +774,47 @@ export function App() {
     () => getEffectiveTurretBounds(turretLimits, turretYawDeg),
     [turretLimits, turretYawDeg]
   );
+  const yawRestrictedZones = useMemo(
+    () => getYawRestrictedZones(turretLimits),
+    [turretLimits]
+  );
+  const yawRestrictedRangeSummary = useMemo(
+    () => formatYawRestrictedRanges(yawRestrictedZones),
+    [yawRestrictedZones]
+  );
+  const yawZeroRatio = useMemo(() => {
+    const span = effectiveTurretBounds.yawMax - effectiveTurretBounds.yawMin;
+    if (span <= 1e-4 || effectiveTurretBounds.yawMin >= 0 || effectiveTurretBounds.yawMax <= 0) {
+      return null;
+    }
+    return (0 - effectiveTurretBounds.yawMin) / span;
+  }, [effectiveTurretBounds.yawMin, effectiveTurretBounds.yawMax]);
+  const pitchTrackGeometry = useMemo(() => {
+    const { basePitchMin, basePitchMax, pitchMin, pitchMax } = effectiveTurretBounds;
+    const span = basePitchMax - basePitchMin;
+    if (span <= 1e-4) {
+      return {
+        lowerBlockedEndRatio: 0,
+        upperBlockedStartRatio: 1,
+        allowedStartRatio: 0,
+        allowedEndRatio: 1,
+        zeroRatio: null as number | null,
+      };
+    }
+    const lowerBlockedEndRatio =
+      pitchMin > basePitchMin + 0.05 ? Math.max(0, Math.min(1, (pitchMin - basePitchMin) / span)) : 0;
+    const upperBlockedStartRatio =
+      pitchMax < basePitchMax - 0.05 ? Math.max(0, Math.min(1, (pitchMax - basePitchMin) / span)) : 1;
+    const zeroRatio =
+      basePitchMin < 0 && basePitchMax > 0 ? (0 - basePitchMin) / span : null;
+    return {
+      lowerBlockedEndRatio,
+      upperBlockedStartRatio,
+      allowedStartRatio: lowerBlockedEndRatio,
+      allowedEndRatio: upperBlockedStartRatio,
+      zeroRatio,
+    };
+  }, [effectiveTurretBounds]);
 
   const handleUpdateTurretYaw = (val: number) => {
     if (Number.isNaN(val)) return;
@@ -691,17 +855,25 @@ export function App() {
     return { left, top };
   }, [hoverInfo]);
 
+  const inspectBoxStyle = useMemo<React.CSSProperties>(() => {
+    if (!inspectHover) return { display: 'none' };
+    const w = 282;
+    const h = 230;
+    const left = Math.min(window.innerWidth - w - 16, Math.max(305, inspectHover.screenX + 20));
+    const top = Math.min(window.innerHeight - h - 42, Math.max(58, inspectHover.screenY + 18));
+    return { left, top };
+  }, [inspectHover]);
+
   const crosshairColor = useMemo(() => {
     if (!hoverInfo) return '#cbd5e1';
     switch (hoverInfo.prediction) {
       case 'penetrate':
+      case 'overpressure':
         return '#22f03a';
       case 'marginal':
         return '#facc15';
       case 'ricochet':
         return '#94a3b8';
-      case 'overpressure':
-        return '#fb923c';
       default:
         return '#f04438';
     }
@@ -732,7 +904,10 @@ export function App() {
     : '';
   const isOverRecommended =
     ammoConfig != null && totalAmmoLoaded > ammoConfig.recommendedAmmo;
-  const showXrayFilterTool = viewMode === 'xray' || viewMode === 'analysis';
+  const isAnalysisMode = viewMode === 'analysis';
+  const showXrayFilterTool = viewMode === 'xray' || isAnalysisMode;
+  const showAmmoConfigTool = viewMode === 'xray' || isAnalysisMode;
+  const showHideExternalToggle = viewMode === 'armor' || isAnalysisMode;
   const vehicleMainGunName =
     vehicleNativeShells[0]?.weaponLabelZh ?? `${vehicleDm?.nameZh ?? ''} 主炮`;
 
@@ -740,12 +915,12 @@ export function App() {
     <div className="app-root">
       {/* 3D WebGL Viewport */}
       <div
-        className={`viewport-container ${!hoverInfo ? 'default-cursor' : ''}`}
+        className={`viewport-container ${!(isAnalysisMode && hoverInfo) ? 'default-cursor' : ''}`}
         ref={viewportRef}
       />
 
-      {/* War Thunder Aiming Crosshair (+) at Cursor */}
-      {hoverInfo && (
+      {/* War Thunder Aiming Crosshair (+) at Cursor — 仅防护分析模式显示 */}
+      {isAnalysisMode && hoverInfo && (
         <div
           className="wt-crosshair"
           style={{
@@ -783,36 +958,40 @@ export function App() {
           <Crosshair size={13} /> 防护分析
         </button>
 
-        <div className="top-bar-divider" />
+        {isAnalysisMode && (
+          <>
+            <div className="top-bar-divider" />
 
-        {lastShot && (
-          <button
-            className="top-replay-btn"
-            onClick={() => sceneRef.current?.replayLastShot()}
-            title="重播上次命中动画"
-          >
-            <Play size={12} /> 重播
-          </button>
+            {lastShot && (
+              <button
+                className="top-replay-btn"
+                onClick={() => sceneRef.current?.replayLastShot()}
+                title="重播上次命中动画"
+              >
+                <Play size={12} /> 重播
+              </button>
+            )}
+
+            <div className="top-speed-group" title="命中动画慢放倍率">
+              {PLAYBACK_SPEEDS.map((spd) => (
+                <button
+                  key={spd}
+                  className={`top-speed-btn ${playbackSpeed === spd ? 'active' : ''}`}
+                  onClick={() => setPlaybackSpeed(spd)}
+                >
+                  {spd.toFixed(1)}×
+                </button>
+              ))}
+            </div>
+          </>
         )}
-
-        <div className="top-speed-group" title="命中动画慢放倍率">
-          {PLAYBACK_SPEEDS.map((spd) => (
-            <button
-              key={spd}
-              className={`top-speed-btn ${playbackSpeed === spd ? 'active' : ''}`}
-              onClick={() => setPlaybackSpeed(spd)}
-            >
-              {spd.toFixed(1)}×
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Left War Thunder Protection Analysis Panel */}
-      <div className="wt-left-panel">
+      {/* Left War Thunder Panel (内容按当前视图模式严格隔离) */}
+      <div className="wt-left-panel" data-testid="wt-left-panel" data-view-mode={viewMode}>
         <div className="wt-panel-header">
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <ChevronLeft size={17} /> 防护分析
+            <ChevronLeft size={17} /> {VIEW_MODE_TITLE_ZH[viewMode]}
           </span>
           {vehicleDm && (
             <span style={{ fontSize: 11, color: '#a6b7c9', fontWeight: 500 }}>
@@ -901,8 +1080,8 @@ export function App() {
           </div>
         )}
 
-        {/* 2. 弹药配置条形入口（紧接内构筛选条件下方） */}
-        {ammoConfig && (
+        {/* 2. 弹药配置条形入口（仅 X-Ray 内构与防护分析模式显示） */}
+        {showAmmoConfigTool && ammoConfig && (
           <button
             className={`wt-tool-bar-btn wt-ammo-entry-btn ${showAmmoPanel ? 'open' : ''}`}
             onClick={() => {
@@ -930,219 +1109,228 @@ export function App() {
           </button>
         )}
 
-        {/* Attack Source: Weapon & Shell */}
-        <div className="wt-section-label">攻击来源（火炮 / 载具）</div>
-        <select
-          className="wt-select"
-          value={selectedWeaponId}
-          onChange={(e) => handleSelectWeapon(e.target.value)}
-        >
-          {weaponsList.map((w) => (
-            <option key={w.weaponId} value={w.weaponId}>
-              {w.label}
-            </option>
-          ))}
-        </select>
-
-        <div className="wt-section-label">炮弹</div>
-        <select
-          className="wt-select"
-          value={selectedShellId}
-          onChange={(e) => setSelectedShellId(e.target.value)}
-        >
-          {currentWeaponShells.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.labelZh} [{s.penKind.toUpperCase()}
-              {s.isTandem ? '·串联破甲' : ''}]
-            </option>
-          ))}
-        </select>
-
-        {activeShell?.isTandem && (
-          <div className="wt-shell-tandem-line" data-testid="tandem-shell-badge">
-            <span className="wt-tandem-badge">串联破甲</span>
-            <span className="wt-tandem-desc">前级预装药可穿透首层爆反</span>
-          </div>
-        )}
-
-        {/* Distance Slider with - / + */}
-        <div className="wt-section-label">距离</div>
-        <div className="wt-dist-row">
-          <button
-            className="wt-step-btn"
-            onClick={() => setDistanceM((d) => Math.max(10, d - 50))}
-          >
-            -
-          </button>
-          <input
-            className="wt-slider"
-            type="range"
-            min={10}
-            max={2000}
-            step={10}
-            value={distanceM}
-            onChange={(e) => setDistanceM(Number(e.target.value))}
-          />
-          <button
-            className="wt-step-btn"
-            onClick={() => setDistanceM((d) => Math.min(2000, d + 50))}
-          >
-            +
-          </button>
-          <span className="wt-dist-val">{distanceM}米</span>
-        </div>
-
-        {/* Penetration Power Line */}
-        {shellCalc && (
-          <div className="wt-pen-summary">
-            <span style={{ color: '#a6b7c9' }}>穿甲威力:</span>
-            <span className="val">{shellCalc.atDist.penMm} 毫米</span>
-          </div>
-        )}
-
-        {/* 防御分布图切换按钮与实时状态条（还原战争雷霆左侧面板） */}
-        <button
-          className={`wt-protmap-btn ${protectionMapStatus.active ? 'active' : ''}`}
-          data-testid="protmap-toggle-btn"
-          onClick={() => handleToggleProtectionMap()}
-        >
-          <span className="wt-protmap-btn-left">
-            <Radar size={14} />
-            <span>防御分布图</span>
-          </span>
-          <span className="wt-protmap-status-tag">
-            <span className={`wt-protmap-dot ${protectionMapStatus.active ? 'on' : ''}`} />
-            {protectionMapStatus.active ? '已开启' : '未开启'}
-          </span>
-        </button>
-
-        {protectionMapStatus.active && (
-          <div className="wt-protmap-card" data-testid="protmap-status-card">
-            {protectionMapStatus.computing ? (
-              <div className="wt-protmap-progress-wrap">
-                <div className="wt-protmap-progress-head">
-                  <span>正在计算当前视角防护分布</span>
-                  <span className="wt-protmap-pct" data-testid="protmap-progress-text">
-                    扫描中 {Math.round(Math.min(1, Math.max(0, protectionMapStatus.progress)) * 100)}%
-                    {typeof protectionMapStatus.elapsedMs === 'number' &&
-                    protectionMapStatus.elapsedMs > 0
-                      ? ` · ${protectionMapStatus.elapsedMs}ms`
-                      : ''}
-                  </span>
-                </div>
-                <div className="wt-protmap-bar-track">
-                  <div
-                    className="wt-protmap-bar-fill"
-                    style={{
-                      width: `${Math.round(
-                        Math.min(1, Math.max(0, protectionMapStatus.progress)) * 100
-                      )}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="wt-protmap-legend">
-                  <div className="wt-protmap-legend-item">
-                    <span className="wt-protmap-swatch green" />
-                    <span>
-                      绿 = 稳定击穿{' '}
-                      <strong className="wt-protmap-ratio">
-                        ({Math.round(protectionMapStatus.greenRatio * 100)}%)
-                      </strong>
-                    </span>
-                  </div>
-                  <div className="wt-protmap-legend-item">
-                    <span className="wt-protmap-swatch yellow" />
-                    <span>
-                      黄 = 概率击穿{' '}
-                      <strong className="wt-protmap-ratio">
-                        ({Math.round(protectionMapStatus.yellowRatio * 100)}%)
-                      </strong>
-                    </span>
-                  </div>
-                  <div className="wt-protmap-legend-item">
-                    <span className="wt-protmap-swatch none" />
-                    <span>无色 = 无法击穿/跳弹</span>
-                  </div>
-                </div>
-                <div className="wt-protmap-foot">
-                  <span>
-                    旋转镜头后自动重算
-                    {typeof protectionMapStatus.elapsedMs === 'number' && (
-                      <strong className="wt-protmap-elapsed" data-testid="protmap-elapsed">
-                        {' '}
-                        · 耗时 {protectionMapStatus.elapsedMs}ms
-                      </strong>
-                    )}
-                  </span>
-                  <button
-                    className="wt-protmap-refresh-btn"
-                    onClick={() => sceneRef.current?.refreshProtectionMap()}
-                    title="重新计算当前视角防御分布图"
-                  >
-                    <RefreshCw size={11} /> 重算
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Action Buttons */}
-        <button
-          className={`wt-btn ${showShellCard ? 'primary' : ''}`}
-          onClick={() => {
-            setShowShellCard((prev) => {
-              const next = !prev;
-              if (next) setShowAmmoPanel(false);
-              return next;
-            });
-          }}
-        >
-          <Info size={14} /> {showShellCard ? '隐藏弹药参数卡' : '查看弹药参数卡（穿深表/跳弹角）'}
-        </button>
-
-        {lastShot && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5 }}>
-            <button
-              className="wt-btn primary"
-              onClick={() => sceneRef.current?.replayLastShot()}
+        {/* 仅在防护分析（analysis）模式下显示攻击来源、炮弹、距离、防御分布图与弹药参数卡 */}
+        {isAnalysisMode && (
+          <>
+            {/* Attack Source: Weapon & Shell */}
+            <div className="wt-section-label">攻击来源（火炮 / 载具）</div>
+            <select
+              className="wt-select"
+              value={selectedWeaponId}
+              onChange={(e) => handleSelectWeapon(e.target.value)}
             >
-              <Play size={13} /> 重播动画
-            </button>
+              {weaponsList.map((w) => (
+                <option key={w.weaponId} value={w.weaponId}>
+                  {w.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="wt-section-label">炮弹</div>
+            <select
+              className="wt-select"
+              value={selectedShellId}
+              onChange={(e) => setSelectedShellId(e.target.value)}
+            >
+              {currentWeaponShells.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.labelZh} [{s.penKind.toUpperCase()}
+                  {s.isTandem ? '·串联破甲' : ''}]
+                </option>
+              ))}
+            </select>
+
+            {activeShell?.isTandem && (
+              <div className="wt-shell-tandem-line" data-testid="tandem-shell-badge">
+                <span className="wt-tandem-badge">串联破甲</span>
+                <span className="wt-tandem-desc">前级预装药可穿透首层爆反</span>
+              </div>
+            )}
+
+            {/* Distance Slider with - / + */}
+            <div className="wt-section-label">距离</div>
+            <div className="wt-dist-row">
+              <button
+                className="wt-step-btn"
+                onClick={() => setDistanceM((d) => Math.max(10, d - 50))}
+              >
+                -
+              </button>
+              <input
+                className="wt-slider"
+                type="range"
+                min={10}
+                max={2000}
+                step={10}
+                value={distanceM}
+                onChange={(e) => setDistanceM(Number(e.target.value))}
+              />
+              <button
+                className="wt-step-btn"
+                onClick={() => setDistanceM((d) => Math.min(2000, d + 50))}
+              >
+                +
+              </button>
+              <span className="wt-dist-val">{distanceM}米</span>
+            </div>
+
+            {/* Penetration Power Line */}
+            {shellCalc && (
+              <div className="wt-pen-summary">
+                <span style={{ color: '#a6b7c9' }}>穿甲威力:</span>
+                <span className="val">{shellCalc.atDist.penMm} 毫米</span>
+              </div>
+            )}
+
+            {/* 防御分布图切换按钮与实时状态条（还原战争雷霆左侧面板） */}
             <button
-              className="wt-btn"
+              className={`wt-protmap-btn ${protectionMapStatus.active ? 'active' : ''}`}
+              data-testid="protmap-toggle-btn"
+              onClick={() => handleToggleProtectionMap()}
+            >
+              <span className="wt-protmap-btn-left">
+                <Radar size={14} />
+                <span>防御分布图</span>
+              </span>
+              <span className="wt-protmap-status-tag">
+                <span className={`wt-protmap-dot ${protectionMapStatus.active ? 'on' : ''}`} />
+                {protectionMapStatus.active ? '已开启' : '未开启'}
+              </span>
+            </button>
+
+            {protectionMapStatus.active && (
+              <div className="wt-protmap-card" data-testid="protmap-status-card">
+                {protectionMapStatus.computing ? (
+                  <div className="wt-protmap-progress-wrap">
+                    <div className="wt-protmap-progress-head">
+                      <span>正在计算当前视角防护分布</span>
+                      <span className="wt-protmap-pct" data-testid="protmap-progress-text">
+                        扫描中 {Math.round(Math.min(1, Math.max(0, protectionMapStatus.progress)) * 100)}%
+                        {typeof protectionMapStatus.elapsedMs === 'number' &&
+                        protectionMapStatus.elapsedMs > 0
+                          ? ` · ${protectionMapStatus.elapsedMs}ms`
+                          : ''}
+                      </span>
+                    </div>
+                    <div className="wt-protmap-bar-track">
+                      <div
+                        className="wt-protmap-bar-fill"
+                        style={{
+                          width: `${Math.round(
+                            Math.min(1, Math.max(0, protectionMapStatus.progress)) * 100
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="wt-protmap-legend">
+                      <div className="wt-protmap-legend-item">
+                        <span className="wt-protmap-swatch green" />
+                        <span>
+                          绿 = 稳定击穿{' '}
+                          <strong className="wt-protmap-ratio">
+                            ({Math.round(protectionMapStatus.greenRatio * 100)}%)
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="wt-protmap-legend-item">
+                        <span className="wt-protmap-swatch yellow" />
+                        <span>
+                          黄 = 概率击穿{' '}
+                          <strong className="wt-protmap-ratio">
+                            ({Math.round(protectionMapStatus.yellowRatio * 100)}%)
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="wt-protmap-legend-item">
+                        <span className="wt-protmap-swatch none" />
+                        <span>无色 = 无法击穿/跳弹</span>
+                      </div>
+                    </div>
+                    <div className="wt-protmap-foot">
+                      <span>
+                        旋转镜头后自动重算
+                        {typeof protectionMapStatus.elapsedMs === 'number' && (
+                          <strong className="wt-protmap-elapsed" data-testid="protmap-elapsed">
+                            {' '}
+                            · 耗时 {protectionMapStatus.elapsedMs}ms
+                          </strong>
+                        )}
+                      </span>
+                      <button
+                        className="wt-protmap-refresh-btn"
+                        onClick={() => sceneRef.current?.refreshProtectionMap()}
+                        title="重新计算当前视角防御分布图"
+                      >
+                        <RefreshCw size={11} /> 重算
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <button
+              className={`wt-btn ${showShellCard ? 'primary' : ''}`}
               onClick={() => {
-                sceneRef.current?.clearShotFX();
-                setLastShot(null);
+                setShowShellCard((prev) => {
+                  const next = !prev;
+                  if (next) setShowAmmoPanel(false);
+                  return next;
+                });
               }}
             >
-              返回外观
+              <Info size={14} /> {showShellCard ? '隐藏弹药参数卡' : '查看弹药参数卡（穿深表/跳弹角）'}
             </button>
-          </div>
+
+            {lastShot && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5 }}>
+                <button
+                  className="wt-btn primary"
+                  onClick={() => sceneRef.current?.replayLastShot()}
+                >
+                  <Play size={13} /> 重播动画
+                </button>
+                <button
+                  className="wt-btn"
+                  onClick={() => {
+                    sceneRef.current?.clearShotFX();
+                    setLastShot(null);
+                  }}
+                >
+                  返回外观
+                </button>
+              </div>
+            )}
+          </>
         )}
 
-        <label className="wt-checkbox-row">
-          <input
-            type="checkbox"
-            checked={hideExternal}
-            onChange={(e) => setHideExternal(e.target.checked)}
-          />
-          <span>隐藏外部裙板与附加件</span>
-        </label>
+        {showHideExternalToggle && (
+          <label className="wt-checkbox-row">
+            <input
+              type="checkbox"
+              checked={hideExternal}
+              onChange={(e) => setHideExternal(e.target.checked)}
+            />
+            <span>隐藏外部裙板与附加件</span>
+          </label>
+        )}
 
-        <label className="wt-checkbox-row">
-          <input
-            type="checkbox"
-            checked={includeCameraPitch}
-            onChange={(e) => setIncludeCameraPitch(e.target.checked)}
-          />
-          <span style={{ opacity: customShotAngle.enabled ? 0.55 : 1 }}>
-            垂直入射角包含镜头角度
-          </span>
-        </label>
+        {isAnalysisMode && (
+          <label className="wt-checkbox-row">
+            <input
+              type="checkbox"
+              checked={includeCameraPitch}
+              onChange={(e) => setIncludeCameraPitch(e.target.checked)}
+            />
+            <span style={{ opacity: customShotAngle.enabled ? 0.55 : 1 }}>
+              垂直入射角包含镜头角度
+            </span>
+          </label>
+        )}
 
         {/* 3. 炮塔与火炮姿态控制卡 */}
         <div
@@ -1188,17 +1376,67 @@ export function App() {
                   <span>°</span>
                 </span>
               </div>
-              <input
-                className="wt-slider"
-                data-testid="turret-yaw-slider"
-                aria-label="炮塔水平方向角滑块"
-                type="range"
-                min={effectiveTurretBounds.yawMin}
-                max={effectiveTurretBounds.yawMax}
-                step={1}
-                value={turretYawDeg}
-                onChange={(e) => handleUpdateTurretYaw(Number(e.target.value))}
-              />
+              <div
+                className="wt-turret-slider-wrap"
+                title={
+                  yawRestrictedZones.length > 0
+                    ? `俯仰受限区间：${yawRestrictedRangeSummary}`
+                    : undefined
+                }
+              >
+                <div className="wt-turret-slider-track" aria-hidden="true">
+                  {yawZeroRatio !== null && (
+                    <span
+                      className="wt-turret-zero-tick"
+                      style={{ left: getTrackMarkerLeft(yawZeroRatio) }}
+                    />
+                  )}
+                  {yawRestrictedZones.map((zone) => {
+                    const inset = getTrackSegmentInset(zone.startRatio, zone.endRatio);
+                    const isCurrentInZone =
+                      turretYawDeg >= zone.startDeg - 0.05 &&
+                      turretYawDeg <= zone.endDeg + 0.05;
+                    return (
+                      <span
+                        key={`${zone.startDeg}_${zone.endDeg}`}
+                        className={`wt-turret-zone-restricted ${isCurrentInZone ? 'active' : ''}`}
+                        data-testid="turret-yaw-restricted-zone"
+                        style={{ left: inset.left, right: inset.right }}
+                      />
+                    );
+                  })}
+                </div>
+                <input
+                  className={`wt-slider wt-turret-range ${
+                    effectiveTurretBounds.isPitchRestricted ? 'in-restricted' : ''
+                  }`}
+                  data-testid="turret-yaw-slider"
+                  aria-label="炮塔水平方向角滑块"
+                  type="range"
+                  min={effectiveTurretBounds.yawMin}
+                  max={effectiveTurretBounds.yawMax}
+                  step={1}
+                  value={turretYawDeg}
+                  onChange={(e) => handleUpdateTurretYaw(Number(e.target.value))}
+                />
+              </div>
+              {yawRestrictedZones.length > 0 && (
+                <div
+                  className="wt-turret-zone-legend"
+                  data-testid="turret-yaw-restricted-legend"
+                  title={yawRestrictedZones
+                    .map(
+                      (z) =>
+                        `${formatCompactDeg(z.startDeg, true)}~${formatCompactDeg(z.endDeg, true)}: ${formatCompactDeg(z.pitchMin)}~${formatCompactDeg(z.pitchMax)}`
+                    )
+                    .join('；')}
+                >
+                  <span className="wt-turret-zone-swatch restricted" aria-hidden="true" />
+                  <span className="wt-turret-zone-legend-text">
+                    俯仰受限区: {yawRestrictedRangeSummary}
+                  </span>
+                </div>
+              )}
               <div className="wt-quick-chip-row cols-4">
                 {[
                   { deg: 0, label: '0°正前' },
@@ -1244,21 +1482,75 @@ export function App() {
                   <span>°</span>
                 </span>
               </div>
-              <input
-                className="wt-slider"
-                data-testid="gun-pitch-slider"
-                aria-label="火炮高低机俯仰角滑块"
-                type="range"
-                min={effectiveTurretBounds.pitchMin}
-                max={effectiveTurretBounds.pitchMax}
-                step={0.01}
-                value={gunPitchDeg}
-                onChange={(e) => handleUpdateGunPitch(Number(e.target.value))}
-              />
+              <div
+                className="wt-turret-slider-wrap"
+                title={
+                  effectiveTurretBounds.isPitchRestricted
+                    ? `当前允许俯仰范围 ${formatCompactDeg(effectiveTurretBounds.pitchMin)} ~ ${formatCompactDeg(effectiveTurretBounds.pitchMax)}（基准 ${formatCompactDeg(effectiveTurretBounds.basePitchMin)} ~ ${formatCompactDeg(effectiveTurretBounds.basePitchMax)}）`
+                    : `俯仰范围 ${formatCompactDeg(effectiveTurretBounds.basePitchMin)} ~ ${formatCompactDeg(effectiveTurretBounds.basePitchMax)}`
+                }
+              >
+                <div className="wt-turret-slider-track wt-pitch-slider-track" aria-hidden="true">
+                  {effectiveTurretBounds.isPitchRestricted && (
+                    <span
+                      className="wt-turret-zone-allowed"
+                      style={getTrackSegmentInset(
+                        pitchTrackGeometry.allowedStartRatio,
+                        pitchTrackGeometry.allowedEndRatio
+                      )}
+                    />
+                  )}
+                  {pitchTrackGeometry.lowerBlockedEndRatio > 0 && (
+                    <span
+                      className="wt-turret-zone-disabled lower"
+                      data-testid="gun-pitch-disabled-zone"
+                      style={getTrackSegmentInset(0, pitchTrackGeometry.lowerBlockedEndRatio)}
+                    />
+                  )}
+                  {pitchTrackGeometry.upperBlockedStartRatio < 1 && (
+                    <span
+                      className="wt-turret-zone-disabled upper"
+                      data-testid="gun-pitch-disabled-zone"
+                      style={getTrackSegmentInset(pitchTrackGeometry.upperBlockedStartRatio, 1)}
+                    />
+                  )}
+                  {pitchTrackGeometry.zeroRatio !== null && (
+                    <span
+                      className="wt-turret-zero-tick"
+                      style={{ left: getTrackMarkerLeft(pitchTrackGeometry.zeroRatio) }}
+                    />
+                  )}
+                </div>
+                <input
+                  className={`wt-slider wt-turret-range ${
+                    effectiveTurretBounds.isPitchRestricted ? 'in-restricted' : ''
+                  }`}
+                  data-testid="gun-pitch-slider"
+                  aria-label="火炮高低机俯仰角滑块"
+                  type="range"
+                  min={effectiveTurretBounds.basePitchMin}
+                  max={effectiveTurretBounds.basePitchMax}
+                  step={0.01}
+                  value={gunPitchDeg}
+                  onChange={(e) => {
+                    const raw = Number(e.target.value);
+                    if (Number.isNaN(raw)) return;
+                    const clamped = clampTurretPose(turretYawDeg, raw, turretLimits);
+                    if (Math.abs(clamped.pitchDeg - raw) > 1e-6) {
+                      e.currentTarget.value = String(clamped.pitchDeg);
+                    }
+                    handleUpdateGunPitch(clamped.pitchDeg);
+                  }}
+                />
+              </div>
               {effectiveTurretBounds.isPitchRestricted && (
                 <div className="wt-turret-limit-hint" data-testid="gun-pitch-limit-hint">
-                  当前偏转角俯仰受限: {effectiveTurretBounds.pitchMin}° ~{' '}
-                  {effectiveTurretBounds.pitchMax}°
+                  <span className="wt-turret-zone-swatch disabled" aria-hidden="true" />
+                  <span>
+                    当前偏转角俯仰受限: {effectiveTurretBounds.pitchMin}° ~{' '}
+                    {effectiveTurretBounds.pitchMax}°（原 {effectiveTurretBounds.basePitchMin}° ~{' '}
+                    {effectiveTurretBounds.basePitchMax}°）
+                  </span>
                 </div>
               )}
               <div className="wt-quick-chip-row cols-3">
@@ -1289,188 +1581,193 @@ export function App() {
           </div>
         </div>
 
-        {/* 4. 爆反击穿消耗控制 */}
-        <div
-          className={`wt-subcard wt-era-card ${consumedEraNodes.length > 0 ? 'active' : ''}`}
-          data-testid="era-control-card"
-        >
-          <div className="wt-era-head">
-            <label className="wt-checkbox-row" style={{ padding: 0 }}>
-              <input
-                type="checkbox"
-                data-testid="keep-consumed-era-toggle"
-                aria-label="爆反击穿消耗保留"
-                checked={keepConsumedEra}
-                onChange={(e) => setKeepConsumedEra(e.target.checked)}
-              />
-              <span style={{ fontWeight: 600 }}>爆反击穿消耗保留</span>
-            </label>
-            <span className="wt-era-count-badge" data-testid="consumed-era-count">
-              已消耗 {consumedEraNodes.length} 块
-            </span>
-          </div>
-          <button
-            type="button"
-            className="wt-btn wt-era-reset-btn"
-            data-testid="reset-damage-state-btn"
-            onClick={handleResetDamageState}
-          >
-            <RotateCcw size={12} /> 重置爆反/损伤
-          </button>
-        </div>
+        {/* 仅防护分析模式显示：爆反击穿消耗保留、指定角度入射与车组成员生命力 */}
+        {isAnalysisMode && (
+          <>
+            {/* 4. 爆反击穿消耗控制 */}
+            <div
+              className={`wt-subcard wt-era-card ${consumedEraNodes.length > 0 ? 'active' : ''}`}
+              data-testid="era-control-card"
+            >
+              <div className="wt-era-head">
+                <label className="wt-checkbox-row" style={{ padding: 0 }}>
+                  <input
+                    type="checkbox"
+                    data-testid="keep-consumed-era-toggle"
+                    aria-label="爆反击穿消耗保留"
+                    checked={keepConsumedEra}
+                    onChange={(e) => setKeepConsumedEra(e.target.checked)}
+                  />
+                  <span style={{ fontWeight: 600 }}>爆反击穿消耗保留</span>
+                </label>
+                <span className="wt-era-count-badge" data-testid="consumed-era-count">
+                  已消耗 {consumedEraNodes.length} 块
+                </span>
+              </div>
+              <button
+                type="button"
+                className="wt-btn wt-era-reset-btn"
+                data-testid="reset-damage-state-btn"
+                onClick={handleResetDamageState}
+              >
+                <RotateCcw size={12} /> 重置爆反/损伤
+              </button>
+            </div>
 
-        {/* 5. 指定角度入射控制块 */}
-        <div className={`wt-subcard ${customShotAngle.enabled ? 'active' : ''}`}>
-          <label className="wt-checkbox-row" style={{ padding: 0 }}>
-            <input
-              type="checkbox"
-              checked={customShotAngle.enabled}
-              onChange={(e) =>
-                setCustomShotAngle((prev) => ({ ...prev, enabled: e.target.checked }))
-              }
-            />
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
-              <Compass size={13} style={{ color: '#e6a82e' }} />
-              指定角度入射
-            </span>
-          </label>
+            {/* 5. 指定角度入射控制块 */}
+            <div className={`wt-subcard ${customShotAngle.enabled ? 'active' : ''}`}>
+              <label className="wt-checkbox-row" style={{ padding: 0 }}>
+                <input
+                  type="checkbox"
+                  checked={customShotAngle.enabled}
+                  onChange={(e) =>
+                    setCustomShotAngle((prev) => ({ ...prev, enabled: e.target.checked }))
+                  }
+                />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+                  <Compass size={13} style={{ color: '#e6a82e' }} />
+                  指定角度入射
+                </span>
+              </label>
 
-          {customShotAngle.enabled && (
-            <div className="wt-angle-body">
-              {/* 水平方位角 */}
-              <div className="wt-angle-field">
-                <div className="wt-angle-label-row">
-                  <span>水平方位角</span>
-                  <span className="wt-angle-input-wrap">
+              {customShotAngle.enabled && (
+                <div className="wt-angle-body">
+                  {/* 水平方位角 */}
+                  <div className="wt-angle-field">
+                    <div className="wt-angle-label-row">
+                      <span>水平方位角</span>
+                      <span className="wt-angle-input-wrap">
+                        <input
+                          className="wt-num-input"
+                          type="number"
+                          min={-180}
+                          max={180}
+                          value={customShotAngle.azimuthDeg}
+                          onChange={(e) => handleUpdateAzimuth(Number(e.target.value))}
+                        />
+                        <span>°</span>
+                      </span>
+                    </div>
                     <input
-                      className="wt-num-input"
-                      type="number"
+                      className="wt-slider"
+                      type="range"
                       min={-180}
                       max={180}
+                      step={1}
                       value={customShotAngle.azimuthDeg}
                       onChange={(e) => handleUpdateAzimuth(Number(e.target.value))}
                     />
-                    <span>°</span>
-                  </span>
-                </div>
-                <input
-                  className="wt-slider"
-                  type="range"
-                  min={-180}
-                  max={180}
-                  step={1}
-                  value={customShotAngle.azimuthDeg}
-                  onChange={(e) => handleUpdateAzimuth(Number(e.target.value))}
-                />
-                <div className="wt-quick-chip-row cols-4">
-                  {[
-                    { deg: 0, label: '0°正前' },
-                    { deg: 30, label: '30°摆角' },
-                    { deg: 90, label: '90°正侧' },
-                    { deg: 180, label: '180°正后' },
-                  ].map((btn) => (
-                    <button
-                      key={btn.deg}
-                      className={`wt-chip-btn ${
-                        customShotAngle.azimuthDeg === btn.deg ? 'active' : ''
-                      }`}
-                      onClick={() => handleUpdateAzimuth(btn.deg)}
-                    >
-                      {btn.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                    <div className="wt-quick-chip-row cols-4">
+                      {[
+                        { deg: 0, label: '0°正前' },
+                        { deg: 30, label: '30°摆角' },
+                        { deg: 90, label: '90°正侧' },
+                        { deg: 180, label: '180°正后' },
+                      ].map((btn) => (
+                        <button
+                          key={btn.deg}
+                          className={`wt-chip-btn ${
+                            customShotAngle.azimuthDeg === btn.deg ? 'active' : ''
+                          }`}
+                          onClick={() => handleUpdateAzimuth(btn.deg)}
+                        >
+                          {btn.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-              {/* 垂直俯仰角 */}
-              <div className="wt-angle-field">
-                <div className="wt-angle-label-row">
-                  <span>垂直俯仰角</span>
-                  <span className="wt-angle-input-wrap">
+                  {/* 垂直俯仰角 */}
+                  <div className="wt-angle-field">
+                    <div className="wt-angle-label-row">
+                      <span>垂直俯仰角</span>
+                      <span className="wt-angle-input-wrap">
+                        <input
+                          className="wt-num-input"
+                          type="number"
+                          min={-45}
+                          max={85}
+                          value={customShotAngle.elevationDeg}
+                          onChange={(e) => handleUpdateElevation(Number(e.target.value))}
+                        />
+                        <span>°</span>
+                      </span>
+                    </div>
                     <input
-                      className="wt-num-input"
-                      type="number"
+                      className="wt-slider"
+                      type="range"
                       min={-45}
                       max={85}
+                      step={1}
                       value={customShotAngle.elevationDeg}
                       onChange={(e) => handleUpdateElevation(Number(e.target.value))}
                     />
-                    <span>°</span>
-                  </span>
+                    <div className="wt-quick-chip-row cols-3">
+                      {[
+                        { deg: 0, label: '0°平射' },
+                        { deg: 20, label: '+20°俯射' },
+                        { deg: -15, label: '-15°仰射' },
+                      ].map((btn) => (
+                        <button
+                          key={btn.deg}
+                          className={`wt-chip-btn ${
+                            customShotAngle.elevationDeg === btn.deg ? 'active' : ''
+                          }`}
+                          onClick={() => handleUpdateElevation(btn.deg)}
+                        >
+                          {btn.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
+              )}
+            </div>
+
+            {/* 6. 车组成员生命力 (Vitality) 升级配置 */}
+            <div className="wt-subcard wt-vitality-card" data-testid="crew-vitality-card">
+              <div className="wt-vitality-head">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+                  <Heart size={13} style={{ color: '#f87171' }} />
+                  车组成员生命力
+                </span>
+                <span className={`wt-hp-badge ${crewMaxHp > 40 ? 'boosted' : ''}`}>
+                  HP: {crewMaxHp} / 40 ({Math.round((crewMaxHp / 40) * 100)}%)
+                </span>
+              </div>
+
+              <div className="wt-vitality-slider-row">
+                <span className="wt-mini-label">等级</span>
                 <input
                   className="wt-slider"
                   type="range"
-                  min={-45}
-                  max={85}
-                  step={1}
-                  value={customShotAngle.elevationDeg}
-                  onChange={(e) => handleUpdateElevation(Number(e.target.value))}
+                  min={0}
+                  max={5}
+                  step={0.5}
+                  value={crewVitality.level}
+                  onChange={(e) =>
+                    setCrewVitality((prev) => ({ ...prev, level: Number(e.target.value) }))
+                  }
                 />
-                <div className="wt-quick-chip-row cols-3">
-                  {[
-                    { deg: 0, label: '0°平射' },
-                    { deg: 20, label: '+20°俯射' },
-                    { deg: -15, label: '-15°仰射' },
-                  ].map((btn) => (
-                    <button
-                      key={btn.deg}
-                      className={`wt-chip-btn ${
-                        customShotAngle.elevationDeg === btn.deg ? 'active' : ''
-                      }`}
-                      onClick={() => handleUpdateElevation(btn.deg)}
-                    >
-                      {btn.label}
-                    </button>
-                  ))}
-                </div>
+                <span className="wt-vitality-lvl">{crewVitality.level.toFixed(1)} / 5.0</span>
+              </div>
+
+              <div className="wt-qual-seg">
+                {QUALIFICATION_OPTIONS.map((q) => (
+                  <button
+                    key={q.value}
+                    className={`wt-qual-btn ${crewVitality.qualification === q.value ? 'active' : ''}`}
+                    onClick={() =>
+                      setCrewVitality((prev) => ({ ...prev, qualification: q.value }))
+                    }
+                  >
+                    {q.label}
+                  </button>
+                ))}
               </div>
             </div>
-          )}
-        </div>
-
-        {/* 4. 车组成员生命力 (Vitality) 升级配置 */}
-        <div className="wt-subcard wt-vitality-card">
-          <div className="wt-vitality-head">
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
-              <Heart size={13} style={{ color: '#f87171' }} />
-              车组成员生命力
-            </span>
-            <span className={`wt-hp-badge ${crewMaxHp > 40 ? 'boosted' : ''}`}>
-              HP: {crewMaxHp} / 40 ({Math.round((crewMaxHp / 40) * 100)}%)
-            </span>
-          </div>
-
-          <div className="wt-vitality-slider-row">
-            <span className="wt-mini-label">等级</span>
-            <input
-              className="wt-slider"
-              type="range"
-              min={0}
-              max={5}
-              step={0.5}
-              value={crewVitality.level}
-              onChange={(e) =>
-                setCrewVitality((prev) => ({ ...prev, level: Number(e.target.value) }))
-              }
-            />
-            <span className="wt-vitality-lvl">{crewVitality.level.toFixed(1)} / 5.0</span>
-          </div>
-
-          <div className="wt-qual-seg">
-            {QUALIFICATION_OPTIONS.map((q) => (
-              <button
-                key={q.value}
-                className={`wt-qual-btn ${crewVitality.qualification === q.value ? 'active' : ''}`}
-                onClick={() =>
-                  setCrewVitality((prev) => ({ ...prev, qualification: q.value }))
-                }
-              >
-                {q.label}
-              </button>
-            ))}
-          </div>
-        </div>
+          </>
+        )}
 
         {/* Camera Presets (含车底快捷视角) */}
         <div className="wt-section-label">快捷视角</div>
@@ -1749,9 +2046,9 @@ export function App() {
         </div>
       )}
 
-      {/* Floating War Thunder Protection Readout Box */}
-      {hoverInfo && (
-        <div className="wt-hover-box" style={hoverBoxStyle}>
+      {/* Floating War Thunder Protection Readout Box (仅防护分析模式) */}
+      {isAnalysisMode && hoverInfo && (
+        <div className="wt-hover-box" data-testid="wt-analysis-hover-box" style={hoverBoxStyle}>
           <div className={`wt-hover-title ${hoverInfo.prediction}`}>
             {hoverInfo.predictionText}
           </div>
@@ -1796,8 +2093,81 @@ export function App() {
         </div>
       )}
 
-      {/* Compact Post-Shot Hit-Cam Details (Top-Right, only after firing!) */}
-      {lastShot && (
+      {/* Floating War Thunder Armor / X-Ray Module Inspection Card (外模 / 装甲透视 / X-Ray 模式) */}
+      {!isAnalysisMode && inspectHover && (
+        <div className="wt-hover-box wt-inspect-box" data-testid="wt-inspect-hover-box" style={inspectBoxStyle}>
+          <div className="wt-inspect-head">
+            <div className="wt-inspect-title">{formatNodeDisplayLabel(inspectHover.node)}</div>
+            <span className="wt-inspect-cat-badge">{inspectHover.categoryLabelZh}</span>
+          </div>
+
+          <div className="wt-hover-line">
+            材质: <strong>{inspectHover.node.armorClassZh}</strong>
+            {inspectHover.mode !== 'xray' && (
+              <span style={{ color: '#94a3b8' }}>
+                {' '}
+                (系数 {(inspectHover.node.genericArmorQuality || inspectHover.node.armorQuality || 1).toFixed(2)})
+              </span>
+            )}
+          </div>
+
+          {inspectHover.mode === 'xray' ? (
+            <>
+              <div className="wt-hover-line">
+                {inspectHover.node.category === 'crew' ? '乘员生命值: ' : '模块耐久: '}
+                <strong>{inspectHover.displayHp} HP</strong>
+              </div>
+              {inspectHover.node.category !== 'crew' && inspectHover.node.thicknessMm > 0 && (
+                <div className="wt-hover-line">
+                  标称厚度: <strong>{inspectHover.node.thicknessMm} 毫米</strong>
+                  {inspectHover.node.armorThroughMm > 0 &&
+                  inspectHover.node.armorThroughMm !== inspectHover.node.thicknessMm ? (
+                    <span style={{ color: '#94a3b8' }}>
+                      {' '}
+                      (穿行阻力 {inspectHover.node.armorThroughMm} 毫米)
+                    </span>
+                  ) : null}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="wt-hover-line">
+                {inspectHover.isVolumetric && inspectHover.chordMm > 0 ? (
+                  <>
+                    体积穿行厚度: <strong>{inspectHover.chordMm} 毫米</strong>
+                    <span style={{ color: '#94a3b8' }}> (标称 {inspectHover.node.thicknessMm} 毫米)</span>
+                  </>
+                ) : (
+                  <>
+                    标称厚度: <strong>{inspectHover.node.thicknessMm} 毫米</strong>
+                  </>
+                )}
+              </div>
+              <div className="wt-hover-line">视线入射角: {inspectHover.impactAngleDeg}°</div>
+              <div className="wt-hover-line">
+                等效均质钢厚度: <strong>{inspectHover.effectiveRhaMm} 毫米</strong>
+                {!inspectHover.isVolumetric && inspectHover.losThicknessMm !== inspectHover.node.thicknessMm && (
+                  <span style={{ color: '#94a3b8' }}> (几何穿深 {inspectHover.losThicknessMm} 毫米)</span>
+                )}
+              </div>
+            </>
+          )}
+
+          {inspectHover.details.length > 0 && (
+            <div className="wt-inspect-details">
+              {inspectHover.details.map((line, i) => (
+                <div key={i} className="wt-inspect-detail-line">
+                  · {line}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Compact Post-Shot Hit-Cam Details (Top-Right, only after firing in analysis mode!) */}
+      {isAnalysisMode && lastShot && (
         <div className="wt-hitcam-box">
           <div className="wt-panel-header" style={{ fontSize: 13.5, paddingBottom: 7, marginBottom: 8 }}>
             <span>命中详情 (Hit-Cam)</span>
@@ -1933,91 +2303,136 @@ export function App() {
             </div>
           )}
 
-          {(lastShot.fireRisks.length > 0 ||
-            lastShot.fireProbability > 0 ||
-            lastShot.fuelExplosionProbability > 0) && (
-            <div className="wt-fire-analysis-card" data-testid="fire-fuel-analysis">
-              <div className="wt-fire-analysis-head">
-                <Flame size={13} style={{ color: '#fb923c' }} />
-                <span>起火与燃油爆炸分析</span>
-              </div>
+          {(() => {
+            const visibleFireRisks = lastShot.fireRisks.filter((fr) => {
+              const firePct = Math.round(fr.fireProb * 100);
+              const explPct = Math.round(fr.fuelExplProb * 100);
+              return (
+                firePct > 0 ||
+                explPct > 0 ||
+                fr.triggeredFire ||
+                fr.triggeredFuelExpl ||
+                Boolean(fr.blockedByArmor)
+              );
+            });
+            const totalFirePct = Math.round(lastShot.fireProbability * 100);
+            const totalFuelExplPct = Math.round(lastShot.fuelExplosionProbability * 100);
+            const shouldShowFireCard =
+              visibleFireRisks.length > 0 ||
+              totalFirePct > 0 ||
+              totalFuelExplPct > 0 ||
+              lastShot.fireTriggered ||
+              lastShot.fuelExplosionTriggered ||
+              Boolean(lastShot.fuelExplosionBlockedByArmor);
+            if (!shouldShowFireCard) return null;
 
-              <div className="wt-fire-summary-row">
-                <div className="wt-fire-metric">
-                  <span>
-                    起火概率:{' '}
-                    <strong data-testid="fire-probability-val">
-                      {Math.round(lastShot.fireProbability * 100)}%
-                    </strong>
-                  </span>
-                  <span
-                    className={`wt-fire-status-badge ${
-                      lastShot.fireTriggered ? 'triggered' : 'safe'
-                    }`}
-                  >
-                    {lastShot.fireTriggered ? '已起火' : '未起火'}
-                  </span>
+            return (
+              <div className="wt-fire-analysis-card" data-testid="fire-fuel-analysis">
+                <div className="wt-fire-analysis-head">
+                  <Flame size={13} style={{ color: '#fb923c' }} />
+                  <span>起火与燃油爆炸分析</span>
                 </div>
-                <div className="wt-fire-metric">
-                  <span>
-                    燃油爆炸概率:{' '}
-                    <strong data-testid="fuel-explosion-probability-val">
-                      {Math.round(lastShot.fuelExplosionProbability * 100)}%
-                    </strong>
-                  </span>
-                  <span
-                    className={`wt-fire-status-badge ${
-                      lastShot.fuelExplosionTriggered ? 'expl' : 'safe'
-                    }`}
-                  >
-                    {lastShot.fuelExplosionTriggered ? '燃油爆炸' : '未引爆'}
-                  </span>
-                </div>
-              </div>
 
-              {lastShot.fireRisks.length > 0 && (
-                <div className="wt-fire-risk-list">
-                  {lastShot.fireRisks.map((fr) => {
-                    const spaceTag =
-                      fr.category === 'fuel'
-                        ? fr.fuelInHullInterior === false
-                          ? '车体外置油箱'
-                          : '车体内部油箱'
-                        : '动力起火';
-                    const tagText = fr.fireParamsPreset
-                      ? `${spaceTag} · ${fr.fireParamsPreset}`
-                      : spaceTag;
-                    return (
-                      <div className="wt-fire-risk-item" key={fr.nodeName}>
-                        <div className="wt-fire-risk-left">
-                          <div style={{ fontWeight: 600 }}>
-                            {formatNodeDisplayLabel({ name: fr.nodeName, labelZh: fr.labelZh })}
+                <div className="wt-fire-summary-row">
+                  <div className="wt-fire-metric">
+                    <span>
+                      起火概率:{' '}
+                      <strong data-testid="fire-probability-val">
+                        {totalFirePct}%
+                      </strong>
+                    </span>
+                    <span
+                      className={`wt-fire-status-badge ${
+                        lastShot.fireTriggered ? 'triggered' : 'safe'
+                      }`}
+                    >
+                      {lastShot.fireTriggered ? '已起火' : '未起火'}
+                    </span>
+                  </div>
+                  <div className="wt-fire-metric">
+                    <span>
+                      燃油爆炸概率:{' '}
+                      <strong data-testid="fuel-explosion-probability-val">
+                        {totalFuelExplPct}%
+                      </strong>
+                    </span>
+                    <span
+                      className={`wt-fire-status-badge ${
+                        lastShot.fuelExplosionTriggered
+                          ? 'expl'
+                          : lastShot.fuelExplosionBlockedByArmor
+                            ? 'blocked'
+                            : 'safe'
+                      }`}
+                    >
+                      {lastShot.fuelExplosionTriggered
+                        ? '燃油爆炸'
+                        : lastShot.fuelExplosionBlockedByArmor
+                          ? '隔板阻挡'
+                          : '未引爆'}
+                    </span>
+                  </div>
+                </div>
+
+                {visibleFireRisks.length > 0 && (
+                  <div className="wt-fire-risk-list">
+                    {visibleFireRisks.map((fr) => {
+                      const firePct = Math.round(fr.fireProb * 100);
+                      const explPct = Math.round(fr.fuelExplProb * 100);
+                      const showFirePct = firePct > 0 || fr.triggeredFire;
+                      const showExplPct =
+                        explPct > 0 || fr.triggeredFuelExpl || Boolean(fr.blockedByArmor);
+                      const spaceTag =
+                        fr.category === 'fuel'
+                          ? fr.fuelInHullInterior === false
+                            ? '车体外置油箱'
+                            : '车体内部油箱'
+                          : '动力起火';
+                      const tagText = fr.fireParamsPreset
+                        ? `${spaceTag} · ${fr.fireParamsPreset}`
+                        : spaceTag;
+                      return (
+                        <div className="wt-fire-risk-item" key={fr.nodeName}>
+                          <div className="wt-fire-risk-left">
+                            <div style={{ fontWeight: 600 }}>
+                              {formatNodeDisplayLabel({ name: fr.nodeName, labelZh: fr.labelZh })}
+                            </div>
+                            <span className="wt-fire-risk-tag">{tagText}</span>
                           </div>
-                          <span className="wt-fire-risk-tag">{tagText}</span>
+                          <div className="wt-fire-risk-right">
+                            {showFirePct && (
+                              <span
+                                className={`wt-fire-risk-pct ${fr.triggeredFire ? 'hot' : ''}`}
+                              >
+                                起火 {firePct}%
+                              </span>
+                            )}
+                            {showExplPct && (
+                              <span
+                                className={`wt-fire-risk-pct ${
+                                  fr.triggeredFuelExpl
+                                    ? 'expl'
+                                    : fr.blockedByArmor
+                                      ? 'blocked'
+                                      : ''
+                                }`}
+                              >
+                                {fr.blockedByArmor
+                                  ? explPct > 0
+                                    ? `油爆 ${explPct}% (隔板阻挡)`
+                                    : '油爆被隔板阻挡'
+                                  : `油爆 ${explPct}%`}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <div className="wt-fire-risk-right">
-                          <span
-                            className={`wt-fire-risk-pct ${fr.triggeredFire ? 'hot' : ''}`}
-                          >
-                            起火 {Math.round(fr.fireProb * 100)}%
-                          </span>
-                          {(fr.category === 'fuel' || fr.fuelExplProb > 0) && (
-                            <span
-                              className={`wt-fire-risk-pct ${
-                                fr.triggeredFuelExpl ? 'expl' : ''
-                              }`}
-                            >
-                              油爆 {Math.round(fr.fuelExplProb * 100)}%
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {lastShot.overpressureBreachNode && (
             <div
@@ -2127,7 +2542,13 @@ export function App() {
             <span>|</span>
           </>
         )}
-        <span style={{ color: '#22f03a', fontWeight: 600 }}>左键单击：发射炮弹</span>
+        {isAnalysisMode ? (
+          <span style={{ color: '#22f03a', fontWeight: 600 }}>左键单击：发射炮弹</span>
+        ) : (
+          <span style={{ color: '#7dd3fc', fontWeight: 600 }}>
+            鼠标悬停：查看装甲 / 内构详情（仅防护分析模式可射击）
+          </span>
+        )}
         <span>右键拖拽：转动视角（可自由旋转至车底仰视）</span>
         <span>滚轮：缩放</span>
         <span>按住滚轮：平移视角</span>

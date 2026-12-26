@@ -125,7 +125,7 @@ export function computeEmptyAmmoNodes(
  * from thin RHA bulkhead plates that happen to carry the `composite` category
  * (e.g., M1A2's 9mm `composite_armor_hull_02_dm` RHA bulkhead behind exterior fuel tanks).
  */
-function isVolumetricComposite(node: DmNodeMeta): boolean {
+export function isVolumetricComposite(node: DmNodeMeta): boolean {
   if (node.category !== 'composite') return false;
   if (node.thicknessMm <= 25 && !node.variableThickness) return false;
   const ac = (node.armorClass || '').toLowerCase();
@@ -626,12 +626,10 @@ export function computeEffectiveArmorMm(
       };
     }
 
-    // 3. Single-stage CE (HEAT / HESH)
+    // 3. Single-stage CE (HEAT / HESH) — strictly follow WT .blk formula:
+    //    thicknessMm * slopeEffect * cumulativeArmorQuality, capped by cumulativeEffectiveThicknessMax
     if (isChemical) {
-      let effMm = Math.max(
-        node.thicknessMm * slopeMult * quality,
-        node.cumulativeProtectionEquivalent ?? 0,
-      );
+      let effMm = node.thicknessMm * slopeMult * quality;
       if (effCapMm && effCapMm > 0) {
         effMm = Math.min(effMm, effCapMm);
       }
@@ -659,13 +657,12 @@ export function computeEffectiveArmorMm(
       };
     }
 
-    // 5. Kinetic (APFSDS / APHE / APCR / Kinetic)
+    // 5. Kinetic (APFSDS / APHE / APCR / Kinetic) — strictly follow WT .blk formula:
+    //    thicknessMm * slopeEffect * genericArmorQuality, capped ONLY by genericEffectiveThicknessMax
+    //    (kineticProtectionEquivalent in tankmodels/*.blk is a static tooltip reference with 0 refs in damage_model/)
     let effMm = node.thicknessMm * slopeMult * quality;
     if (effCapMm && effCapMm > 0) {
       effMm = Math.min(effMm, effCapMm);
-    }
-    if (node.kineticProtectionEquivalent && node.kineticProtectionEquivalent > 0) {
-      effMm = Math.min(effMm, node.kineticProtectionEquivalent);
     }
     return {
       losMm: Math.round(rawLos),
@@ -978,8 +975,9 @@ export function evaluateHoverPoint(
   let predictionText = '无法击穿';
 
   if (shotPreview.outcome === 'destroyed_overpressure') {
-    prediction = 'overpressure';
-    predictionText = '超压击毁';
+    // 与《战争雷霆》游戏内防护分析悬停卡片保持一致：可击穿并触发超压时顶部统一显示绿色“能够击穿”
+    prediction = 'penetrate';
+    predictionText = '能够击穿';
   } else if (shotPreview.outcome === 'ricochet' || shotPreview.ricochetProb >= 0.98) {
     prediction = 'ricochet';
     predictionText = '跳弹';
@@ -1583,7 +1581,7 @@ export function simulateShot(
     rec.hitTimeSec = Math.min(rec.hitTimeSec, hitTimeSec);
     const prevHp = rec.hp;
     rec.hp = Math.max(0, rec.hp - finalDmg);
-    if (cause === 'overpressure' || cause === 'aphe_burst') {
+    if (cause === 'overpressure' || cause === 'aphe_burst' || cause === 'fuel_explosion') {
       rec.cause = cause;
     } else if (cause === 'direct' && rec.cause === 'spall') {
       rec.cause = 'direct';
@@ -1747,6 +1745,7 @@ export function simulateShot(
 
   let spallLinerAbsorbedCount = 0;
   const spallLinerHitSet = new Set<string>();
+  const touchedArmorSet = new Set<string>();
   const eraImpacts: EraImpactReport[] = [];
 
   // Track breached blowout-panel / ammo-compartment firewalls (e.g. M1A2 firewall_armor_01..03_dm)
@@ -1777,6 +1776,7 @@ export function simulateShot(
     speedScale: number,
     shatterFireMult = 1.0,
     shatterExplMult = 1.0,
+    deadPartsBeforeBurst?: ReadonlySet<string>,
   ): { endPt: THREE.Vector3; hitClosedPart: boolean } => {
     const shHits = traceSolidIntervals(origin, sDir, shatterEntries, maxDist, true);
     let endPt = origin.clone().addScaledVector(sDir, Math.min(2.6, maxDist * 0.72));
@@ -1794,6 +1794,7 @@ export function simulateShot(
 
       if (isSpallLinerNode(iv.meta)) {
         spallLinerHitSet.add(iv.meta.name);
+        touchedArmorSet.add(iv.meta.name);
         const linerPenCost = Math.min(
           6.0,
           Math.max(2.5, (iv.meta.thicknessMm || 20) * (iv.meta.secondaryShatterArmorQuality ?? 0.3)),
@@ -1817,7 +1818,15 @@ export function simulateShot(
         continue;
       }
 
-      if (isArmorPlate(iv.meta) || iv.meta.category === 'gun') {
+      if (isArmorPlate(iv.meta) || iv.meta.category === 'gun' || iv.meta.isEra === true) {
+        const nl = iv.meta.name.toLowerCase();
+        if (
+          iv.meta.isEra === true ||
+          (isArmorPlate(iv.meta) &&
+            (nl.startsWith('firewall_armor') || nl.startsWith('armoured_partition')))
+        ) {
+          touchedArmorSet.add(iv.meta.name);
+        }
         if (iv.meta.category === 'gun') {
           const gunFragDmg = fragDmg * (iv.meta.shatterDamageMult ?? 1.0);
           const dealt = applyModuleDamage(
@@ -1851,28 +1860,24 @@ export function simulateShot(
         // Internal module (crew, driver_controls, fuel_tank, engine, transmission, ammo, etc.)
         const shatterMult = iv.meta.shatterDamageMult ?? 1.0;
         const existingRec = hpState.get(iv.meta.name);
-        const wasAlreadyDead = existingRec !== undefined && existingRec.hp <= 0.1;
+        const isAlreadyDestroyedNow = existingRec !== undefined && existingRec.hp <= 0.1;
+        // All fragments in a single spall wave / APHE burst arrive simultaneously:
+        // a module that was intact when the burst started still physically absorbs this burst's shatters
+        // regardless of section iteration order; once destroyed BEFORE a later burst, stopChanceOnDeadPart applies!
+        const wasDeadBeforeBurst = deadPartsBeforeBurst
+          ? deadPartsBeforeBurst.has(iv.meta.name)
+          : isAlreadyDestroyedNow;
 
-        if (wasAlreadyDead) {
-          // Completely destroyed internal part no longer absorbs fragments: pass straight through (penCost = 0, no dmg decay)
-          if (cause === 'aphe_burst' && isClosedCompartmentPart(iv.meta) && fragDmg * shatterMult >= 1.0) {
-            hitClosedPart = true;
-          }
-          lastExitDist = Math.max(lastExitDist, iv.exitDist);
-          continue;
-        }
-
-        const dmgToApply = fragDmg * shatterMult;
-        const dealt = applyModuleDamage(iv.meta, dmgToApply, cause, tHit);
-        recordFlammableHit(iv.meta, dmgToApply, cause, tHit, shatterFireMult, shatterExplMult);
-        if (dealt >= 1.0 && isClosedCompartmentPart(iv.meta)) {
-          hitClosedPart = true;
-        }
-
-        // True War Thunder effective shatter resistance: armorThrough * material quality, clamped by secondaryShatterEffectiveThicknessMax
-        // e.g. driver_controls = 15 * 0.45 = 6.75mm, fuel_tank = 12 * 0.45 = 5.4mm, steel_tankman = min(3.5 * 2.15, 1.0) = 1.0mm
-        const q = iv.meta.secondaryShatterArmorQuality ?? iv.meta.armorQuality ?? 0.45;
-        let penCost = Math.max(0.5, (iv.meta.armorThroughMm || 3.0) * q);
+        // Official War Thunder secondary shatter resistance for internal modules:
+        // 1) Outer shell cost: thicknessMm * shellQ * angleMult (clamped to [1, maxShatterEffMult])
+        // 2) Interior pass-through RHA equivalent: armorThroughMm directly (already RHA mm, NOT multiplied by quality!)
+        // 3) Clamped by secondaryShatterEffectiveThicknessMax when specified (e.g. steel_tankman = 1.0mm)
+        const cosInc = clamp(Math.abs(iv.entryNormal.dot(sDir)), 0.25, 1.0);
+        const angleMult = clamp(1.0 / cosInc, 1.0, maxShatterEffMult);
+        const shellQ = iv.meta.secondaryShatterArmorQuality ?? iv.meta.armorQuality ?? 0.45;
+        const shellCost = (iv.meta.thicknessMm || 0) * shellQ * angleMult;
+        const throughCost = iv.meta.armorThroughMm ?? 3.0;
+        let penCost = Math.max(0.5, shellCost + throughCost);
         if (
           iv.meta.secondaryShatterEffectiveThicknessMax != null &&
           iv.meta.secondaryShatterEffectiveThicknessMax > 0
@@ -1880,15 +1885,57 @@ export function simulateShot(
           penCost = Math.min(penCost, iv.meta.secondaryShatterEffectiveThicknessMax);
         }
 
+        if (isAlreadyDestroyedNow) {
+          if (cause === 'aphe_burst' && isClosedCompartmentPart(iv.meta) && fragDmg * shatterMult >= 1.0) {
+            hitClosedPart = true;
+          }
+        } else {
+          const dmgToApply = fragDmg * shatterMult;
+          const dealt = applyModuleDamage(iv.meta, dmgToApply, cause, tHit);
+          recordFlammableHit(iv.meta, dmgToApply, cause, tHit, shatterFireMult, shatterExplMult);
+          if (dealt >= 1.0 && isClosedCompartmentPart(iv.meta)) {
+            hitClosedPart = true;
+          }
+        }
+
+        if (wasDeadBeforeBurst) {
+          const stopChance = iv.meta.stopChanceOnDeadPart ?? 1.0;
+          let deadPartBlocks = false;
+          if (stopChance >= 1.0) {
+            deadPartBlocks = true;
+          } else if (stopChance > 0) {
+            const seed =
+              Math.sin(
+                sDir.x * 12.9898 +
+                  sDir.y * 78.233 +
+                  sDir.z * 37.719 +
+                  iv.entryPoint.x * 19.13 +
+                  iv.entryPoint.y * 43.7 +
+                  iv.entryPoint.z * 61.3 +
+                  iv.meta.name.length * 7.13,
+              ) * 43758.5453;
+            const rand01 = seed - Math.floor(seed);
+            deadPartBlocks = rand01 < stopChance;
+          }
+
+          if (!deadPartBlocks) {
+            // Part already destroyed before this burst with stopChanceOnDeadPart = 0 (e.g. fuel_tank) lets fragments pass freely
+            lastExitDist = Math.max(lastExitDist, iv.exitDist);
+            continue;
+          }
+        }
+
+        const penBeforeModule = fragPenMm;
         fragPenMm -= penCost;
 
-        // Strictly apply official restrainDamage only (0.0 for driver_controls & crew; 0.5..0.7 for engine/transmission/breech)
+        // Strictly apply official restrainDamage only (0.0 for driver_controls, fuel_tank & crew; 0.5..0.7 for engine/transmission/breech)
         if (iv.meta.restrainDamage > 0) {
           fragDmg *= Math.max(0.15, 1.0 - clamp(iv.meta.restrainDamage, 0, 0.85));
         }
 
         if (fragPenMm <= 0 || fragDmg < 1.5) {
-          endPt = iv.entryPoint.clone().lerp(iv.exitPoint, 0.5);
+          const embedFrac = clamp(penBeforeModule / Math.max(0.5, penCost), 0.15, 0.85);
+          endPt = iv.entryPoint.clone().lerp(iv.exitPoint, embedFrac);
           stopped = true;
           break;
         }
@@ -2131,6 +2178,11 @@ export function simulateShot(
     const totalTheoretical = sections.reduce((acc, s) => acc + s.rawCount, 0);
     const budgetScale = totalTheoretical > waveBudget ? waveBudget / Math.max(1, totalTheoretical) : 1.0;
 
+    const deadPartsBeforeWave = new Set<string>();
+    for (const [partName, rec] of hpState.entries()) {
+      if (rec.hp <= 0.1) deadPartsBeforeWave.add(partName);
+    }
+
     const GOLDEN_ANGLE = 2.399963229728653;
     let secIdx = 0;
     for (const sec of sections) {
@@ -2179,6 +2231,7 @@ export function simulateShot(
           fragSpeedScale,
           sec.fireMult,
           sec.explMult,
+          deadPartsBeforeWave,
         );
 
         const rayLen = origin.distanceTo(endPt);
@@ -2208,6 +2261,7 @@ export function simulateShot(
       { consumedEraNodes: options?.consumedEraNodes },
     );
     if (firstHit.meta.isEra) {
+      touchedArmorSet.add(firstHit.meta.name);
       eraImpacts.push({
         nodeName: firstHit.meta.name,
         labelZh: firstHit.meta.labelZh,
@@ -2380,6 +2434,25 @@ export function simulateShot(
       (shell.penKind === 'kinetic' && shell.explosiveMassKg > 0 && (shell.fuseDelayDistM || 0) > 0);
     const fuseDist = Math.max(0.45, Math.min(1.45, shell.fuseDelayDistM || 1.15));
 
+    const hasFullVehicleInterior = entries.some(
+      (e) =>
+        e.meta.category === 'crew' ||
+        e.meta.category === 'engine' ||
+        e.meta.category === 'ammo',
+    );
+    const isInternalOrMainStructure = (meta: DmNodeMeta): boolean => {
+      if (meta.category === 'helper') return false;
+      const nl = meta.name.toLowerCase();
+      if (nl.startsWith('ex_decor_') || nl.startsWith('track_') || nl.startsWith('wheel_')) {
+        return false;
+      }
+      // Internal vehicle modules (crew / ammo / fuel / engine / module / gun)
+      if (!isArmorPlate(meta)) return true;
+      // Exterior add-ons & ERA bolted to outer faces are not interior structure
+      if (meta.category === 'external' || meta.isEra === true) return false;
+      return true;
+    };
+
     let enteredInterior = false;
     let lastSpallExitPoint: THREE.Vector3 | null = null;
     let tandemPrechargeUsed = false;
@@ -2425,12 +2498,13 @@ export function simulateShot(
       );
 
       const isPlate = isArmorPlate(iv.meta);
-      const isArmorLike = isPlate || iv.meta.category === 'gun';
+      const isArmorLike = isPlate || iv.meta.category === 'gun' || isEra;
 
       // Forced Ricochet check on exterior armor before main penetration
       if (isArmorLike && iv.meta.thicknessMm >= 5 && !penetratedMainArmor && ricoProb >= 0.5) {
         didRicochet = true;
         if (isEra) {
+          touchedArmorSet.add(iv.meta.name);
           eraImpacts.push({
             nodeName: iv.meta.name,
             labelZh: iv.meta.labelZh,
@@ -2470,6 +2544,7 @@ export function simulateShot(
 
       if (isArmorLike) {
         if (isEra) {
+          touchedArmorSet.add(iv.meta.name);
           eraImpacts.push({
             nodeName: iv.meta.name,
             labelZh: iv.meta.labelZh,
@@ -2613,14 +2688,28 @@ export function simulateShot(
           fuseArmTime = curTime;
         }
 
-        // Multi-layer Secondary Shatters: trigger an independent spall wave at EVERY qualifying plate exit!
-        // e.g. M1A2 lower hull backplate (38mm) -> Wave 0, then 9mm bulkhead `composite_armor_hull_02_dm` behind fuel tank -> Wave 1!
+        // Multi-layer Secondary Shatters: trigger an independent spall wave at EVERY qualifying plate exit,
+        // EXCEPT when exiting the vehicle's final rear/side armor wall into outside air!
+        let hasSubsequentMainStructure = false;
+        for (let j = i + 1; j < intervals.length; j++) {
+          if (isInternalOrMainStructure(intervals[j].meta)) {
+            hasSubsequentMainStructure = true;
+            break;
+          }
+        }
+        const isExitPlateToExterior =
+          !hasSubsequentMainStructure &&
+          (enteredInterior ||
+            layersHit.length >= 2 ||
+            (hasFullVehicleInterior && (!dmData.isOpenTop || iv.meta.category === 'external')));
+
         const plateMaxThick = Math.max(iv.meta.thicknessMm, eff.effectiveMm);
         const farEnoughFromPrevSpall =
           !lastSpallExitPoint || iv.exitPoint.distanceTo(lastSpallExitPoint) > shatterProbeDist;
         const canEmitWave =
           isPlate &&
           !isSpallLinerNode(iv.meta) &&
+          !isExitPlateToExterior &&
           iv.meta.createSecondaryShatters === true &&
           plateMaxThick >= minSpallThickMm &&
           farEnoughFromPrevSpall &&
@@ -2816,6 +2905,11 @@ export function simulateShot(
       const burstRays = previewOnly ? 20 : 56;
       const burstWeight = Math.min(2.1, 1.0 + Math.sqrt(Math.max(0, totalBodyShatters / burstRays - 1)) * 0.65);
 
+      const deadPartsBeforeAphe = new Set<string>();
+      for (const [partName, rec] of hpState.entries()) {
+        if (rec.hp <= 0.1) deadPartsBeforeAphe.add(partName);
+      }
+
       let apheHitClosedPart = false;
       for (let b = 0; b < burstRays; b++) {
         const phi = Math.acos(1 - (2 * (b + 0.5)) / burstRays);
@@ -2838,6 +2932,9 @@ export function simulateShot(
           'aphe_burst',
           detTime,
           fragSpeedScale,
+          1.0,
+          1.0,
+          deadPartsBeforeAphe,
         );
         if (hitClosedPart) apheHitClosedPart = true;
 
@@ -2917,22 +3014,37 @@ export function simulateShot(
   }
 
   // ---------------------------------------------------------------------------
-  // Fire Probability Calculation & Fuel Explosion Simulation (SPEC §3.2)
+  // Fire Probability Calculation & Calibrated Fuel Explosion Simulation
+  // Strictly uses damagemodel.blk: fuelExplosionRangeK, fuelExplosionHitPowerK,
+  // fuelExplosionArmorPowerK + exact 3D armor bulkhead barrier tracing.
   // ---------------------------------------------------------------------------
-  const isNearestCrewBlocked = (pt: THREE.Vector3): boolean => {
-    let nearestCrew: THREE.Vector3 | null = null;
-    let minDist = Infinity;
-    for (const node of Object.values(dmData.nodes)) {
-      if (node.category !== 'crew') continue;
-      const c = getEntryWorldCenter(node);
-      const d = c.distanceTo(pt);
-      if (d < minDist) {
-        minDist = d;
-        nearestCrew = c;
+  /**
+   * Trace armor bulkheads between a detonating fuel tank and a target point,
+   * summing effective explosion-resistant thickness (thicknessMm * explosionArmorQuality).
+   * Unlike the high-explosive overpressure check (>=10mm / >=25mm), fuel blasts have
+   * official armorPower = hp * fuelExplosionArmorPowerK (~3.75mm exterior / 6.0mm interior),
+   * so 9mm M1A2 hull fuel cell walls & 10mm engine firewalls completely block fuel blasts
+   * while 5mm thin bulkheads (e.g. Tiger H1 / M44) are breached with attenuation.
+   */
+  const computeFuelBlastBarrierEffMm = (
+    fromCenter: THREE.Vector3,
+    toPt: THREE.Vector3,
+    sourceFuelNodeName: string,
+  ): number => {
+    const delta = toPt.clone().sub(fromCenter);
+    const dist = delta.length();
+    if (dist < 0.04) return 0;
+    const probeDir = delta.divideScalar(dist);
+    const hits = traceSolidIntervals(fromCenter, probeDir, shatterEntries, dist - 0.03, true);
+    let barrierEffMm = 0;
+    for (const h of hits) {
+      if (h.entryDist < 0.015) continue;
+      if (h.meta.name === sourceFuelNodeName) continue;
+      if (isArmorPlate(h.meta) && h.meta.thicknessMm > 0) {
+        barrierEffMm += h.meta.thicknessMm * (h.meta.explosionArmorQuality || 1.0);
       }
     }
-    if (!nearestCrew) return false;
-    return isBlockedByFirewall(pt, nearestCrew);
+    return barrierEffMm;
   };
 
   const fireRisks: FireRiskReport[] = [];
@@ -2940,11 +3052,23 @@ export function simulateShot(
   let totalFuelExplSurvival = 1.0;
   let fireTriggered = false;
   let fuelExplosionTriggered = false;
+  let fuelExplosionBlockedByArmor = false;
   let fuelExplosionPoint: [number, number, number] | undefined;
   let fuelExplosionTimeSec: number | undefined;
   let fuelExplosionTriggerPartLabel: string | undefined;
 
-  const triggeredFuelBlasts: { meta: DmNodeMeta; center: THREE.Vector3; timeSec: number }[] = [];
+  const fuelParams = ballistics.fuelExplosionParams;
+  const fuelRangeKMin = fuelParams?.rangeK?.[0] ?? 0.15;
+  const fuelRangeKMax = fuelParams?.rangeK?.[1] ?? 0.3;
+  const fuelHitPowerK = fuelParams?.hitPowerK ?? 0.55;
+  const fuelArmorPowerK = fuelParams?.armorPowerK ?? 0.015;
+
+  const triggeredFuelBlasts: {
+    meta: DmNodeMeta;
+    center: THREE.Vector3;
+    timeSec: number;
+    riskReport: FireRiskReport;
+  }[] = [];
 
   for (const accum of fireAccumMap.values()) {
     const effects = findDamageEffectsForPart(accum.meta.name, accum.meta, dmData, ballistics);
@@ -3001,35 +3125,18 @@ export function simulateShot(
         : 0;
 
     const partTriggeredFire = fireProb >= 0.35 || (partHp <= 0.1 && onKillFireProb > 0);
-    const canFuelReachCrew =
-      accum.meta.fuelInHullInterior !== false || !isNearestCrewBlocked(accum.worldCenter);
-    const partTriggeredFuelExpl =
+    const partReachedExplThreshold =
       accum.meta.category === 'fuel' &&
-      (fuelExplProb >= 0.25 || (partHp <= 0.1 && fuelExplProb > 0)) &&
-      canFuelReachCrew;
+      (fuelExplProb >= 0.25 || (partHp <= 0.1 && fuelExplProb > 0));
 
     if (partTriggeredFire) fireTriggered = true;
-    if (partTriggeredFuelExpl) {
-      const blastT = Math.max(T_IMPACT + 0.08, accum.hitTimeSec + 0.08);
-      if (!fuelExplosionTriggered || blastT < (fuelExplosionTimeSec ?? Infinity)) {
-        fuelExplosionTriggered = true;
-        fuelExplosionPoint = [accum.worldCenter.x, accum.worldCenter.y, accum.worldCenter.z];
-        fuelExplosionTimeSec = Number(blastT.toFixed(3));
-        fuelExplosionTriggerPartLabel = accum.meta.labelZh;
-      }
-      triggeredFuelBlasts.push({
-        meta: accum.meta,
-        center: accum.worldCenter,
-        timeSec: blastT,
-      });
-    }
 
     totalFireSurvival *= 1 - fireProb;
     if (accum.meta.category === 'fuel') {
       totalFuelExplSurvival *= 1 - fuelExplProb;
     }
 
-    fireRisks.push({
+    const riskReport: FireRiskReport = {
       nodeName: accum.meta.name,
       labelZh: accum.meta.labelZh,
       category: accum.meta.category,
@@ -3039,10 +3146,115 @@ export function simulateShot(
       fireProb,
       fuelExplProb,
       triggeredFire: partTriggeredFire,
-      triggeredFuelExpl: partTriggeredFuelExpl,
+      triggeredFuelExpl: false,
       worldCenter: [accum.worldCenter.x, accum.worldCenter.y, accum.worldCenter.z],
       hitTimeSec: Number(accum.hitTimeSec.toFixed(3)),
-    });
+    };
+    fireRisks.push(riskReport);
+
+    if (partReachedExplThreshold) {
+      const blastT = Math.max(T_IMPACT + 0.08, accum.hitTimeSec + 0.08);
+      triggeredFuelBlasts.push({
+        meta: accum.meta,
+        center: accum.worldCenter,
+        timeSec: blastT,
+        riskReport,
+      });
+    }
+  }
+
+  // Apply Calibrated Fuel Explosion Blast Damage to unshielded crew within official range:
+  // - Distance measured from exploding fuel tank center (not inflated AABB box surface)
+  // - Steep quadratic falloff outside rInner (rather than flat linear reach)
+  // - Non-stacking: each crew member receives only the single strongest fuel blast (no multi-tank sum)
+  let fuelBlastHitCrewCount = 0;
+  let fuelBlastTotalCrewDamage = 0;
+  if (triggeredFuelBlasts.length > 0) {
+    const crewNodes = Object.values(dmData.nodes).filter(
+      (n) => n.category === 'crew' && n.pressureDamageMult > 0 && !emptyAmmoNodes?.has(n.name),
+    );
+
+    const bestBlastPerCrew = new Map<
+      string,
+      {
+        node: DmNodeMeta;
+        crewCenter: THREE.Vector3;
+        blast: (typeof triggeredFuelBlasts)[number];
+        dmg: number;
+        tHit: number;
+      }
+    >();
+
+    for (const blast of triggeredFuelBlasts) {
+      const fuelPower = Math.max(100, blast.meta.hp || 250);
+      const scale = Math.cbrt(fuelPower);
+      const rInner = Math.max(0.45, fuelRangeKMin * scale);
+      const rOuter = Math.max(rInner + 0.35, fuelRangeKMax * scale);
+      const hitPower = fuelPower * fuelHitPowerK;
+      const armorPowerMm = fuelPower * fuelArmorPowerK;
+
+      let thisBlastCrewDmg = 0;
+      let anyBlockedByArmor = false;
+      let anyUnblockedCrewInRange = false;
+
+      for (const node of crewNodes) {
+        const crewCenter = getEntryWorldCenter(node);
+        const distCenter = crewCenter.distanceTo(blast.center);
+        if (distCenter >= rOuter) continue;
+
+        const barrierEffMm = computeFuelBlastBarrierEffMm(blast.center, crewCenter, blast.meta.name);
+        if (barrierEffMm >= armorPowerMm) {
+          anyBlockedByArmor = true;
+          continue;
+        }
+
+        anyUnblockedCrewInRange = true;
+        const falloffT = clamp((rOuter - distCenter) / (rOuter - rInner), 0, 1);
+        const distFalloff = distCenter <= rInner ? 1.0 : falloffT * falloffT;
+        const barrierRetention =
+          barrierEffMm > 0 ? clamp(1.0 - barrierEffMm / armorPowerMm, 0.05, 1.0) : 1.0;
+        const blastDmg = hitPower * distFalloff * barrierRetention * (node.explosionDamageMult ?? 1.0);
+
+        if (blastDmg >= 1.0) {
+          const tHit = blast.timeSec + 0.08 + distCenter * 0.12;
+          thisBlastCrewDmg = Math.max(thisBlastCrewDmg, blastDmg);
+          const prev = bestBlastPerCrew.get(node.name);
+          if (!prev || blastDmg > prev.dmg) {
+            bestBlastPerCrew.set(node.name, { node, crewCenter, blast, dmg: blastDmg, tHit });
+          }
+        }
+      }
+
+      blast.riskReport.blastCrewDamage = Math.round(thisBlastCrewDmg);
+      if (thisBlastCrewDmg > 0) {
+        blast.riskReport.triggeredFuelExpl = true;
+        blast.riskReport.blockedByArmor = false;
+        if (!fuelExplosionTriggered || blast.timeSec < (fuelExplosionTimeSec ?? Infinity)) {
+          fuelExplosionTriggered = true;
+          fuelExplosionPoint = [blast.center.x, blast.center.y, blast.center.z];
+          fuelExplosionTimeSec = Number(blast.timeSec.toFixed(3));
+          fuelExplosionTriggerPartLabel = blast.meta.labelZh;
+        }
+      } else if (!anyUnblockedCrewInRange && anyBlockedByArmor) {
+        // Fuel tank detonated/deflagrated inside an armored cell (e.g. M1A2 9mm front fuel box / 10mm engine firewall)
+        blast.riskReport.triggeredFuelExpl = false;
+        blast.riskReport.blockedByArmor = true;
+        fuelExplosionBlockedByArmor = true;
+      }
+    }
+
+    for (const hit of bestBlastPerCrew.values()) {
+      applyModuleDamage(hit.node, hit.dmg, 'fuel_explosion', hit.tHit);
+      fuelBlastTotalCrewDamage += hit.dmg;
+      fuelBlastHitCrewCount++;
+      rays.push({
+        from: [hit.blast.center.x, hit.blast.center.y, hit.blast.center.z],
+        to: [hit.crewCenter.x, hit.crewCenter.y, hit.crewCenter.z],
+        kind: 'overpressure',
+        startTimeSec: hit.blast.timeSec,
+        endTimeSec: hit.tHit,
+      });
+    }
   }
 
   fireRisks.sort(
@@ -3055,42 +3267,6 @@ export function simulateShot(
 
   const fireProbability = Number(clamp(1 - totalFireSurvival, 0, 1).toFixed(4));
   const fuelExplosionProbability = Number(clamp(1 - totalFuelExplSurvival, 0, 1).toFixed(4));
-
-  // Apply Fuel Explosion Blast Damage to compartment crew
-  if (triggeredFuelBlasts.length > 0) {
-    const fuelParams = ballistics.fuelExplosionParams;
-    const hitPowerK = fuelParams?.hitPowerK ?? 0.55;
-    const rangeKMax = fuelParams?.rangeK?.[1] ?? 0.3;
-
-    for (const blast of triggeredFuelBlasts) {
-      const bb = blast.meta.bbox;
-      const boxDiag = Math.max(
-        0.6,
-        Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]),
-      );
-      const blastRadius = clamp(1.8 + (boxDiag - 0.8) * rangeKMax * 1.6, 1.8, 2.6);
-
-      for (const node of Object.values(dmData.nodes)) {
-        if (emptyAmmoNodes?.has(node.name)) continue;
-        if (node.category !== 'crew' || node.pressureDamageMult <= 0) continue;
-        const c = getEntryWorldCenter(node);
-        const dist = c.distanceTo(blast.center);
-        if (dist <= blastRadius && !isBlockedByFirewall(blast.center, c)) {
-          const distFactor = clamp(1.0 - (dist / blastRadius) * 0.55, 0.35, 1.0);
-          const blastDmg = Math.max(45, crewMaxHp * (1.25 + hitPowerK)) * distFactor;
-          const tHit = blast.timeSec + 0.08 + dist * 0.16;
-          applyModuleDamage(node, blastDmg, 'overpressure', tHit);
-          rays.push({
-            from: [blast.center.x, blast.center.y, blast.center.z],
-            to: [c.x, c.y, c.z],
-            kind: 'overpressure',
-            startTimeSec: blast.timeSec,
-            endTimeSec: tHit,
-          });
-        }
-      }
-    }
-  }
 
   // Assemble damaged module reports
   const damagedModules: DamagedModuleReport[] = [];
@@ -3222,10 +3398,14 @@ export function simulateShot(
     outcome = 'destroyed_ammo';
     outcomeTitleZh = '弹药殉爆 (高爆装药击穿隔板)';
     outcomeDetailZh = `隔舱内大量高爆战斗部殉爆（估算同时起爆 ${detTntKgUsed.toFixed(2)}kg TNT ≥ 4.39kg），冲击波穿破防爆隔板引发致命殉爆`;
-  } else if (fuelExplosionTriggered) {
+  } else if (
+    fuelExplosionTriggered &&
+    fuelBlastHitCrewCount > 0 &&
+    crewKnockedOut >= Math.max(1, totalCrew - 1)
+  ) {
     outcome = 'destroyed_fuel';
     outcomeTitleZh = '燃油爆炸击毁';
-    outcomeDetailZh = `命中${fuelExplosionTriggerPartLabel ?? '油箱'}引发油箱爆燃爆炸（燃油爆炸概率 ${Math.round(fuelExplosionProbability * 100)}%），爆轰冲击波引爆战斗室（${crewKnockedOut}/${totalCrew} 乘员昏迷）`;
+    outcomeDetailZh = `命中${fuelExplosionTriggerPartLabel ?? '油箱'}引发油箱爆燃爆炸（燃油爆炸概率 ${Math.round(fuelExplosionProbability * 100)}%，总乘员伤害 ${Math.round(fuelBlastTotalCrewDamage)}），爆轰冲击波波及战斗室（${crewKnockedOut}/${totalCrew} 乘员昏迷）`;
   } else if (crewKnockedOut >= Math.max(1, totalCrew - 1)) {
     outcome = 'destroyed_crew';
     outcomeTitleZh = '车组全灭';
@@ -3237,10 +3417,16 @@ export function simulateShot(
   } else if (penetratedMainArmor || damagedModules.length > 0) {
     outcome = 'penetrated';
     outcomeTitleZh = '能够击穿';
-    outcomeDetailZh =
-      damagedModules.length > 0
-        ? `击穿装甲，命中 ${damagedModules.length} 个内部模块（${crewKnockedOut} 名乘员昏迷）`
-        : '击穿装甲，未命中关键内部模块';
+    if (fuelExplosionTriggered && fuelBlastHitCrewCount > 0) {
+      outcomeDetailZh = `击穿装甲并引发${fuelExplosionTriggerPartLabel ?? '油箱'}爆燃，波及 ${fuelBlastHitCrewCount} 名乘员（${crewKnockedOut}/${totalCrew} 乘员昏迷，车组仍可作战）`;
+    } else if (fuelExplosionBlockedByArmor) {
+      outcomeDetailZh = `击穿装甲，命中 ${damagedModules.length} 个内部模块（油箱爆燃被装甲隔板阻挡，未危及战斗室乘员）`;
+    } else {
+      outcomeDetailZh =
+        damagedModules.length > 0
+          ? `击穿装甲，命中 ${damagedModules.length} 个内部模块（${crewKnockedOut} 名乘员昏迷）`
+          : '击穿装甲，未命中关键内部模块';
+    }
   } else {
     outcome = 'non_penetration';
     outcomeTitleZh = '无法击穿';
@@ -3261,6 +3447,18 @@ export function simulateShot(
     maxTime = Math.max(maxTime, T_IMPACT + 1.6);
   }
   const totalAnimDurationSec = Number((maxTime + 0.45).toFixed(2));
+
+  for (const l of layersHit) {
+    const nl = l.node.name.toLowerCase();
+    const isCosmeticExternal =
+      nl.startsWith('ex_decor_') || nl.startsWith('track_') || nl.startsWith('wheel_');
+    if (l.node.isEra === true || (isArmorPlate(l.node) && !isCosmeticExternal)) {
+      touchedArmorSet.add(l.node.name);
+    }
+  }
+  for (const imp of eraImpacts) {
+    touchedArmorSet.add(imp.nodeName);
+  }
 
   return {
     id: previewOnly ? 0 : shotCounter++,
@@ -3300,11 +3498,13 @@ export function simulateShot(
     fuelExplosionProbability,
     fireTriggered,
     fuelExplosionTriggered,
+    fuelExplosionBlockedByArmor: fuelExplosionBlockedByArmor || undefined,
     fuelExplosionPoint,
     fuelExplosionTimeSec,
     fireRisks,
     eraImpacts: eraImpacts.length > 0 ? eraImpacts : undefined,
     spallLinerAbsorbedCount,
     spallLinerHitNodes: spallLinerHitSet.size > 0 ? Array.from(spallLinerHitSet) : undefined,
+    touchedArmorNodes: touchedArmorSet.size > 0 ? Array.from(touchedArmorSet) : undefined,
   };
 }

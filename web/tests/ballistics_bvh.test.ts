@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {
   computeEffectiveArmorMm,
+  evaluateHoverPoint,
   evaluateProtectionMapPoint,
   evaluateProtectionMapPointBvh,
   simulateShot,
@@ -296,7 +297,7 @@ describe('M2 核心仿真黑盒测试（R1 BVH / R2 炮塔俯仰 / R3 起火燃�
       );
       assert.ok(resBk18.fireTriggered, 'HEAT 命中油箱应触发起火');
 
-      // 使用高爆装药 APHE (88mm PzGr 39) 从右低侧贯穿底甲命中 T-90M 车体油箱（规避弹药盘殉爆优先级，聚焦燃油爆炸）
+      // 使用高爆装药 APHE (88mm PzGr 39) 从右低侧贯穿底甲命中 T-90M 车体前右油箱 r_01_dm（中心距驾驶员 0.70m，距车长 2.21m > rOuter=1.89m）
       const apheOrigin = new THREE.Vector3(2.23, 0.68, 4.5);
       const apheDir = new THREE.Vector3(0, 0, -1);
       const resAphe = simulateShot(
@@ -313,7 +314,12 @@ describe('M2 核心仿真黑盒测试（R1 BVH / R2 炮塔俯仰 / R3 起火燃�
       assert.ok(resAphe);
       assert.equal(resAphe.fuelExplosionTriggered, true, '致命穿透油箱且无弹药殉爆时应触发燃油爆炸');
       assert.ok(resAphe.fuelExplosionPoint, '应输出 fuelExplosionPoint');
-      assert.equal(resAphe.outcome, 'destroyed_fuel', `期望 destroyed_fuel，实际 ${resAphe.outcome}`);
+      assert.ok(
+        resAphe.damagedModules.some((m) => m.node.name === 'driver_dm' && m.cause === 'fuel_explosion'),
+        '紧贴 r_01_dm 的驾驶员应受到 fuel_explosion 伤害',
+      );
+      // 距离改用油箱中心 + 平方衰减后，2.21m 外的车长不应被无故跨车体爆死，仅昏迷 1 人故为 penetrated
+      assert.equal(resAphe.outcome, 'penetrated', `期望仅驾驶员受波及 penetrated，实际 ${resAphe.outcome}`);
 
       // M1A2 车后动力与内油箱 (fuel_tank_04_dm, x≈-2.3, y≈0.93, z≈-0.36)
       const m1FuelOrigin = new THREE.Vector3(-2.3, 0.93, -4.5);
@@ -501,11 +507,32 @@ describe('M2 核心仿真黑盒测试（R1 BVH / R2 炮塔俯仰 / R3 起火燃�
       const eraNode = t90mRig.dmData.nodes.ex_era_turret_04_dm;
       assert.ok(eraNode?.isEra);
 
-      // 直接验证 computeEffectiveArmorMm 数学合同
-      const intactCe = computeEffectiveArmorMm(eraNode, bk18m, 0, ballistics, 20, {});
+      // 直接验证 computeEffectiveArmorMm 数学合同（严格遵循 WT .blk: thickness * slopeEffect * quality，仅受 *EffectiveThicknessMax 封顶）
+      const intactCe0 = computeEffectiveArmorMm(eraNode, bk18m, 0, ballistics, 20, {});
+      assert.equal(
+        intactCe0.effectiveMm,
+        300,
+        `完好 Relict 0° 对 3BK18M 应为 20×1×15=300mm，实际: ${intactCe0.effectiveMm}`,
+      );
+      const intactCe60 = computeEffectiveArmorMm(eraNode, bk18m, 60, ballistics, 20, {});
       assert.ok(
-        intactCe.effectiveMm >= 550 && intactCe.effectiveMm <= 650,
-        `完好 Relict 对 3BK18M 等效应在 550-650mm，实际: ${intactCe.effectiveMm}`,
+        intactCe60.effectiveMm >= 550 && intactCe60.effectiveMm <= 650,
+        `完好 Relict 60° 对 3BK18M 等效应在 550-650mm（受 cumulativeEffectiveThicknessMax=650 封顶），实际: ${intactCe60.effectiveMm}`,
+      );
+      const bm60Shell = requireShell('125mm_3bm60', '125mm_2a46_m5_t_90m_user_cannon');
+      const intactKe70 = computeEffectiveArmorMm(eraNode, bm60Shell, 70, ballistics, 20, {});
+      assert.equal(
+        intactKe70.effectiveMm,
+        300,
+        `完好 Relict 70° 对 3BM60 应按 genericArmorQuality=6.7 达 genericEffectiveThicknessMax=300mm（不被静态参考值 250mm 提前截断），实际: ${intactKe70.effectiveMm}`,
+      );
+      const softBagNode = t90mRig.dmData.nodes.ex_era_hull_16_dm;
+      assert.ok(softBagNode?.isEra);
+      const softBagKe0 = computeEffectiveArmorMm(softBagNode, bm60Shell, 0, ballistics, 30, {});
+      assert.equal(
+        softBagKe0.effectiveMm,
+        3,
+        `侧裙外层软包 0° 动能等效为 30×1×0.1=3mm（非固定 20mm），实际: ${softBagKe0.effectiveMm}`,
       );
 
       const consumedCe = computeEffectiveArmorMm(eraNode, bk18m, 0, ballistics, 20, {
@@ -621,6 +648,313 @@ describe('M2 核心仿真黑盒测试（R1 BVH / R2 炮塔俯仰 / R3 起火燃�
         res.spallLinerHitNodes && res.spallLinerHitNodes.some((n) => n.startsWith('spall_liner')),
         `应记录命中的 spall_liner 节点，实际: ${res.spallLinerHitNodes?.join(',')}`,
       );
+      assert.ok(
+        res.touchedArmorNodes && res.touchedArmorNodes.length > 0,
+        '应记录本次实际接触的装甲/内衬节点 touchedArmorNodes',
+      );
+      const totalArmorAndLinerCount = Object.values(t90mRig.dmData.nodes).filter(
+        (n) =>
+          n.category === 'armor' ||
+          n.category === 'composite' ||
+          n.category === 'spall_liner' ||
+          n.category === 'external' ||
+          n.isEra ||
+          n.isSpallLiner,
+      ).length;
+      assert.ok(
+        res.touchedArmorNodes.length < totalArmorAndLinerCount * 0.25,
+        `touchedArmorNodes (${res.touchedArmorNodes.length}) 应远小于全车装甲与内衬总数 (${totalArmorAndLinerCount})`,
+      );
+      assert.ok(
+        res.touchedArmorNodes.some((n) => n.startsWith('spall_liner')),
+        'touchedArmorNodes 应包含实际接触的 spall_liner 节点',
+      );
+    });
+  });
+
+  describe('R5: 超压悬停统一文案 & 校准后的燃油爆炸隔板阻挡与乘员生命力', () => {
+    const m44Rig = loadVehicleTestRig('us_m44');
+
+    it('超压场景下 evaluateHoverPoint 统一显示绿色“能够击穿”，而实际发射仍结算“超压击毁”', () => {
+      m44Rig.setPose(0, 0);
+      const he155 = requireShell('155mm_m107', '155mm_m45_user_cannon');
+      const origin = new THREE.Vector3(6.5, 1.35, 0);
+      const dir = new THREE.Vector3(-1, 0, 0);
+
+      const shot = simulateShot(origin, dir, m44Rig.entries, m44Rig.dmData, he155, 100, ballistics);
+      assert.ok(shot);
+      assert.equal(shot.outcome, 'destroyed_overpressure', `实际发射应结算超压击毁，实际: ${shot.outcome}`);
+
+      const hover = evaluateHoverPoint(
+        origin,
+        dir,
+        m44Rig.entries,
+        m44Rig.dmData,
+        he155,
+        100,
+        ballistics,
+        640,
+        400,
+      );
+      assert.ok(hover);
+      assert.equal(hover.prediction, 'penetrate', `超压悬停应统一为 penetrate，实际: ${hover.prediction}`);
+      assert.equal(hover.predictionText, '能够击穿', `超压悬停标题应为“能够击穿”，实际: ${hover.predictionText}`);
+      assert.ok(hover.expectedDamageLabels.length > 0, '超压悬停仍应列出预期受损乘员与模块');
+    });
+
+    it('M1A2 外部/引擎室油箱爆燃被 9mm/10mm 装甲隔板完全阻挡，不伤战斗室乘员且不误判燃油爆炸击毁', () => {
+      m1a2Rig.setPose(0, 0);
+      const bk18m = requireShell('125mm_3bk_18m', '125mm_2a46_m5_t_90m_user_cannon');
+      // 射向 M1A2 后部动力舱内油箱 fuel_tank_04_dm (背后有 10mm firewall_armor_04_dm，而 400HP 油箱爆燃穿深仅 6.0mm)
+      const origin = new THREE.Vector3(-2.3, 0.93, -4.5);
+      const dir = new THREE.Vector3(0, 0, 1);
+      const res = simulateShot(origin, dir, m1a2Rig.entries, m1a2Rig.dmData, bk18m, 100, ballistics);
+      assert.ok(res);
+      const fuelBlastCrewHits = res.damagedModules.filter(
+        (m) => m.node.category === 'crew' && m.cause === 'fuel_explosion',
+      );
+      assert.equal(
+        fuelBlastCrewHits.length,
+        0,
+        `M1A2 动力舱油箱爆燃穿深 6mm 应被 10mm 防火墙完全挡住，不应造成乘员燃油爆炸伤害`,
+      );
+      assert.notEqual(
+        res.outcome,
+        'destroyed_fuel',
+        `M1A2 被隔板隔绝的油箱爆燃绝不应误判为 destroyed_fuel，实际: ${res.outcome}`,
+      );
+    });
+
+    it('T-90M 前右/中右油箱无隔板爆燃：基于中心距+平方衰减，r_01 仅波及驾驶员，r_02 白板击毁2人而满级王牌车长存活', () => {
+      t90mRig.setPose(0, 0);
+      const bk18m = requireShell('125mm_3bk_18m', '125mm_2a46_m5_t_90m_user_cannon');
+      const emptyAmmo = new Set(Object.keys(t90mRig.dmData.nodes).filter((k) => k.startsWith('ammo_')));
+
+      // 1) r_01_dm (center ≈ [2.23, 0.91, 0.65]): 距 driver 0.70m, 距 commander 2.21m (> rOuter=1.89m)
+      const resR01Stock = simulateShot(
+        new THREE.Vector3(2.23, 4.0, 0.65),
+        new THREE.Vector3(0, -1, 0),
+        t90mRig.entries,
+        t90mRig.dmData,
+        bk18m,
+        100,
+        ballistics,
+        false,
+        { emptyAmmoNodes: emptyAmmo, crewVitality: { level: 0, qualification: 'basic' } },
+      );
+      assert.ok(resR01Stock);
+      assert.equal(resR01Stock.fuelExplosionTriggered, true, '白板车组下前右油箱应触发燃油爆炸');
+      assert.equal(
+        resR01Stock.crewKnockedOut,
+        1,
+        `中心距+平方衰减下 r_01_dm 仅波及紧邻驾驶员(0.70m)，2.21m 外车长不应受损，实际昏迷: ${resR01Stock.crewKnockedOut}`,
+      );
+      assert.equal(resR01Stock.outcome, 'penetrated');
+
+      // 2) r_02_dm (center ≈ [1.17, 0.95, 0.60]): 距 driver 0.92m, 距 commander 1.21m (平方衰减后伤害 ≈ 71.3), 距 gunner 1.68m (≈ 6.8)
+      const originR02 = new THREE.Vector3(1.17, 4.0, 0.6);
+      const resStock = simulateShot(
+        originR02,
+        new THREE.Vector3(0, -1, 0),
+        t90mRig.entries,
+        t90mRig.dmData,
+        bk18m,
+        100,
+        ballistics,
+        false,
+        { emptyAmmoNodes: emptyAmmo, crewVitality: { level: 0, qualification: 'basic' } },
+      );
+      assert.ok(resStock);
+      assert.equal(resStock.fuelExplosionTriggered, true);
+      assert.equal(
+        resStock.crewKnockedOut,
+        2,
+        `白板 40HP 车组在 r_02_dm 爆燃下驾驶员(137.5)与车长(71.3)应昏迷，炮手(6.8)存活，实际昏迷: ${resStock.crewKnockedOut}`,
+      );
+      assert.equal(resStock.outcome, 'destroyed_fuel', `白板车组应判定为 destroyed_fuel，实际: ${resStock.outcome}`);
+
+      const resAce = simulateShot(
+        originR02,
+        new THREE.Vector3(0, -1, 0),
+        t90mRig.entries,
+        t90mRig.dmData,
+        bk18m,
+        100,
+        ballistics,
+        false,
+        { emptyAmmoNodes: emptyAmmo, crewVitality: { level: 5, qualification: 'ace' } },
+      );
+      assert.ok(resAce);
+      assert.equal(resAce.fuelExplosionTriggered, true, '王牌车组下油箱同样发生爆燃');
+      assert.equal(
+        resAce.crewKnockedOut,
+        1,
+        `满级王牌 80HP 车组仅驾驶员昏迷，车长(71.3伤<80HP)应幸存，实际昏迷: ${resAce.crewKnockedOut}`,
+      );
+      assert.equal(
+        resAce.outcome,
+        'penetrated',
+        `满级王牌车组存活 >=2 人时不应误判 destroyed_fuel，应为 penetrated，实际: ${resAce.outcome}`,
+      );
+    });
+  });
+
+  describe('R6: 出口层不产破片、爆反接触过滤与油箱官方吸片模型', () => {
+    it('需求 5: 3BM60 贯穿车体两层侧甲时，入口板产生破片，穿出车体的最后一层出口装甲不生成破片', () => {
+      t90mRig.setPose(0, 0);
+      const bm60 = requireShell('125mm_3bm60', '125mm_2a46_m5_t_90m_user_cannon');
+      // 从车体右侧穿入、贯穿车体内部并从左侧穿出
+      const origin = new THREE.Vector3(0.4, 1.05, 4.5);
+      const dir = new THREE.Vector3(0, 0, -1);
+      const res = simulateShot(origin, dir, t90mRig.entries, t90mRig.dmData, bm60, 100, ballistics);
+      assert.ok(res);
+      const penLayers = res.layersHit.filter((l) => l.penetrated);
+      assert.ok(penLayers.length >= 2, `应至少击穿入口与出口 2 层装甲，实际: ${penLayers.length}`);
+
+      const mainPenLayers = penLayers.filter(
+        (l) => !l.node.name.startsWith('ex_decor_') && !l.node.name.startsWith('track_') && !l.node.name.startsWith('wheel_'),
+      );
+      assert.ok(mainPenLayers.length >= 2, `应至少击穿入口与出口 2 层主装甲，实际: ${mainPenLayers.length}`);
+
+      const lastPenLayer = mainPenLayers[mainPenLayers.length - 1];
+      assert.ok(
+        !lastPenLayer.generatedSpall,
+        `穿出车体的最后一层出口装甲 (${lastPenLayer.node.name}) 不应生成破片`,
+      );
+      assert.ok(
+        mainPenLayers.slice(0, -1).some((l) => l.generatedSpall === true),
+        '入口侧装甲板应正常生成车内二次破片',
+      );
+    });
+
+    it('需求 6: touchedArmorNodes 精确记录主弹道/串联绕过命中的爆反，不误加入未接触爆反', () => {
+      t90mRig.setPose(0, 0);
+      const atgm = requireShell('125mm_9m_119m1', '125mm_2a46_m5_t_90m_user_cannon');
+      const eraEntry = t90mRig.entries.find((e) => e.meta.isEra && e.meta.name.includes('ex_era_turret_'));
+      assert.ok(eraEntry, 'T-90M 应包含炮塔 ERA 节点');
+      const box = new THREE.Box3().setFromObject(eraEntry.mesh);
+      const center = box.getCenter(new THREE.Vector3());
+      // 从车体正前方朝该炮塔爆反块中心射击
+      const origin = new THREE.Vector3(center.x + 5.0, center.y, center.z);
+      const dir = new THREE.Vector3(-1, 0, 0);
+
+      const res = simulateShot(origin, dir, t90mRig.entries, t90mRig.dmData, atgm, 100, ballistics);
+      assert.ok(res);
+      assert.ok(res.eraImpacts.length >= 1, '9M119M1 命中炮塔爆反区应记录 eraImpacts');
+      for (const imp of res.eraImpacts) {
+        assert.ok(
+          res.touchedArmorNodes.includes(imp.nodeName),
+          `touchedArmorNodes 应包含实际接触的爆反 ${imp.nodeName}`,
+        );
+      }
+      const totalEraNodes = Object.values(t90mRig.dmData.nodes).filter((n) => n.isEra).length;
+      const touchedEraCount = res.touchedArmorNodes.filter((n) => t90mRig.dmData.nodes[n]?.isEra).length;
+      assert.ok(
+        touchedEraCount > 0 && touchedEraCount < totalEraNodes * 0.15,
+        `仅应记录少量接触爆反 (${touchedEraCount}/${totalEraNodes})，未接触爆反绝不加入`,
+      );
+    });
+
+    it('需求 8: 油箱按官方 armorThrough=12mm+壳体强力吸收绝大多数次生破片，并遵循 stopChanceOnDeadPart', () => {
+      const bm60 = requireShell('125mm_3bm60', '125mm_2a46_m5_t_90m_user_cannon');
+      // 合成靶场：x=0 处 40mm 装甲板，x=-0.55 处满血油箱(armorThickness=2, armorThrough=12, armorQuality=0.45, stopChanceOnDeadPart=0, hp=400)
+      const plateGeo = new THREE.BoxGeometry(0.04, 2.5, 2.5);
+      const plateMesh = new THREE.Mesh(plateGeo);
+      plateMesh.name = 'body_front_dm';
+      plateMesh.position.set(0, 0, 0);
+      plateMesh.updateMatrixWorld(true);
+
+      const fuelGeo = new THREE.BoxGeometry(0.45, 1.8, 1.8);
+      const fuelMesh = new THREE.Mesh(fuelGeo);
+      fuelMesh.name = 'fuel_tank_01_dm';
+      fuelMesh.position.set(-0.55, 0, 0);
+      fuelMesh.updateMatrixWorld(true);
+
+      const plateMeta = {
+        name: 'body_front_dm',
+        displayName: 'Front Plate',
+        category: 'armor' as const,
+        armorClass: 'tank_rolled_homogeneous_armor',
+        thicknessMm: 40,
+        armorQuality: 1.0,
+        genericArmorQuality: 1.0,
+        cumulativeArmorQuality: 1.0,
+        explosiveArmorQuality: 1.0,
+        secondaryShatterArmorQuality: 1.0,
+        shatterDamageMult: 1.0,
+        genericDamageMult: 1.0,
+        hp: 500,
+        armorThroughMm: 40,
+        restrainDamage: 0,
+        stopChanceOnDeadPart: 1.0,
+        createSecondaryShatters: true,
+        hidableInViewer: false,
+        ignoreSolidDimension: false,
+        isComposite: false,
+        isEra: false,
+        isSpallLiner: false,
+        bbox: [-0.02, -1.25, -1.25, 0.02, 1.25, 1.25] as [number, number, number, number, number, number],
+      };
+      const fuelMeta = {
+        name: 'fuel_tank_01_dm',
+        displayName: 'Fuel Tank',
+        category: 'fuel' as const,
+        armorClass: 'tank_structural_steel',
+        thicknessMm: 2.0,
+        armorQuality: 0.45,
+        genericArmorQuality: 0.45,
+        cumulativeArmorQuality: 0.45,
+        explosiveArmorQuality: 0.45,
+        secondaryShatterArmorQuality: 0.45,
+        shatterDamageMult: 1.0,
+        genericDamageMult: 1.0,
+        hp: 400,
+        armorThroughMm: 12.0,
+        restrainDamage: 0,
+        stopChanceOnDeadPart: 0.0,
+        createSecondaryShatters: false,
+        hidableInViewer: true,
+        ignoreSolidDimension: false,
+        isComposite: false,
+        isEra: false,
+        isSpallLiner: false,
+        bbox: [-0.225, -0.9, -0.9, 0.225, 0.9, 0.9] as [number, number, number, number, number, number],
+      };
+      const synDm = {
+        ...t90mRig.dmData,
+        vehicleId: 'syn_fuel_absorb',
+        displayName: 'Synthetic Fuel Absorb Rig',
+        bboxMin: [-2, -2, -2] as [number, number, number],
+        bboxMax: [2, 2, 2] as [number, number, number],
+        nodes: { body_front_dm: plateMeta, fuel_tank_01_dm: fuelMeta },
+      };
+      const entries = [
+        { mesh: plateMesh, meta: plateMeta },
+        { mesh: fuelMesh, meta: fuelMeta },
+      ];
+      const res = simulateShot(
+        new THREE.Vector3(2.0, 0, 0),
+        new THREE.Vector3(-1, 0, 0),
+        entries,
+        synDm as unknown as DmData,
+        bm60,
+        100,
+        ballistics,
+      );
+      assert.ok(res);
+      const spallRays = res.rays.filter((r) => r.kind === 'spall');
+      assert.ok(spallRays.length >= 60, `40mm 钢板后应产生大量次生破片，实际: ${spallRays.length}`);
+
+      // 油箱位于 x ∈ [-0.775, -0.325]；被油箱截断的破片终点 x >= -0.78，穿过油箱的破片终点 x < -0.85
+      const stoppedByFuel = spallRays.filter((r) => r.to[0] >= -0.79).length;
+      const passedFuel = spallRays.filter((r) => r.to[0] < -0.85).length;
+      const absorbRatio = stoppedByFuel / spallRays.length;
+      assert.ok(
+        absorbRatio >= 0.75,
+        `官方 armorThrough=12mm 油箱应吸收 >=75% 次生破片，实际吸收 ${stoppedByFuel}/${spallRays.length} (${(absorbRatio * 100).toFixed(1)}%), 穿透 ${passedFuel}`,
+      );
+      const fuelReport = res.damagedModules.find((m) => m.node.name === 'fuel_tank_01_dm');
+      assert.ok(fuelReport && fuelReport.damageDealt > 0, '油箱吸收破片时仍应正常结算自身受损');
     });
   });
 });

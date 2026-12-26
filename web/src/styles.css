@@ -1405,6 +1405,55 @@ body,
   color: #e2e8f0;
 }
 
+/* 外模 / 装甲透视 / X-Ray 悬停检视详情卡 */
+.wt-inspect-box {
+  min-width: 245px;
+  max-width: 295px;
+  border-color: rgba(125, 211, 252, 0.42);
+}
+
+.wt-inspect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(142, 168, 196, 0.22);
+}
+
+.wt-inspect-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.wt-inspect-cat-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 2px;
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.wt-inspect-details {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(142, 168, 196, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wt-inspect-detail-line {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.42;
+}
+
 /* Compact Hit-Cam Post-Shot Details Box (Right Side, only visible after firing!) */
 .wt-hitcam-box {
   position: absolute;
@@ -1689,13 +1738,211 @@ body,
   color: #fff;
 }
 
+.wt-turret-slider-wrap {
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.wt-turret-slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 7px;
+  background: rgba(43, 58, 76, 0.85);
+  border: 1px solid rgba(142, 168, 196, 0.34);
+  border-radius: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wt-turret-zero-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(226, 232, 240, 0.45);
+  transform: translateX(-0.5px);
+  z-index: 3;
+}
+
+.wt-turret-zone-restricted {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.56) 0 3px,
+    rgba(234, 88, 12, 0.28) 3px 6px
+  );
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.62);
+  z-index: 1;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+
+.wt-turret-zone-restricted.active {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(251, 146, 60, 0.78) 0 3px,
+    rgba(234, 88, 12, 0.44) 3px 6px
+  );
+  box-shadow: inset 0 0 0 1px rgba(253, 186, 116, 0.92);
+}
+
+.wt-turret-zone-allowed {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(148, 184, 218, 0.22);
+  z-index: 1;
+}
+
+.wt-turret-zone-disabled {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.42) 0 3px,
+    rgba(24, 18, 22, 0.78) 3px 6px
+  );
+  z-index: 2;
+}
+
+.wt-turret-zone-disabled.lower {
+  border-right: 1.5px solid #fb923c;
+}
+
+.wt-turret-zone-disabled.upper {
+  border-left: 1.5px solid #fb923c;
+}
+
+.wt-turret-range {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  outline: none;
+}
+
+.wt-turret-range::-webkit-slider-runnable-track {
+  height: 7px;
+  background: transparent;
+  border: none;
+}
+
+.wt-turret-range::-moz-range-track {
+  height: 7px;
+  background: transparent;
+  border: none;
+}
+
+.wt-turret-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 15px;
+  margin-top: -4px;
+  background: #e2e8f0;
+  border: 1px solid #0f172a;
+  border-radius: 1.5px;
+  cursor: pointer;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.wt-turret-range::-moz-range-thumb {
+  width: 12px;
+  height: 15px;
+  background: #e2e8f0;
+  border: 1px solid #0f172a;
+  border-radius: 1.5px;
+  cursor: pointer;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
+}
+
+.wt-turret-range:hover::-webkit-slider-thumb,
+.wt-turret-range:focus-visible::-webkit-slider-thumb {
+  background: #ffffff;
+  border-color: var(--wt-gold);
+}
+
+.wt-turret-range:hover::-moz-range-thumb,
+.wt-turret-range:focus-visible::-moz-range-thumb {
+  background: #ffffff;
+  border-color: var(--wt-gold);
+}
+
+.wt-turret-range.in-restricted::-webkit-slider-thumb {
+  background: #fbbf24;
+  border-color: #451a03;
+}
+
+.wt-turret-range.in-restricted::-moz-range-thumb {
+  background: #fbbf24;
+  border-color: #451a03;
+}
+
+.wt-turret-zone-legend {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #fcd34d;
+  font-variant-numeric: tabular-nums;
+}
+
+.wt-turret-zone-legend-text {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.wt-turret-zone-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 7px;
+  margin-top: 3px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.wt-turret-zone-swatch.restricted {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.75) 0 2px,
+    rgba(234, 88, 12, 0.35) 2px 4px
+  );
+  border: 1px solid rgba(251, 146, 60, 0.8);
+}
+
+.wt-turret-zone-swatch.disabled {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.65) 0 2px,
+    rgba(24, 18, 22, 0.82) 2px 4px
+  );
+  border: 1px solid rgba(251, 146, 60, 0.85);
+}
+
 .wt-turret-limit-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
   font-size: 10.5px;
+  line-height: 1.35;
   color: #fdba74;
   background: rgba(234, 88, 12, 0.14);
   border: 1px solid rgba(249, 115, 22, 0.36);
   border-radius: 2px;
-  padding: 2px 6px;
+  padding: 3px 6px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1870,6 +2117,12 @@ body,
   border: 1px solid rgba(148, 163, 184, 0.35);
 }
 
+.wt-fire-status-badge.blocked {
+  background: rgba(14, 165, 233, 0.22);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+}
+
 .wt-fire-risk-list {
   display: flex;
   flex-direction: column;
@@ -1925,4 +2178,8 @@ body,
 .wt-fire-risk-pct.expl {
   color: #fca5a5;
   font-weight: 700;
+}
+
+.wt-fire-risk-pct.blocked {
+  color: #7dd3fc;
 }

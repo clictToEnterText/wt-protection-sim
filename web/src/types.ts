@@ -361,6 +361,23 @@ export interface HoverInfo {
   predictionText: string;
 }
 
+export interface InspectHoverInfo {
+  mode: 'visual' | 'armor' | 'xray';
+  screenX: number;
+  screenY: number;
+  worldPoint: [number, number, number];
+  worldNormal: [number, number, number];
+  node: DmNodeMeta;
+  categoryLabelZh: string;
+  impactAngleDeg: number;
+  isVolumetric: boolean;
+  chordMm: number;
+  losThicknessMm: number;
+  effectiveRhaMm: number;
+  displayHp: number;
+  details: string[];
+}
+
 export interface FireRiskReport {
   nodeName: string;
   labelZh: string;
@@ -372,6 +389,8 @@ export interface FireRiskReport {
   fuelExplProb: number;
   triggeredFire: boolean;
   triggeredFuelExpl: boolean;
+  blockedByArmor?: boolean;
+  blastCrewDamage?: number;
   worldCenter: [number, number, number];
   hitTimeSec: number;
 }
@@ -400,7 +419,7 @@ export interface DamagedModuleReport {
   damageDealt: number;
   remainingHp: number;
   status: 'destroyed' | 'critical' | 'damaged';
-  cause: 'direct' | 'spall' | 'aphe_burst' | 'overpressure';
+  cause: 'direct' | 'spall' | 'aphe_burst' | 'overpressure' | 'fuel_explosion';
   hitTimeSec: number;
 }
 
@@ -466,10 +485,12 @@ export interface ShotSimulationResult {
   fuelExplosionProbability: number;
   fireTriggered: boolean;
   fuelExplosionTriggered: boolean;
+  fuelExplosionBlockedByArmor?: boolean;
   fuelExplosionPoint?: [number, number, number];
   fuelExplosionTimeSec?: number;
   fireRisks: FireRiskReport[];
   eraImpacts?: EraImpactReport[];
   spallLinerAbsorbedCount?: number;
   spallLinerHitNodes?: string[];
+  touchedArmorNodes?: string[];
 }
