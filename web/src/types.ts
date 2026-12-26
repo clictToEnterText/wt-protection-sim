@@ -44,8 +44,10 @@ export interface DmNodeMeta {
   hp: number;
   armorQuality: number;
   genericArmorQuality: number;
+  genericLongRodArmorQuality?: number | null;
   cumulativeArmorQuality: number;
   explosionArmorQuality: number;
+  explosiveFormedProjectileArmorQuality?: number | null;
   secondaryShatterArmorQuality?: number;
   restrainDamage: number;
   stopChanceOnDeadPart: number;

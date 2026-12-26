@@ -353,8 +353,10 @@ DM_PROP_KEYS = {
     "pressureDamageMult",
     "armorQuality",
     "genericArmorQuality",
+    "genericLongRodArmorQuality",
     "cumulativeArmorQuality",
     "explosionArmorQuality",
+    "explosiveFormedProjectileArmorQuality",
     "secondaryShatterArmorQuality",
     "shatterArmorQuality",
     "allowRicochet",
@@ -1477,6 +1479,8 @@ def extract_tank(
         kin_eq = dm.get("kineticProtectionEquivalent", ac_def.get("kineticProtectionEquivalent"))
         cum_eq = dm.get("cumulativeProtectionEquivalent", ac_def.get("cumulativeProtectionEquivalent"))
         tandem_q = dm.get("tandemPrechargeArmorQuality", ac_def.get("tandemPrechargeArmorQuality"))
+        generic_long_rod_q = dm.get("genericLongRodArmorQuality", ac_def.get("genericLongRodArmorQuality"))
+        efp_q = dm.get("explosiveFormedProjectileArmorQuality", ac_def.get("explosiveFormedProjectileArmorQuality"))
         fire_preset = dm.get("fireParamsPreset")
         fire_prot_hp = dm.get("fireProtectionHp")
 
@@ -1526,6 +1530,10 @@ def extract_tank(
             node_entry["cumulativeProtectionEquivalent"] = float(cum_eq)
         if tandem_q is not None:
             node_entry["tandemPrechargeArmorQuality"] = float(tandem_q)
+        if generic_long_rod_q is not None:
+            node_entry["genericLongRodArmorQuality"] = float(generic_long_rod_q)
+        if efp_q is not None:
+            node_entry["explosiveFormedProjectileArmorQuality"] = float(efp_q)
         if is_spall_liner:
             node_entry["isSpallLiner"] = True
         if fire_preset is not None:
