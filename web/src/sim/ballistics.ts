@@ -2822,23 +2822,27 @@ export function simulateShot(
       }
     }
 
-    // Chemical Overpressure on high-TNT HEAT / HESH
+    // Official War Thunder Chemical Overpressure (HEAT / HESH):
+    // HESH spalling penetration (e.g. 127mm) NEVER triggers overpressure by itself!
+    // Overpressure ONLY triggers when:
+    //  1) shell detonates (!didRicochet) with pressureDamage enabled & opOuterR > 0, AND
+    //  2) either target is open-top, OR the exterior HE splash penetration (heSplashPenMm, e.g. ~38mm for 105mm HESH)
+    //     actually penetrates ALL intervening armor plates and reaches a closedCompartmentPart inside the fighting compartment.
     if (
       (shell.penKind === 'heat' || shell.penKind === 'hesh') &&
-      opOuterR > 0 &&
-      (dmData.isOpenTop || (shell.penKind === 'hesh' && penetratedMainArmor))
+      !didRicochet &&
+      shell.hasPressureDamage === true &&
+      opOuterR > 0
     ) {
-      overpressureCenter = [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z];
-      overpressureRadiusM = opOuterR;
-      overpressureStartTimeSec = T_IMPACT;
+      if (dmData.isOpenTop) {
+        let hitExposedCrew = 0;
         for (const node of Object.values(dmData.nodes)) {
           if (emptyAmmoNodes?.has(node.name)) continue;
           if (node.category !== 'crew' || node.pressureDamageMult <= 0) continue;
           const c = getEntryWorldCenter(node);
           const dist = c.distanceTo(firstHit.entryPoint);
           if (dist <= opOuterR) {
-            overpressureTriggered = true;
-            overpressureBreachNode = dmData.isOpenTop ? '敞篷战斗室超压' : '碎甲弹内壁崩落与超压';
+            hitExposedCrew++;
             const tHit = T_IMPACT + 0.14 + dist * 0.18;
             applyModuleDamage(node, Math.max(40, crewMaxHp * 1.2), 'overpressure', tHit);
             rays.push({
@@ -2850,7 +2854,115 @@ export function simulateShot(
             });
           }
         }
+        if (hitExposedCrew > 0) {
+          overpressureTriggered = true;
+          overpressureCenter = [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z];
+          overpressureRadiusM = opOuterR;
+          overpressureStartTimeSec = T_IMPACT;
+          overpressureBreachNode = '敞篷战斗室（无顶盖密封防护）';
+        }
+      } else if (heSplashPenMm > 0) {
+        const splashOuterR = evalWtPointTable(
+          ballistics.explosiveTables?.splash?.explosiveMassToOuterRadius,
+          shell.tntEquivalentKg,
+          1.8,
+        );
+        const blastOrigin = firstHit.entryPoint.clone().addScaledVector(firstHit.entryNormal, 0.06);
+        const maxProbeDist = Math.min(2.4, Math.max(0.8, splashOuterR));
+        const probeCnt = previewOnly ? 16 : 36;
+        const probeDirs: THREE.Vector3[] = [dir.clone()];
+        for (let i = 0; i < probeCnt; i++) {
+          const phi = Math.acos(1 - (2 * (i + 0.5)) / probeCnt);
+          const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+          probeDirs.push(
+            new THREE.Vector3(
+              Math.sin(phi) * Math.cos(theta),
+              Math.cos(phi),
+              Math.sin(phi) * Math.sin(theta),
+            ).normalize(),
+          );
+        }
+
+        let breached = false;
+        let breachPoint: THREE.Vector3 = firstHit.entryPoint.clone();
+        let breachTargetPoint: THREE.Vector3 = firstHit.entryPoint.clone();
+        let breachPlateMeta: DmNodeMeta | null = null;
+
+        for (const sdir of probeDirs) {
+          const sh = traceSolidIntervals(blastOrigin, sdir, activeEntries, maxProbeDist, false);
+          if (sh.length === 0) continue;
+
+          let remSplashPen = -1;
+          let lastBreachedPlate: DmNodeMeta | null = null;
+          let lastBreachedExit: THREE.Vector3 | null = null;
+
+          for (const h of sh) {
+            if (h.meta.category === 'helper') continue;
+            if (remSplashPen < 0) {
+              const atten = Math.max(0.25, 1 - h.entryDist / Math.max(1.2, splashOuterR * 1.4));
+              remSplashPen = heSplashPenMm * atten;
+            }
+            if (isArmorPlate(h.meta)) {
+              const plateExpEff = h.meta.thicknessMm * (h.meta.explosionArmorQuality || 1.0);
+              remSplashPen -= plateExpEff;
+              if (remSplashPen < 0) break;
+              lastBreachedPlate = h.meta;
+              lastBreachedExit = h.exitPoint.clone();
+              continue;
+            }
+            if (isClosedCompartmentPart(h.meta) && remSplashPen >= 0) {
+              breached = true;
+              breachPlateMeta = lastBreachedPlate ?? h.meta;
+              breachPoint = lastBreachedExit ?? h.entryPoint.clone();
+              breachTargetPoint = h.entryPoint.clone();
+              if (lastBreachedPlate && isFirewallNode(lastBreachedPlate.name)) {
+                breachedFirewalls.add(lastBreachedPlate.name);
+              }
+              break;
+            }
+          }
+          if (breached) break;
+        }
+
+        if (breached) {
+          let opCrewHit = 0;
+          for (const node of Object.values(dmData.nodes)) {
+            if (emptyAmmoNodes?.has(node.name)) continue;
+            if (node.category !== 'crew' || node.pressureDamageMult <= 0) continue;
+            const c = getEntryWorldCenter(node);
+            const dist = c.distanceTo(firstHit.entryPoint);
+            if (dist <= opOuterR && (isClosedCompartmentPart(node) || !isBlockedByFirewall(breachPoint, c))) {
+              opCrewHit++;
+              const tHit = T_IMPACT + 0.16 + dist * 0.18;
+              applyModuleDamage(node, Math.max(40, crewMaxHp * 1.2), 'overpressure', tHit);
+              rays.push({
+                from: [breachPoint.x, breachPoint.y, breachPoint.z],
+                to: [c.x, c.y, c.z],
+                kind: 'overpressure',
+                startTimeSec: T_IMPACT + 0.06,
+                endTimeSec: tHit,
+              });
+            }
+          }
+          if (opCrewHit > 0) {
+            overpressureTriggered = true;
+            overpressureCenter = [firstHit.entryPoint.x, firstHit.entryPoint.y, firstHit.entryPoint.z];
+            overpressureRadiusM = opOuterR;
+            overpressureStartTimeSec = T_IMPACT;
+            overpressureBreachNode = breachPlateMeta
+              ? `${breachPlateMeta.labelZh} (${breachPlateMeta.thicknessMm}mm)`
+              : '爆炸冲击波侵入战斗室';
+            rays.push({
+              from: [blastOrigin.x, blastOrigin.y, blastOrigin.z],
+              to: [breachTargetPoint.x, breachTargetPoint.y, breachTargetPoint.z],
+              kind: 'overpressure',
+              startTimeSec: T_IMPACT,
+              endTimeSec: T_IMPACT + 0.24,
+            });
+          }
+        }
       }
+    }
 
       // APHE Internal Explosive Detonation + Exact Shatter Absorption + Official PressureDamage Check!
       if (fuseArmed && fuseArmPoint && !didRicochet) {

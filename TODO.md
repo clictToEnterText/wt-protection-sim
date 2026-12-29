@@ -26,8 +26,7 @@
 - `npx tsc --noEmit` & `vite build`：通过
 - `node --test tests\*.test.ts`：**24/24 通过**
 - `node tests\e2e_browser.mjs`：9 阶段全绿通过（0 控制台异常）
-- 本地预览服务：`http://127.0.0.1:5173/`（未提交改动保存在工作区 8 个文件中）
+- 代码状态：以上三轮改动与字段补提均已提交（`e77372e`、`82fc2d4`）
 
 ## 后续可选改进（下次会话按需推进）
 - `scripts/extract_tanks.py`：已补提 `genericLongRodArmorQuality` 与 `explosiveFormedProjectileArmorQuality`（与 `web/src/types.ts` 对齐，仅在 `.blk` 或 `armor_classes` 定义时写入）；待后续接入 T-80BVM / T-72B3 / Kontakt-5 时启用消费。
-- 如需保留当前全部进度，可在终端审阅后执行 `git add` / `git commit`。

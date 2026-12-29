@@ -957,4 +957,99 @@ describe('M2 核心仿真黑盒测试（R1 BVH / R2 炮塔俯仰 / R3 起火燃�
       assert.ok(fuelReport && fuelReport.damageDealt > 0, '油箱吸收破片时仍应正常结算自身受损');
     });
   });
+
+  describe('R7: 碎甲弹（HESH）超压判定校准', () => {
+    const tigerRig = loadVehicleTestRig('germ_pzkpfw_vi_ausf_h1_tiger');
+    const m44Rig = loadVehicleTestRig('us_m44');
+
+    it('105mm M393A2 碎甲弹命中虎式 100mm 首上与 82mm 侧面仅产生内壁崩落破片，不触发超压', () => {
+      tigerRig.setPose(0, 0);
+      const hesh105 = requireShell('105mm_m393a2', '105mm_m68_user_cannon');
+
+      // 1) 命中虎式首上 100mm 垂直装甲 (y ≈ 1.40, z ≈ 0.35 避开炮盾下方顶盖溅射)
+      const frontRes = simulateShot(
+        new THREE.Vector3(6.0, 1.4, 0.35),
+        new THREE.Vector3(-1, 0, 0),
+        tigerRig.entries,
+        tigerRig.dmData,
+        hesh105,
+        100,
+        ballistics,
+      );
+      assert.ok(frontRes);
+      assert.ok(
+        frontRes.layersHit.some((l) => l.penetrated),
+        '127mm HESH 应能崩落击穿虎式 100mm 首上',
+      );
+      assert.equal(
+        frontRes.overpressureBreachNode,
+        undefined,
+        `HESH 命中 100mm 首上不应触发超压（外部爆炸穿深仅 ~38mm），实际: ${frontRes.overpressureBreachNode}`,
+      );
+      assert.notEqual(frontRes.outcome, 'destroyed_overpressure');
+      assert.ok(
+        frontRes.rays.some((r) => r.kind === 'spall'),
+        'HESH 击穿主装甲后应正常生成内壁崩落破片',
+      );
+
+      // 2) 命中虎式车体侧面 82mm 装甲
+      const sideRes = simulateShot(
+        new THREE.Vector3(0.0, 1.35, 5.0),
+        new THREE.Vector3(0, 0, -1),
+        tigerRig.entries,
+        tigerRig.dmData,
+        hesh105,
+        100,
+        ballistics,
+      );
+      assert.ok(sideRes);
+      assert.ok(
+        sideRes.layersHit.some((l) => l.penetrated),
+        '127mm HESH 应能崩落击穿虎式 82mm 侧甲',
+      );
+      assert.equal(
+        sideRes.overpressureBreachNode,
+        undefined,
+        `HESH 命中 82mm 侧甲不应触发超压，实际: ${sideRes.overpressureBreachNode}`,
+      );
+      assert.notEqual(sideRes.outcome, 'destroyed_overpressure');
+    });
+
+    it('105mm M393A2 碎甲弹直击虎式 25mm 顶盖或 M44 敞篷车时，外部 38mm 爆炸穿深正确触发超压', () => {
+      tigerRig.setPose(0, 0);
+      const hesh105 = requireShell('105mm_m393a2', '105mm_m68_user_cannon');
+
+      // 1) 从上方垂直命中虎式 25mm 车体前顶盖 / 炮塔顶盖
+      const roofRes = simulateShot(
+        new THREE.Vector3(1.5, 5.0, 0.35),
+        new THREE.Vector3(0, -1, 0),
+        tigerRig.entries,
+        tigerRig.dmData,
+        hesh105,
+        100,
+        ballistics,
+      );
+      assert.ok(roofRes);
+      assert.ok(
+        roofRes.overpressureBreachNode,
+        `HESH 外部 38mm 爆炸穿深直击虎式 25mm 顶盖应触发超压，实际结果: ${roofRes.outcome}`,
+      );
+      assert.equal(roofRes.outcome, 'destroyed_overpressure');
+
+      // 2) 命中 M44 敞篷车
+      m44Rig.setPose(0, 0);
+      const openTopRes = simulateShot(
+        new THREE.Vector3(6.5, 1.35, 0),
+        new THREE.Vector3(-1, 0, 0),
+        m44Rig.entries,
+        m44Rig.dmData,
+        hesh105,
+        100,
+        ballistics,
+      );
+      assert.ok(openTopRes);
+      assert.ok(openTopRes.overpressureBreachNode, 'HESH 命中敞篷车应触发超压');
+      assert.equal(openTopRes.outcome, 'destroyed_overpressure');
+    });
+  });
 });
